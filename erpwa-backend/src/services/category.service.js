@@ -1,4 +1,5 @@
 import prisma from "../prisma.js";
+import { getFullNumber } from "../utils/phoneNumber.js";
 
 class CategoryService {
   /**
@@ -697,10 +698,11 @@ class CategoryService {
     }
 
     // Check if contact already exists
+    const mobileNumber = await getFullNumber(vendorId, mobile_number);
     const existing = await prisma.contact.findFirst({
       where: {
         vendorId,
-        mobileNumber: mobile_number.trim(),
+        mobileNumber,
       },
     });
 
@@ -741,7 +743,7 @@ class CategoryService {
       data: {
         vendorId,
         companyName: company_name.trim(),
-        mobileNumber: mobile_number.trim(),
+        mobileNumber,
         categoryId: parseInt(category_id),
         subCategoryId: subcategory_id ? parseInt(subcategory_id) : null,
         salesPersonName: sales_person_name?.trim() || null,
@@ -804,7 +806,7 @@ class CategoryService {
       updateData.companyName = data.company_name.trim();
     }
     if (data.mobile_number !== undefined) {
-      updateData.mobileNumber = data.mobile_number.trim();
+      updateData.mobileNumber = await getFullNumber(vendorId, data.mobile_number);
     }
     if (data.category_id !== undefined) {
       updateData.categoryId = data.category_id ? parseInt(data.category_id) : null;

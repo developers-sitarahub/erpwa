@@ -26,6 +26,7 @@ const router = express.Router();
    HELPER: Log activity (MOVED TO SERVICE)
 =============================== */
 import { logActivity } from "../services/activityLog.service.js";
+import { findLeadByNumber } from "../utils/phoneNumber.js";
 import {
   getFailureNotice,
   getMessageNotice,
@@ -249,6 +250,7 @@ router.post("/", async (req, res) => {
         const profileName = contactObj?.profile?.name || null;
 
         // 🔹 Find or create lead
+        await findLeadByNumber(vendor.id, from); // Corrects a short number
         const lead = await prisma.lead.upsert({
           where: {
             vendorId_phoneNumber: {

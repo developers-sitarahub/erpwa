@@ -9,6 +9,7 @@ import fetch from "node-fetch";
 import prisma from "../prisma.js";
 import { getIO } from "../socket.js";
 import { decrypt } from "../utils/encryption.js";
+import { findLeadByNumber } from "../utils/phoneNumber.js";
 import { uploadToS3 } from "./media.service.js";
 import { downloadWhatsappMedia } from "./whatsappMedia.service.js";
 import { logActivity } from "./activityLog.service.js";
@@ -281,6 +282,7 @@ async function saveMedia(vendor, conversationId, messageId, msg) {
  * The 24-hour reply window is left alone because app messages don't open it.
  */
 async function getConversation(vendor, phoneNumber, lastMessageAt, initiatedBy) {
+  await findLeadByNumber(vendor.id, phoneNumber); // Corrects a short number
   const lead = await prisma.lead.upsert({
     where: { vendorId_phoneNumber: { vendorId: vendor.id, phoneNumber } },
     update: {},

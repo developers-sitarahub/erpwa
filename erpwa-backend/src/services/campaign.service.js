@@ -4,6 +4,7 @@ import {
   getTemplateVariables,
   resolveVariables,
 } from "../utils/templateVariables.js";
+import { findLeadByNumber, getFullNumber } from "../utils/phoneNumber.js";
 
 class CampaignService {
   static async createTemplateCampaign(user, payload) {
@@ -64,6 +65,7 @@ class CampaignService {
 
     // 2️⃣ Process Recipients (Find/Create Conversations)
     const validConversations = [];
+    const phoneNumbers = [...(recipients || [])];
 
     // Prioritize passed conversationIds if any (for session-based targeting)
     if (conversationIds?.length) {
@@ -75,14 +77,24 @@ class CampaignService {
         },
         include: { lead: true },
       });
-      validConversations.push(...existing);
+      for (const conv of existing) {
+        const { phoneNumber } = conv.lead;
+        // A chat saved without the country code goes to the person's full number
+        if ((await getFullNumber(vendorId, phoneNumber)) === phoneNumber) {
+          validConversations.push(conv);
+        } else {
+          phoneNumbers.push(phoneNumber);
+        }
+      }
     }
 
     // Process raw phone numbers (for marketing outreach)
-    if (recipients?.length) {
-      for (const phone of recipients) {
+    if (phoneNumbers.length) {
+      for (const phone of phoneNumbers) {
         if (!phone) continue;
-        const cleanPhone = String(phone).replace(/\D/g, "");
+        const cleanPhone = await getFullNumber(vendorId, phone);
+        if (!cleanPhone) continue;
+        await findLeadByNumber(vendorId, cleanPhone); // Corrects a short number
 
         // Upsert Lead
         // Note: We don't have name/email here, just phone.

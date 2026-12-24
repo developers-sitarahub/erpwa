@@ -1,5 +1,6 @@
 import prisma from "../prisma.js";
 import { logActivity } from "./activityLog.service.js";
+import { findLeadByNumber, getFullNumber } from "../utils/phoneNumber.js";
 
 class LeadService {
   static async create(user, data) {
@@ -7,12 +8,17 @@ class LeadService {
       throw new Error("phoneNumber is required");
     }
     const vendorId = user.vendorId;
+    const phoneNumber = await getFullNumber(vendorId, data.phoneNumber);
+    if (!phoneNumber) {
+      throw new Error("phoneNumber is not valid");
+    }
+    await findLeadByNumber(vendorId, phoneNumber); // Corrects a short number
 
     const lead = await prisma.lead.upsert({
       where: {
         vendorId_phoneNumber: {
           vendorId,
-          phoneNumber: data.phoneNumber,
+          phoneNumber,
         },
       },
       update: {
@@ -37,7 +43,7 @@ class LeadService {
         vendorId,
         companyName: data.companyName ?? null,
         email: data.email ?? null,
-        phoneNumber: data.phoneNumber,
+        phoneNumber,
         city: data.city ?? null,
         // category: data.category ?? "standard", // Not in schema, skipping to avoid crash
         // subcategory: data.subcategory ?? null, // Not in schema, skipping

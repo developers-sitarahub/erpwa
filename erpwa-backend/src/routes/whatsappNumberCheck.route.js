@@ -4,6 +4,7 @@ import prisma from "../prisma.js";
 import { authenticate } from "../middleware/auth.middleware.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
 import { decrypt } from "../utils/encryption.js";
+import { findLeadByNumber, getFullNumber } from "../utils/phoneNumber.js";
 
 const router = express.Router();
 
@@ -45,8 +46,8 @@ router.post(
     }
 
     try {
-      // Format phone number (remove spaces, dashes, etc.)
-      const formattedNumber = phoneNumber.replace(/\D/g, "");
+      const formattedNumber = await getFullNumber(vendorId, phoneNumber);
+      await findLeadByNumber(vendorId, formattedNumber); // Corrects a short number
 
       const whereLead = {
         vendorId,
@@ -152,15 +153,13 @@ router.post(
       });
     }
 
-    const formattedNumber = phoneNumber.replace(/\D/g, "");
+    const formattedNumber = await getFullNumber(vendorId, phoneNumber);
+    if (!formattedNumber) {
+      return res.status(400).json({ message: "Phone number is not valid" });
+    }
 
     // Check if lead exists globally in vendor
-    let lead = await prisma.lead.findFirst({
-      where: {
-        vendorId,
-        phoneNumber: formattedNumber,
-      },
-    });
+    let lead = await findLeadByNumber(vendorId, formattedNumber);
 
     // 🔒 ROLE-BASED PROTECTION
     if (lead && req.user.role === "sales") {

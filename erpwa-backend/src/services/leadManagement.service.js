@@ -1,5 +1,6 @@
 import prisma from "../prisma.js";
 import { logActivity } from "./activityLog.service.js";
+import { findLeadByNumber, getFullNumber } from "../utils/phoneNumber.js";
 
 /**
  * Lead Management Service
@@ -167,13 +168,11 @@ class LeadManagementService {
     }
 
     // Check if lead already exists
-    const existing = await prisma.lead.findFirst({
-      where: {
-        vendorId,
-        phoneNumber: mobile_number.trim(),
-        deletedAt: null,
-      },
-    });
+    const phoneNumber = await getFullNumber(vendorId, mobile_number);
+    if (!phoneNumber) {
+      throw new Error("Mobile number is not valid");
+    }
+    const existing = await findLeadByNumber(vendorId, phoneNumber);
 
     if (existing) {
       throw new Error("Lead with this mobile number already exists");
@@ -216,7 +215,7 @@ class LeadManagementService {
       data: {
         vendorId,
         companyName: company_name?.trim() || null,
-        phoneNumber: mobile_number.trim(),
+        phoneNumber,
         email: email?.trim() || null,
         city: city?.trim() || null,
         categoryId: category_id ? parseInt(category_id) : null,
@@ -246,7 +245,7 @@ class LeadManagementService {
         where: {
           vendorId_mobileNumber: {
             vendorId,
-            mobileNumber: mobile_number.trim(),
+            mobileNumber: phoneNumber,
           },
         },
         update: {
@@ -260,7 +259,7 @@ class LeadManagementService {
         create: {
           vendorId,
           companyName: company_name?.trim() || "",
-          mobileNumber: mobile_number.trim(),
+          mobileNumber: phoneNumber,
           categoryId: category_id ? parseInt(category_id) : null,
           subCategoryId: subcategory_id ? parseInt(subcategory_id) : null,
           salesPersonName: finalSalesPersonName || null,
@@ -354,8 +353,21 @@ class LeadManagementService {
     if (data.company_name !== undefined) {
       updateData.companyName = data.company_name.trim() || null;
     }
-    if (data.mobile_number !== undefined) {
-      updateData.phoneNumber = data.mobile_number.trim();
+    if (
+      data.mobile_number !== undefined &&
+      data.mobile_number.trim() !== lead.phoneNumber
+    ) {
+      const phoneNumber = await getFullNumber(vendorId, data.mobile_number);
+      if (!phoneNumber) {
+        throw new Error("Mobile number is not valid");
+      }
+      const taken = await prisma.lead.findFirst({
+        where: { vendorId, phoneNumber, id: { not: id } },
+      });
+      if (taken) {
+        throw new Error("Another lead already has this mobile number");
+      }
+      updateData.phoneNumber = phoneNumber;
     }
     if (data.email !== undefined) {
       updateData.email = data.email?.trim() || null;

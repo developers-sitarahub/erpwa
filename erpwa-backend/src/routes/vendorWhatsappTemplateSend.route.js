@@ -13,6 +13,11 @@ import {
   getMissingVariables,
   resolveVariables,
 } from "../utils/templateVariables.js";
+import {
+  changeLeadNumber,
+  findLeadByNumber,
+  getFullNumber,
+} from "../utils/phoneNumber.js";
 
 const router = express.Router();
 
@@ -128,6 +133,7 @@ router.post(
     }
 
     const results = [];
+    const handledNumbers = new Set();
 
     /** 5️⃣ Send to recipients */
     for (const msg of messagesToSend) {
@@ -140,11 +146,13 @@ router.post(
       // Use message specific variables or fall back to global ones
       const currentButtonVars = msgButtonVars || buttonVariables;
 
-      const to = String(rawTo).replace(/\D/g, ""); // Remove non-digits
+      const to = await getFullNumber(vendor.id, rawTo);
 
-      const existingLead = await prisma.lead.findFirst({
-        where: { vendorId: vendor.id, phoneNumber: to },
-      });
+      // The same person can be picked twice, with and without the country code
+      if (handledNumbers.has(to)) continue;
+      handledNumbers.add(to);
+
+      const existingLead = await findLeadByNumber(vendor.id, to);
 
       if (existingLead && existingLead.blockedAt) {
         results.push({
@@ -338,6 +346,16 @@ router.post(
 
         const whatsappMessageId = metaData.messages?.[0]?.id;
 
+        // Replies come from the number WhatsApp has, which can differ from ours
+        const phoneNumber = metaData.contacts?.[0]?.wa_id || to;
+        if (
+          existingLead &&
+          existingLead.phoneNumber !== phoneNumber &&
+          !(await findLeadByNumber(vendor.id, phoneNumber))
+        ) {
+          await changeLeadNumber(existingLead, phoneNumber);
+        }
+
         // 📝 RECONSTRUCT MESSAGE CONTENT (for inbox display)
         const content = fillTemplateText(language.body, currentBodyVars);
 
@@ -346,7 +364,7 @@ router.post(
           where: {
             vendorId_phoneNumber: {
               vendorId: vendor.id,
-              phoneNumber: to,
+              phoneNumber,
             },
           },
           update: {
@@ -358,7 +376,7 @@ router.post(
           },
           create: {
             vendorId: vendor.id,
-            phoneNumber: to,
+            phoneNumber,
             whatsappOptIn: true,
             optInSource: "outbound_template",
             optInAt: new Date(),
