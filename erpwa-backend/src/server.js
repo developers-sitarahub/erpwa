@@ -13,7 +13,9 @@ import authRoutes from "./routes/auth.routes.js";
 import onboardingRoutes from "./routes/onboarding.routes.js";
 import vendorWhatsappRoutes from "./routes/vendorWhatsapp.route.js";
 import vendorWhatsappMessageRoutes from "./routes/vendorWhatsappMessage.route.js";
-import whatsappWebhookRoutes from "./routes/whatsappWebhook.route.js";
+import whatsappWebhookRoutes, {
+  startWebhookRetries,
+} from "./routes/whatsappWebhook.route.js";
 import vendorTemplateRoutes from "./routes/vendorTemplate.route.js";
 import vendorWhatsappTemplateSendRoutes from "./routes/vendorWhatsappTemplateSend.route.js";
 import workflowRoutes from "./routes/workflow.routes.js";
@@ -140,6 +142,8 @@ async function startServer() {
   processWhatsappQueue().catch((err) => {
     console.error("❌ WhatsApp worker crashed:", err);
   });
+
+  startWebhookRetries();
 
   const server = http.createServer(app);
   initSocket(server);

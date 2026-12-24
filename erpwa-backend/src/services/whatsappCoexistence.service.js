@@ -20,6 +20,7 @@ const GRAPH_URL = "https://graph.facebook.com/v25.0";
 const MEDIA_TYPES = ["image", "video", "audio", "document", "sticker"];
 const WAITING_MEDIA_EVENT = "history_media_waiting";
 const UNKNOWN_HISTORY_EVENT = "history_unrecognised";
+const HIDDEN_TYPES = ["media_placeholder", "unsupported", "errors"];
 const DATA_FIELDS = ["smb_message_echoes", "history", "smb_app_state_sync"];
 
 const HISTORY_STATUS = {
@@ -161,6 +162,10 @@ export function getMessageText(msg) {
     );
   }
   if (msg?.type === "media_placeholder") return "[media]";
+  if (msg?.type === "edit" && msg.edit?.message) {
+    const edited = msg.edit.message;
+    return edited[edited.type]?.caption || getMessageText(edited);
+  }
   if (msg?.type === "reaction") {
     return msg.reaction?.emoji ? `Reacted ${msg.reaction.emoji}` : "Removed a reaction";
   }
@@ -230,7 +235,7 @@ async function emitMessageUpdated(messageId) {
   }
 }
 
-async function downloadWithRetry(mediaId, token, attempts = 3) {
+export async function downloadWithRetry(mediaId, token, attempts = 3) {
   for (let attempt = 1; ; attempt++) {
     try {
       return await downloadWhatsappMedia(mediaId, token);
@@ -320,42 +325,49 @@ async function getConversation(vendor, phoneNumber, lastMessageAt, initiatedBy) 
 }
 
 /**
- * Complete a stored message once Meta sends its real content: a history
+ * Update a stored message, found by Meta's ID, when Meta sends a more complete
+ * copy: a history
  * placeholder, a message that was first unavailable, or a failed download.
  * Returns false if there was nothing to fill in.
  */
 export async function fillInMessage(vendor, existing, msg) {
-  const isMedia = MEDIA_TYPES.includes(msg.type);
-  const wasHidden = ["media_placeholder", "unsupported", "errors"].includes(
-    existing.messageType,
-  );
-  const isHidden = ["media_placeholder", "unsupported", "errors"].includes(msg.type);
+  if (HIDDEN_TYPES.includes(msg.type)) return false; // Never replace with less
 
-  if (isHidden) return false;
-  if (!wasHidden) {
-    if (!isMedia || existing.messageType !== msg.type) return false;
-    const saved = await prisma.messageMedia.findFirst({
-      where: { messageId: existing.id },
-    });
-    if (saved) return false;
-  }
+  const stored = await prisma.message.findUnique({
+    where: { id: existing.id },
+    include: { media: true },
+  });
+  if (!stored) return false;
 
-  const stored = await prisma.message.findUnique({ where: { id: existing.id } });
   const payloadField =
-    stored?.direction === "outbound" ? "outboundPayload" : "inboundPayload";
-  const historyContext = stored?.[payloadField]?.history_context;
+    stored.direction === "outbound" ? "outboundPayload" : "inboundPayload";
+  const payload = stored[payloadField];
+  const text = getMessageText(msg);
+
+  const wasHidden = HIDDEN_TYPES.includes(stored.messageType);
+  const needsFile = MEDIA_TYPES.includes(msg.type) && !stored.media?.length;
+  const lacksFile = needsFile && stored.messageType === msg.type;
+  // Still exactly what Meta sent before: not written in GPSERP, edited or deleted
+  const isMetaCopy =
+    payload?.id === msg.id &&
+    payload.type === stored.messageType &&
+    stored.content === getMessageText(payload);
+  const hasNewText = stored.content !== text && !/^\[\w+ message\]$/.test(text);
+  if (!wasHidden && !lacksFile && !(isMetaCopy && hasNewText)) return false;
+
+  const historyContext = payload?.history_context;
   await prisma.message.update({
     where: { id: existing.id },
     data: {
       messageType: msg.type,
-      content: getMessageText(msg),
+      content: text,
       // Keep the marker that shows this message was imported
       [payloadField]: historyContext
         ? { ...msg, history_context: historyContext }
         : msg,
     },
   });
-  await saveMedia(vendor, existing.conversationId, existing.id, msg);
+  if (needsFile) await saveMedia(vendor, existing.conversationId, existing.id, msg);
   await emitMessageUpdated(existing.id);
   emitInboxUpdate(vendor.id, existing.conversationId);
   return true;
@@ -370,6 +382,17 @@ async function storeMessage({ vendor, conversation, msg, direction, status }) {
 
   if (existing) {
     await fillInMessage(vendor, existing, msg);
+    // Delivery only moves forward: sent, delivered, read
+    const earlier = ["sent", "delivered", "read"].slice(
+      0,
+      Math.max(0, ["sent", "delivered", "read"].indexOf(status)),
+    );
+    if (direction === "outbound" && earlier.length) {
+      await prisma.message.updateMany({
+        where: { id: existing.id, status: { in: earlier } },
+        data: { status },
+      });
+    }
     return null;
   }
 
@@ -404,8 +427,9 @@ async function handleEchoes(vendor, value) {
   for (const msg of value.message_echoes || []) {
     try {
       if (msg.type === "edit" || msg.type === "revoke") {
-        await handleEditOrRevoke(vendor, msg);
-        continue;
+        const isApplied = await handleEditOrRevoke(vendor, msg);
+        // An edit without its original is stored: it has the final text
+        if (isApplied || msg.type === "revoke") continue;
       }
 
       const customer = digits(msg.to);
@@ -459,15 +483,16 @@ async function handleEchoes(vendor, value) {
   }
 }
 
-async function handleEditOrRevoke(vendor, msg) {
+/** Returns false when the message it changes isn't stored here. */
+export async function handleEditOrRevoke(vendor, msg) {
   const originalId = msg[msg.type]?.original_message_id;
-  if (!originalId) return;
+  if (!originalId) return false;
 
   const original = await prisma.message.findFirst({
     where: { vendorId: vendor.id, whatsappMessageId: originalId },
     select: { id: true, conversationId: true },
   });
-  if (!original) return;
+  if (!original) return false;
 
   if (msg.type === "revoke") {
     await prisma.messageMedia.deleteMany({ where: { messageId: original.id } });
@@ -492,6 +517,7 @@ async function handleEditOrRevoke(vendor, msg) {
   }
   await emitMessageUpdated(original.id);
   emitInboxUpdate(vendor.id, original.conversationId);
+  return true;
 }
 
 /**
@@ -652,6 +678,14 @@ async function handleHistory(vendor, value) {
 
         for (const msg of sorted) {
           const outbound = isOutbound(msg);
+          // An edit without its original is stored: it has the final text
+          if (
+            ["edit", "revoke"].includes(msg.type) &&
+            (await handleEditOrRevoke(vendor, msg))
+          ) {
+            known++;
+            continue;
+          }
           const message = await storeMessage({
             vendor,
             conversation,
@@ -721,7 +755,7 @@ async function handlePartnerRemoved(wabaId, value) {
 // and media must not race the chat it belongs to.
 const historyQueues = new Map();
 
-export function processCoexistenceChanges(changes) {
+export async function processCoexistenceChanges(changes) {
   const history = changes.filter((c) => c.field === "history");
   const others = changes.filter((c) => c.field !== "history");
   const work = [handleChanges(others)];
@@ -740,10 +774,13 @@ export function processCoexistenceChanges(changes) {
     work.push(next);
   }
 
-  return Promise.all(work);
+  const outcomes = await Promise.all(work);
+  return outcomes.find(Boolean);
 }
 
+/** Returns "ignored" for data we don't keep, "failed" when it wasn't handled. */
 async function handleChanges(changes) {
+  let outcome;
   for (const { wabaId, field, value } of changes) {
     const startTime = Date.now();
     let vendor = null;
@@ -761,16 +798,21 @@ async function handleChanges(changes) {
       });
       if (!vendor) {
         console.warn(`[Coexistence] No vendor for ${field} (WABA ${wabaId})`);
+        outcome = "failed"; // It may still be connecting
         continue;
       }
 
       // Same rule as inbound messages: expired subscriptions receive nothing
-      if (vendor.subscriptionEnd && vendor.subscriptionEnd <= new Date()) continue;
+      if (vendor.subscriptionEnd && vendor.subscriptionEnd <= new Date()) {
+        outcome ||= "ignored";
+        continue;
+      }
 
       if (field === "smb_message_echoes") await handleEchoes(vendor, value);
       else if (field === "history") await handleHistory(vendor, value);
       else await handleContacts(vendor, value);
     } catch (err) {
+      outcome = "failed";
       console.error(`❌ [Coexistence] ${field} failed:`, err);
       // The payload is left out on purpose: it can hold whole chat histories
       await logActivity({

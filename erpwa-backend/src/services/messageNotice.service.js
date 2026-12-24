@@ -2,6 +2,7 @@
  * Explains messages the inbox can't show or that weren't delivered, so chats
  * never show raw placeholders such as "[errors message]".
  */
+// Only for real limits Meta puts on the business, never for unreadable messages
 const RESTRICTED = "Message Restricted by Meta";
 const NOT_DELIVERED = "Message not delivered";
 const MEDIA_TYPES = ["image", "video", "audio", "document", "sticker"];
@@ -60,11 +61,21 @@ export function getFailureNotice(errorCode) {
 export function getMessageNotice(message) {
   const payload = message.inboundPayload || message.outboundPayload || {};
 
+  const isDeleted =
+    message.messageType === "revoke" || payload.unsupported?.type === "revoke";
+  if (isDeleted) {
+    return {
+      kind: "hidden",
+      title: "This message was deleted",
+      detail: "The sender deleted a message in this chat.",
+    };
+  }
+
   if (["errors", "unsupported"].includes(message.messageType)) {
     return {
       kind: "hidden",
-      title: RESTRICTED,
-      detail: `Meta doesn't share this message with connected apps. ${VIEW_ON_PHONE}`,
+      title: "Message can't be shown here",
+      detail: `WhatsApp didn't share the content of this type of message. ${VIEW_ON_PHONE}`,
     };
   }
 
@@ -75,8 +86,8 @@ export function getMessageNotice(message) {
     return age > MEDIA_SHARE_WINDOW_MS
       ? {
           kind: "hidden",
-          title: RESTRICTED,
-          detail: `Meta doesn't share photos or files older than 14 days. ${VIEW_ON_PHONE}`,
+          title: "Photo or file too old to load",
+          detail: `WhatsApp doesn't share photos or files older than 14 days. ${VIEW_ON_PHONE}`,
         }
       : {
           kind: "hidden",

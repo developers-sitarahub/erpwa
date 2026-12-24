@@ -1,8 +1,8 @@
 import express from "express";
+import cron from "node-cron";
 import prisma from "../prisma.js";
 import { getIO } from "../socket.js";
 import { uploadToS3 } from "../services/media.service.js";
-import { downloadWhatsappMedia } from "../services/whatsappMedia.service.js";
 import { decrypt } from "../utils/encryption.js";
 import {
   checkAndStartWorkflow,
@@ -13,14 +13,24 @@ import {
   processConversationBilling,
 } from "../services/whatsappBilling.service.js";
 import {
+  downloadWithRetry,
   fillInMessage,
   getCoexistenceChanges,
+  handleEditOrRevoke,
   getMessageText,
   hasValidMetaSignature,
   processCoexistenceChanges,
 } from "../services/whatsappCoexistence.service.js";
+import {
+  backUpUnits,
+  retryBackups,
+  runUnit,
+  splitWebhook,
+} from "../services/webhookBackup.service.js";
 
 const router = express.Router();
+
+const CHATBOT_LIMIT_MS = 60 * 60 * 1000;
 
 /* ===============================
    HELPER: Log activity (MOVED TO SERVICE)
@@ -74,44 +84,65 @@ router.get("/", async (req, res) => {
    WEBHOOK EVENT HANDLER
 =============================== */
 router.post("/", async (req, res) => {
+  const signed = hasValidMetaSignature(
+    req.rawBody,
+    req.get("x-hub-signature-256"),
+    process.env.META_APP_SECRET,
+  );
+  const units = splitWebhook(req.body).filter((unit) => {
+    // These can disconnect a vendor or import chats, so require Meta's signature
+    if (signed || !isCoexistence(unit)) return true;
+    console.error("❌ [Coexistence] Ignored webhook with invalid signature");
+    return false;
+  });
+
+  try {
+    await backUpUnits(units, signed);
+  } catch (err) {
+    console.error("❌ Webhook backup failed:", err.message);
+    return res.sendStatus(500); // Not saved, so let Meta send it again
+  }
+
+  // Not awaited: history can be slow and Meta expects a fast 200
+  for (const unit of units.filter(isCoexistence)) runUnit(unit, processUnit);
+  for (const unit of units.filter((u) => !isCoexistence(u))) {
+    await runUnit(unit, processUnit);
+  }
+  return res.sendStatus(200);
+});
+
+const toBody = ({ wabaId, field, value }) => ({
+  entry: [{ id: wabaId, changes: [{ field, value }] }],
+});
+
+const isCoexistence = (unit) =>
+  getCoexistenceChanges(toBody(unit)).changes.length > 0;
+
+const processUnit = (unit) =>
+  isCoexistence(unit) ? processCoexistenceChanges([unit]) : processChange(unit);
+
+/** Try messages again that couldn't be saved, or were cut off by a restart. */
+export function startWebhookRetries() {
+  retryBackups(processUnit);
+  cron.schedule("* * * * *", () => retryBackups(processUnit));
+}
+
+/**
+ * Handles one change. Returns "ignored" for messages we don't keep, or "failed"
+ * when they still have to be saved.
+ */
+async function processChange(unit) {
   const startTime = Date.now();
+  const body = toBody(unit);
   let vendorId = null;
   let eventType = "unknown";
   let direction = null;
   let phoneNumber = null;
   let messageId = null;
   let logStatus = "success";
-  let errorMessage = null;
 
   try {
-    /* ===============================
-       0️⃣ WHATSAPP BUSINESS APP (COEXISTENCE) EVENTS
-    =============================== */
-    const { changes: coexistenceChanges, total } = getCoexistenceChanges(
-      req.body,
-    );
-    if (coexistenceChanges.length) {
-      // These can disconnect a vendor or import chats, so require Meta's signature
-      if (
-        hasValidMetaSignature(
-          req.rawBody,
-          req.get("x-hub-signature-256"),
-          process.env.META_APP_SECRET,
-        )
-      ) {
-        // Not awaited: history can be slow and Meta expects a fast 200
-        processCoexistenceChanges(coexistenceChanges).catch((err) =>
-          console.error("❌ [Coexistence] Processing failed:", err),
-        );
-      } else {
-        console.error("❌ [Coexistence] Ignored webhook with invalid signature");
-      }
-      if (coexistenceChanges.length === total) return res.sendStatus(200);
-    }
-
-    const entry = req.body.entry?.[0];
-    const change = entry?.changes?.[0];
-    const value = change?.value;
+    const { value } = unit;
 
     if (!value) {
       logStatus = "ignored";
@@ -121,20 +152,20 @@ router.post("/", async (req, res) => {
         whatsappPhoneNumberId: null,
         event: "empty",
         status: logStatus,
-        payload: req.body,
+        payload: body,
         responseCode: 200,
         error: "No value in payload",
         processingMs: Date.now() - startTime,
         type: "webhook",
       });
-      return res.sendStatus(200);
+      return "ignored";
     }
 
     /* ===============================
        Resolve Vendor
     =============================== */
     const phoneNumberId = value.metadata?.phone_number_id;
-    const wabaId = entry?.id; // WABA ID from the entry object
+    const { wabaId } = unit;
 
     let vendor = null;
 
@@ -152,6 +183,7 @@ router.post("/", async (req, res) => {
     }
 
     if (!vendor) {
+      if (unit.isRetry) return "failed"; // Already logged the first time
       logStatus = "ignored";
       await logActivity({
         vendorId: null, // Can't resolve vendor
@@ -159,13 +191,13 @@ router.post("/", async (req, res) => {
         whatsappPhoneNumberId: phoneNumberId,
         event: "unknown",
         status: logStatus,
-        payload: req.body,
+        payload: body,
         responseCode: 200,
         error: `No vendor found. PhoneID: ${phoneNumberId}, WABA ID: ${wabaId}`,
         processingMs: Date.now() - startTime,
         type: "webhook",
       });
-      return res.sendStatus(200);
+      return "failed";
     }
 
     vendorId = vendor.id;
@@ -179,13 +211,13 @@ router.post("/", async (req, res) => {
         whatsappPhoneNumberId: phoneNumberId,
         event: "rejected",
         status: "ignored",
-        payload: req.body,
+        payload: body,
         responseCode: 200,
         error: "Subscription expired - incoming message ignored",
         processingMs: Date.now() - startTime,
         type: "webhook",
       });
-      return res.sendStatus(200);
+      return "ignored";
     }
 
     /* =====================================================
@@ -219,16 +251,13 @@ router.post("/", async (req, res) => {
 
         // 🔹 Deduplication
         const exists = await prisma.message.findFirst({
-          where: { whatsappMessageId },
+          where: { vendorId: vendor.id, whatsappMessageId },
         });
         if (exists) {
-          // Meta can first report a message as unavailable, then send it
-          if (
-            exists.messageType === "unsupported" &&
-            (await fillInMessage(vendor, exists, msg))
-          ) {
-            continue;
-          }
+          // Meta's copy replaces ours when it is more complete. Only trusted
+          // when Meta signed it.
+          if (unit.signed && (await fillInMessage(vendor, exists, msg))) continue;
+          if (unit.isRetry) continue;
           // Log ignored duplicate
           await logActivity({
             vendorId,
@@ -243,6 +272,14 @@ router.post("/", async (req, res) => {
             responseCode: 200,
             type: msg.type,
           });
+          continue;
+        }
+
+        if (
+          unit.signed &&
+          ["edit", "revoke"].includes(msg.type) &&
+          (await handleEditOrRevoke(vendor, msg))
+        ) {
           continue;
         }
 
@@ -274,6 +311,18 @@ router.post("/", async (req, res) => {
           },
         });
 
+        // A message saved late must not shorten a newer reply window
+        const current =
+          unit.isRetry &&
+          (await prisma.conversation.findUnique({
+            where: {
+              vendorId_leadId: { vendorId: vendor.id, leadId: lead.id },
+            },
+            select: { sessionStartedAt: true },
+          }));
+        const isNewest =
+          !current?.sessionStartedAt || current.sessionStartedAt <= inboundAt;
+
         // 🔹 Find or create conversation
         const conversation = await prisma.conversation.upsert({
           where: {
@@ -282,14 +331,16 @@ router.post("/", async (req, res) => {
               leadId: lead.id,
             },
           },
-          update: {
-            lastMessageAt: inboundAt,
-            isOpen: true,
+          update: isNewest
+            ? {
+                lastMessageAt: inboundAt,
+                isOpen: true,
 
-            // 🔥 THIS IS THE FIX
-            sessionStartedAt: inboundAt,
-            sessionExpiresAt,
-          },
+                // 🔥 THIS IS THE FIX
+                sessionStartedAt: inboundAt,
+                sessionExpiresAt,
+              }
+            : {},
           create: {
             vendorId: vendor.id,
             leadId: lead.id,
@@ -343,6 +394,7 @@ router.post("/", async (req, res) => {
             replyToMessageId: replyToWhatsappMessageId,
             status: "received",
             inboundPayload: msg,
+            ...(unit.isRetry ? { createdAt: inboundAt } : {}),
           },
         });
 
@@ -356,7 +408,7 @@ router.post("/", async (req, res) => {
             const mediaId = msg[msg.type].id;
             const caption = msg[msg.type].caption || null;
 
-            const { buffer, mimeType, fileName } = await downloadWhatsappMedia(
+            const { buffer, mimeType, fileName } = await downloadWithRetry(
               mediaId,
               accessToken,
             );
@@ -436,12 +488,17 @@ router.post("/", async (req, res) => {
         // 🚀 WORKFLOW ENGINE INTEGRATION
         // ============================================
         try {
+          // An automatic answer hours later would only confuse the customer
+          const isTooLate = Date.now() - inboundAt.getTime() > CHATBOT_LIMIT_MS;
+
           // 1. Check if user is already in a workflow session
-          const isSessionHandled = await handleWorkflowResponse(
-            vendor.id,
-            conversation.id,
-            inboundMessage,
-          );
+          const isSessionHandled =
+            isTooLate ||
+            (await handleWorkflowResponse(
+              vendor.id,
+              conversation.id,
+              inboundMessage,
+            ));
 
           if (!isSessionHandled) {
             // 2. If not, check if message triggers a NEW workflow
@@ -741,7 +798,7 @@ router.post("/", async (req, res) => {
       });
     }
 
-    return res.sendStatus(200);
+    return undefined;
   } catch (err) {
     console.error("WhatsApp webhook error:", err);
 
@@ -750,15 +807,15 @@ router.post("/", async (req, res) => {
       vendorId,
       status: "error",
       event: "uncaught_error",
-      payload: req.body,
+      payload: body,
       responseCode: 200,
       error: err.message || "Unknown error",
       processingMs: Date.now() - startTime,
       type: "webhook",
     });
 
-    return res.sendStatus(200); // 👈 NEVER fail webhook
+    return "failed";
   }
-});
+}
 
 export default router;
