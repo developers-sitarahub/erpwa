@@ -109,11 +109,6 @@ const StartNode = ({ id, data, selected }: NodeProps) => {
                 <Check size={12} /> Save
               </button>
             </div>
-
-            <p className="text-[11px] text-gray-500 dark:text-gray-400 leading-snug">
-              Type a word or a whole sentence and press Enter. Then click Save
-              Workflow at the top.
-            </p>
           </div>
         </div>
       </div>
