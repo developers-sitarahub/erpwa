@@ -5,7 +5,12 @@ import { authenticate } from "../middleware/auth.middleware.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
 import { decrypt } from "../utils/encryption.js";
 import { getLeadName, realName } from "../utils/leadName.js";
-import { findLeadByNumber, getFullNumber } from "../utils/phoneNumber.js";
+import {
+  cleanNumber,
+  findLeadByNumber,
+  lacksCountryCode,
+  MISSING_COUNTRY_CODE,
+} from "../utils/phoneNumber.js";
 
 const router = express.Router();
 
@@ -47,7 +52,10 @@ router.post(
     }
 
     try {
-      const formattedNumber = await getFullNumber(vendorId, phoneNumber);
+      const formattedNumber = cleanNumber(phoneNumber);
+      if (lacksCountryCode(formattedNumber)) {
+        return res.status(400).json({ message: MISSING_COUNTRY_CODE });
+      }
       await findLeadByNumber(vendorId, formattedNumber); // Corrects a short number
 
       const whereLead = {
@@ -158,9 +166,12 @@ router.post(
       });
     }
 
-    const formattedNumber = await getFullNumber(vendorId, phoneNumber);
+    const formattedNumber = cleanNumber(phoneNumber);
     if (!formattedNumber) {
       return res.status(400).json({ message: "Phone number is not valid" });
+    }
+    if (lacksCountryCode(formattedNumber)) {
+      return res.status(400).json({ message: MISSING_COUNTRY_CODE });
     }
 
     // Check if lead exists globally in vendor

@@ -4,7 +4,7 @@ import {
   getTemplateVariables,
   resolveVariables,
 } from "../utils/templateVariables.js";
-import { findLeadByNumber, getFullNumber } from "../utils/phoneNumber.js";
+import { cleanNumber, findLeadByNumber } from "../utils/phoneNumber.js";
 
 class CampaignService {
   static async createTemplateCampaign(user, payload) {
@@ -79,8 +79,8 @@ class CampaignService {
       });
       for (const conv of existing) {
         const { phoneNumber } = conv.lead;
-        // A chat saved without the country code goes to the person's full number
-        if ((await getFullNumber(vendorId, phoneNumber)) === phoneNumber) {
+        // A number saved with "+" or spaces goes through the lookup below
+        if (cleanNumber(phoneNumber) === phoneNumber) {
           validConversations.push(conv);
         } else {
           phoneNumbers.push(phoneNumber);
@@ -92,7 +92,7 @@ class CampaignService {
     if (phoneNumbers.length) {
       for (const phone of phoneNumbers) {
         if (!phone) continue;
-        const cleanPhone = await getFullNumber(vendorId, phone);
+        const cleanPhone = cleanNumber(phone);
         if (!cleanPhone) continue;
         await findLeadByNumber(vendorId, cleanPhone); // Corrects a short number
 

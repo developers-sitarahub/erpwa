@@ -2,14 +2,17 @@ import prisma from "../prisma.js";
 
 /**
  * WhatsApp identifies people by their full number without "+", such as
- * 919373827410. Replies always arrive under it, so a contact saved without the
- * country code would end up with a second chat.
+ * 919373827410. The country code is never guessed: a wrong guess sends the
+ * message to a stranger.
  */
 const digits = (value) => String(value ?? "").replace(/\D/g, "");
 
-// 10 digits starting 6-9 is an Indian mobile, except complete New Zealand (64)
-// and Singapore (65 8/9) numbers, which look the same. Those are left alone.
+// 10 digits starting 6-9 is an Indian mobile without its code, except complete
+// New Zealand (64) and Singapore (65 8/9) numbers, which look the same.
 const INDIAN_MOBILE = /^(?!64|65[89])[6-9]\d{9}$/;
+
+export const MISSING_COUNTRY_CODE =
+  "This number has no country code. Add it in front, such as 91 for India or 27 for South Africa.";
 
 async function isIndianVendor(vendorId) {
   const vendor = await prisma.vendor.findUnique({
@@ -21,18 +24,12 @@ async function isIndianVendor(vendorId) {
   return !vendor?.country || /^(india|in)$/i.test(vendor.country.trim());
 }
 
-/** The full number, adding India's code when an Indian business left it out. */
-export async function getFullNumber(vendorId, value) {
-  const number = digits(value);
-  // "+" or "00" means the country code is already there
-  if (String(value ?? "").trim().startsWith("+")) return number;
-  if (number.startsWith("00")) return number.slice(2);
+/** The number as WhatsApp expects it: digits only, without "+" or "00". */
+export const cleanNumber = (value) => digits(value).replace(/^00/, "");
 
-  const local = number.replace(/^0/, "");
-  return INDIAN_MOBILE.test(local) && (await isIndianVendor(vendorId))
-    ? `91${local}`
-    : number;
-}
+/** True when a cleaned number clearly has no country code. */
+export const lacksCountryCode = (number) =>
+  number.startsWith("0") || INDIAN_MOBILE.test(number);
 
 /**
  * The contact with this full number. One saved the short way, such as
@@ -45,11 +42,9 @@ export async function findLeadByNumber(vendorId, fullNumber) {
   if (lead) return lead;
 
   const variants = [`+${fullNumber}`];
-  if (/^91[6-9]\d{9}$/.test(fullNumber)) {
+  if (/^91[6-9]\d{9}$/.test(fullNumber) && (await isIndianVendor(vendorId))) {
     const local = fullNumber.slice(2);
-    if ((await getFullNumber(vendorId, local)) === fullNumber) {
-      variants.push(local, `0${local}`);
-    }
+    variants.push(local, `0${local}`);
   }
   const short = await prisma.lead.findFirst({
     where: { vendorId, phoneNumber: { in: variants } },

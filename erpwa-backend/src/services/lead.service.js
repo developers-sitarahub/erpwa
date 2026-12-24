@@ -1,7 +1,12 @@
 import prisma from "../prisma.js";
 import { logActivity } from "./activityLog.service.js";
 import { getLeadName } from "../utils/leadName.js";
-import { findLeadByNumber, getFullNumber } from "../utils/phoneNumber.js";
+import {
+  cleanNumber,
+  findLeadByNumber,
+  lacksCountryCode,
+  MISSING_COUNTRY_CODE,
+} from "../utils/phoneNumber.js";
 
 class LeadService {
   static async create(user, data) {
@@ -9,10 +14,11 @@ class LeadService {
       throw new Error("phoneNumber is required");
     }
     const vendorId = user.vendorId;
-    const phoneNumber = await getFullNumber(vendorId, data.phoneNumber);
+    const phoneNumber = cleanNumber(data.phoneNumber);
     if (!phoneNumber) {
       throw new Error("phoneNumber is not valid");
     }
+    if (lacksCountryCode(phoneNumber)) throw new Error(MISSING_COUNTRY_CODE);
     await findLeadByNumber(vendorId, phoneNumber); // Corrects a short number
 
     const lead = await prisma.lead.upsert({

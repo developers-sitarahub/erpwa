@@ -1,6 +1,10 @@
 import prisma from "../prisma.js";
 import { getNameFields } from "../utils/leadName.js";
-import { getFullNumber } from "../utils/phoneNumber.js";
+import {
+  cleanNumber,
+  lacksCountryCode,
+  MISSING_COUNTRY_CODE,
+} from "../utils/phoneNumber.js";
 
 class CategoryService {
   /**
@@ -699,7 +703,8 @@ class CategoryService {
     }
 
     // Check if contact already exists
-    const mobileNumber = await getFullNumber(vendorId, mobile_number);
+    const mobileNumber = cleanNumber(mobile_number);
+    if (lacksCountryCode(mobileNumber)) throw new Error(MISSING_COUNTRY_CODE);
     const existing = await prisma.contact.findFirst({
       where: {
         vendorId,
@@ -807,7 +812,7 @@ class CategoryService {
       updateData.companyName = data.company_name.trim();
     }
     if (data.mobile_number !== undefined) {
-      updateData.mobileNumber = await getFullNumber(vendorId, data.mobile_number);
+      updateData.mobileNumber = cleanNumber(data.mobile_number);
     }
     if (data.category_id !== undefined) {
       updateData.categoryId = data.category_id ? parseInt(data.category_id) : null;

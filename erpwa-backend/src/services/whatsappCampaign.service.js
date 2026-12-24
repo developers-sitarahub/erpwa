@@ -11,7 +11,7 @@ export async function sendWhatsAppImage({
 
   const payload = {
     messaging_product: "whatsapp",
-    to,
+    to: `+${to}`, // Without "+", Meta may add our own country code
     type: "image",
     image: {
       link: imageUrl,
@@ -41,7 +41,7 @@ export async function sendWhatsAppTemplate({
 
   const payload = {
     messaging_product: "whatsapp",
-    to,
+    to: `+${to}`, // Without "+", Meta may add our own country code
     type: "template",
     template: {
       name: templateName,

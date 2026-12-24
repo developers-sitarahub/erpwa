@@ -1,7 +1,12 @@
 import prisma from "../prisma.js";
 import { logActivity } from "./activityLog.service.js";
 import { getLeadName, getNameFields } from "../utils/leadName.js";
-import { findLeadByNumber, getFullNumber } from "../utils/phoneNumber.js";
+import {
+  cleanNumber,
+  findLeadByNumber,
+  lacksCountryCode,
+  MISSING_COUNTRY_CODE,
+} from "../utils/phoneNumber.js";
 
 /**
  * Lead Management Service
@@ -170,10 +175,11 @@ class LeadManagementService {
     }
 
     // Check if lead already exists
-    const phoneNumber = await getFullNumber(vendorId, mobile_number);
+    const phoneNumber = cleanNumber(mobile_number);
     if (!phoneNumber) {
       throw new Error("Mobile number is not valid");
     }
+    if (lacksCountryCode(phoneNumber)) throw new Error(MISSING_COUNTRY_CODE);
     const existing = await findLeadByNumber(vendorId, phoneNumber);
 
     if (existing) {
@@ -365,10 +371,11 @@ class LeadManagementService {
       data.mobile_number !== undefined &&
       data.mobile_number.trim() !== lead.phoneNumber
     ) {
-      const phoneNumber = await getFullNumber(vendorId, data.mobile_number);
+      const phoneNumber = cleanNumber(data.mobile_number);
       if (!phoneNumber) {
         throw new Error("Mobile number is not valid");
       }
+      if (lacksCountryCode(phoneNumber)) throw new Error(MISSING_COUNTRY_CODE);
       const taken = await prisma.lead.findFirst({
         where: { vendorId, phoneNumber, id: { not: id } },
       });

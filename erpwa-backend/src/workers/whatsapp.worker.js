@@ -5,6 +5,11 @@ import {
 } from "../services/whatsappCampaign.service.js"; // Import both
 import { decrypt } from "../utils/encryption.js";
 import {
+  cleanNumber,
+  lacksCountryCode,
+  MISSING_COUNTRY_CODE,
+} from "../utils/phoneNumber.js";
+import {
   buildTextParameters,
   getTemplateVariables,
   resolveVariables,
@@ -66,8 +71,8 @@ export async function processWhatsappQueue() {
       }
 
       const accessToken = decrypt(vendor.whatsappAccessToken);
-      const raw = conversation.lead.phoneNumber.replace(/\D/g, "");
-      const to = raw.startsWith("91") ? raw : `91${raw}`;
+      const to = cleanNumber(conversation.lead.phoneNumber);
+      if (lacksCountryCode(to)) throw new Error(MISSING_COUNTRY_CODE);
 
       let whatsappMsgId;
 

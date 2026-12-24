@@ -15,8 +15,10 @@ import {
 } from "../utils/templateVariables.js";
 import {
   changeLeadNumber,
+  cleanNumber,
   findLeadByNumber,
-  getFullNumber,
+  lacksCountryCode,
+  MISSING_COUNTRY_CODE,
 } from "../utils/phoneNumber.js";
 
 const router = express.Router();
@@ -146,11 +148,20 @@ router.post(
       // Use message specific variables or fall back to global ones
       const currentButtonVars = msgButtonVars || buttonVariables;
 
-      const to = await getFullNumber(vendor.id, rawTo);
+      const to = cleanNumber(rawTo);
 
-      // The same person can be picked twice, with and without the country code
+      // The same number can be picked twice
       if (handledNumbers.has(to)) continue;
       handledNumbers.add(to);
+
+      if (lacksCountryCode(to)) {
+        results.push({
+          to,
+          success: false,
+          error: { message: `${to}: ${MISSING_COUNTRY_CODE}` },
+        });
+        continue;
+      }
 
       const existingLead = await findLeadByNumber(vendor.id, to);
 
@@ -329,7 +340,7 @@ router.post(
             },
             body: JSON.stringify({
               messaging_product: "whatsapp",
-              to,
+              to: `+${to}`, // Without "+", Meta may add our own country code
               type: "template",
               template: {
                 name: template.metaTemplateName,
