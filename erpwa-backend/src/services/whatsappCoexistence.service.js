@@ -12,9 +12,11 @@ import { decrypt } from "../utils/encryption.js";
 import { uploadToS3 } from "./media.service.js";
 import { downloadWhatsappMedia } from "./whatsappMedia.service.js";
 import { logActivity } from "./activityLog.service.js";
+import { getMessageNotice } from "./messageNotice.service.js";
 
 const GRAPH_URL = "https://graph.facebook.com/v25.0";
 const MEDIA_TYPES = ["image", "video", "audio", "document", "sticker"];
+const WAITING_MEDIA_EVENT = "history_media_waiting";
 const DATA_FIELDS = ["smb_message_echoes", "history", "smb_app_state_sync"];
 
 const HISTORY_STATUS = {
@@ -156,7 +158,35 @@ export function getMessageText(msg) {
     );
   }
   if (msg?.type === "media_placeholder") return "[media]";
+  if (msg?.type === "reaction") {
+    return msg.reaction?.emoji ? `Reacted ${msg.reaction.emoji}` : "Removed a reaction";
+  }
+  if (msg?.type === "location" && msg.location) {
+    const { name, address, latitude, longitude } = msg.location;
+    return [
+      `📍 ${name || "Location"}`,
+      address,
+      `https://maps.google.com/?q=${latitude},${longitude}`,
+    ]
+      .filter(Boolean)
+      .join("\n");
+  }
+  if (msg?.type === "contacts" && Array.isArray(msg.contacts)) {
+    return msg.contacts
+      .map((c) =>
+        ["👤", c.name?.formatted_name, c.phones?.[0]?.phone].filter(Boolean).join(" "),
+      )
+      .join("\n");
+  }
   return `[${msg?.type || "unknown"} message]`;
+}
+
+/** Message text for the inbox, including rows saved before a type was supported. */
+export function getDisplayContent(message) {
+  const payload = message.inboundPayload || message.outboundPayload;
+  return payload?.type && /^\[\w+ message\]$/.test(message.content || "")
+    ? getMessageText(payload)
+    : message.content;
 }
 
 function toDate(timestamp) {
@@ -172,12 +202,48 @@ function emitInboxUpdate(vendorId, conversationId) {
   }
 }
 
+/** Refresh a message that is already open in someone's chat. */
+async function emitMessageUpdated(messageId) {
+  try {
+    const message = await prisma.message.findUnique({
+      where: { id: messageId },
+      include: { media: true },
+    });
+    if (!message) return;
+    const media = message.media?.[0];
+    getIO()
+      .to(`conversation:${message.conversationId}`)
+      .emit("message:updated", {
+        id: message.id,
+        messageType: message.messageType,
+        text: getDisplayContent(message),
+        mediaUrl: media?.mediaUrl,
+        mimeType: media?.mimeType,
+        caption: media?.caption,
+        notice: getMessageNotice(message),
+      });
+  } catch {
+    // Realtime updates are best effort
+  }
+}
+
+async function downloadWithRetry(mediaId, token, attempts = 3) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await downloadWhatsappMedia(mediaId, token);
+    } catch (err) {
+      if (attempt >= attempts) throw err;
+      await sleep(attempt * 1000);
+    }
+  }
+}
+
 async function saveMedia(vendor, conversationId, messageId, msg) {
   const media = msg[msg.type];
   if (!MEDIA_TYPES.includes(msg.type) || !media?.id) return;
 
   try {
-    const { buffer, mimeType, fileName } = await downloadWhatsappMedia(
+    const { buffer, mimeType, fileName } = await downloadWithRetry(
       media.id,
       decrypt(vendor.whatsappAccessToken),
     );
@@ -249,25 +315,57 @@ async function getConversation(vendor, phoneNumber, lastMessageAt, initiatedBy) 
   return conversation;
 }
 
+/**
+ * Complete a stored message once Meta sends its real content: a history
+ * placeholder, a message that was first unavailable, or a failed download.
+ * Returns false if there was nothing to fill in.
+ */
+export async function fillInMessage(vendor, existing, msg) {
+  const isMedia = MEDIA_TYPES.includes(msg.type);
+  const wasHidden = ["media_placeholder", "unsupported", "errors"].includes(
+    existing.messageType,
+  );
+  const isHidden = ["media_placeholder", "unsupported", "errors"].includes(msg.type);
+
+  if (isHidden) return false;
+  if (!wasHidden) {
+    if (!isMedia || existing.messageType !== msg.type) return false;
+    const saved = await prisma.messageMedia.findFirst({
+      where: { messageId: existing.id },
+    });
+    if (saved) return false;
+  }
+
+  const stored = await prisma.message.findUnique({ where: { id: existing.id } });
+  const payloadField =
+    stored?.direction === "outbound" ? "outboundPayload" : "inboundPayload";
+  const historyContext = stored?.[payloadField]?.history_context;
+  await prisma.message.update({
+    where: { id: existing.id },
+    data: {
+      messageType: msg.type,
+      content: getMessageText(msg),
+      // Keep the marker that shows this message was imported
+      [payloadField]: historyContext
+        ? { ...msg, history_context: historyContext }
+        : msg,
+    },
+  });
+  await saveMedia(vendor, existing.conversationId, existing.id, msg);
+  await emitMessageUpdated(existing.id);
+  emitInboxUpdate(vendor.id, existing.conversationId);
+  return true;
+}
+
 /** Store a message once. Returns null if it was already stored. */
 async function storeMessage({ vendor, conversation, msg, direction, status }) {
   const existing = await prisma.message.findFirst({
     where: { vendorId: vendor.id, whatsappMessageId: msg.id },
-    select: { id: true, messageType: true },
+    select: { id: true, conversationId: true, messageType: true },
   });
 
   if (existing) {
-    // History sends a placeholder first and the real media later
-    if (
-      existing.messageType === "media_placeholder" &&
-      MEDIA_TYPES.includes(msg.type)
-    ) {
-      await prisma.message.update({
-        where: { id: existing.id },
-        data: { messageType: msg.type, content: getMessageText(msg) },
-      });
-      await saveMedia(vendor, conversation.id, existing.id, msg);
-    }
+    await fillInMessage(vendor, existing, msg);
     return null;
   }
 
@@ -341,9 +439,11 @@ async function handleEchoes(vendor, value) {
             status: "sent",
             replyToMessageId: stored.replyToMessageId,
             text: media ? undefined : stored.content,
+            messageType: stored.messageType,
             mediaUrl: media?.mediaUrl,
             mimeType: media?.mimeType,
             caption: media?.caption,
+            notice: getMessageNotice({ ...stored, media: media ? [media] : [] }),
           });
       } catch {
         // Realtime updates are best effort
@@ -386,7 +486,84 @@ async function handleEditOrRevoke(vendor, msg) {
       });
     }
   }
+  await emitMessageUpdated(original.id);
   emitInboxUpdate(vendor.id, original.conversationId);
+}
+
+/**
+ * Photos and files from past chats. Meta sends each one in its own webhook,
+ * under value.messages instead of value.history, and it can arrive before the
+ * chat it belongs to.
+ */
+async function handleHistoryMedia(vendor, value, businessNumber) {
+  let saved = 0;
+  let waiting = 0;
+
+  for (const msg of value.messages || []) {
+    try {
+      const existing = await prisma.message.findFirst({
+        where: { vendorId: vendor.id, whatsappMessageId: msg.id },
+        select: { id: true, conversationId: true, messageType: true },
+      });
+      if (existing) {
+        if (await fillInMessage(vendor, existing, msg)) saved++;
+        continue;
+      }
+
+      const outbound = digits(msg.from) === businessNumber;
+      const customer = digits(outbound ? msg.to : msg.from);
+      if (!customer) {
+        // Sent by the business, so we only learn the chat from its placeholder
+        await prisma.activityLog.create({
+          data: {
+            vendorId: null,
+            type: "webhook",
+            status: "received",
+            event: WAITING_MEDIA_EVENT,
+            messageId: msg.id,
+            payload: { vendorId: vendor.id, msg },
+          },
+        });
+        waiting++;
+        continue;
+      }
+
+      const conversation = await getConversation(
+        vendor,
+        customer,
+        toDate(msg.timestamp),
+        outbound ? "vendor" : "lead",
+      );
+      await storeMessage({
+        vendor,
+        conversation,
+        // Marks it as imported, like the messages in value.history
+        msg: { ...msg, history_context: msg.history_context || {} },
+        direction: outbound ? "outbound" : "inbound",
+        status: outbound ? "sent" : "read",
+      });
+      emitInboxUpdate(vendor.id, conversation.id);
+      saved++;
+    } catch (err) {
+      console.error(`[Coexistence] History media ${msg.id} failed:`, err.message);
+    }
+  }
+
+  console.log(`🖼️ [Coexistence] History media: ${saved} saved, ${waiting} waiting`);
+}
+
+/** Attach media that arrived before this placeholder. */
+async function applyWaitingMedia(vendor, message) {
+  const rows = await prisma.activityLog.findMany({
+    where: { event: WAITING_MEDIA_EVENT, messageId: message.whatsappMessageId },
+  });
+  // Meta can send the same webhook twice, so there may be more than one
+  const own = rows.filter((r) => r.payload?.vendorId === vendor.id);
+  if (!own.length) return;
+  await fillInMessage(vendor, message, own[0].payload.msg);
+  await prisma.activityLog.deleteMany({
+    where: { id: { in: own.map((r) => r.id) } },
+  });
 }
 
 /** Past chats from the phone app. Arrives in several chunks. */
@@ -394,6 +571,11 @@ async function handleHistory(vendor, value) {
   const businessNumber = digits(
     value.metadata?.display_phone_number || vendor.whatsappDisplayPhoneNumber,
   );
+  if (value.messages?.length) {
+    await handleHistoryMedia(vendor, value, businessNumber);
+  }
+  if (!value.history) return;
+
   let stored = 0;
   let skipped = 0;
 
@@ -439,6 +621,9 @@ async function handleHistory(vendor, value) {
               : "read",
           });
           if (message) stored++;
+          if (message?.messageType === "media_placeholder") {
+            await applyWaitingMedia(vendor, message);
+          }
         }
         emitInboxUpdate(vendor.id, conversation.id);
       } catch (err) {
@@ -483,7 +668,33 @@ async function handlePartnerRemoved(wabaId, value) {
   console.warn(`⚠️ [Coexistence] WABA ${id} disconnected (${count} vendor)`);
 }
 
-export async function processCoexistenceChanges(changes) {
+// History is handled one webhook at a time per account. Meta sends many at once,
+// and media must not race the chat it belongs to.
+const historyQueues = new Map();
+
+export function processCoexistenceChanges(changes) {
+  const history = changes.filter((c) => c.field === "history");
+  const others = changes.filter((c) => c.field !== "history");
+  const work = [handleChanges(others)];
+
+  for (const change of history) {
+    const previous = historyQueues.get(change.wabaId) || Promise.resolve();
+    const next = previous.then(() => handleChanges([change]));
+    // Keeps the queue going if one webhook fails
+    const settled = next.catch(() => {});
+    historyQueues.set(change.wabaId, settled);
+    settled.then(() => {
+      if (historyQueues.get(change.wabaId) === settled) {
+        historyQueues.delete(change.wabaId);
+      }
+    });
+    work.push(next);
+  }
+
+  return Promise.all(work);
+}
+
+async function handleChanges(changes) {
   for (const { wabaId, field, value } of changes) {
     const startTime = Date.now();
     let vendor = null;

@@ -5,6 +5,8 @@ import { authenticate } from "../middleware/auth.middleware.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
 import { getIO } from "../socket.js";
 import { decrypt } from "../utils/encryption.js";
+import { getMessageNotice } from "../services/messageNotice.service.js";
+import { getDisplayContent } from "../services/whatsappCoexistence.service.js";
 
 const router = express.Router();
 
@@ -94,6 +96,11 @@ router.get(
     // Attach unread counts without additional queries
     const conversationsWithUnread = conversations.map((conv) => ({
       ...conv,
+      messages: conv.messages.map((m) => ({
+        ...m,
+        content: getDisplayContent(m),
+        notice: getMessageNotice(m),
+      })),
       unreadCount: unreadMap.get(conv.id) || 0,
     }));
 
@@ -319,7 +326,11 @@ router.get(
       sessionStarted,
       sessionActive,
       sessionExpiresAt: conversation.sessionExpiresAt,
-      messages: finalMessages,
+      messages: finalMessages.map((m) => ({
+        ...m,
+        content: getDisplayContent(m),
+        notice: getMessageNotice(m),
+      })),
     });
   }),
 );
@@ -395,6 +406,13 @@ router.post(
 
     if (!lastInbound) {
       console.log("⚠️ No inbound message with whatsappMessageId found");
+      console.log("========== MARK READ END ==========\n");
+      return res.sendStatus(200);
+    }
+
+    // Meta rejects read receipts for chats imported from the phone app
+    if (lastInbound.inboundPayload?.history_context) {
+      console.log("ℹ️ Latest message was imported, no read receipt needed");
       console.log("========== MARK READ END ==========\n");
       return res.sendStatus(200);
     }

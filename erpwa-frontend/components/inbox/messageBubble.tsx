@@ -7,6 +7,7 @@ import {
   Check,
   CheckCheck,
   AlertCircle,
+  Ban,
   ShoppingBag,
   SquareArrowOutUpRight,
   Phone,
@@ -170,9 +171,13 @@ export default function MessageBubble({
         } as Message)
       : undefined);
 
+  const hiddenNotice = msg.notice?.kind === "hidden" ? msg.notice : null;
+  const failedNotice =
+    msg.notice?.kind === "failed" && msg.status === "failed" ? msg.notice : null;
+
   const cleanText =
-    (msg.text || "")
-      .replace(/^\[(image|video|audio|document)(?:\s+message)?\]\s*/i, "")
+    (hiddenNotice ? "" : msg.text || "")
+      .replace(/^\[(image|video|audio|document|sticker)(?:\s+message)?\]\s*/i, "")
       .trim() ||
     (msg.caption || "").trim() ||
     (msg.template?.body?.text || "").trim();
@@ -568,6 +573,20 @@ export default function MessageBubble({
               </div>
             )}
 
+            {/* CONTENT NOT AVAILABLE */}
+            {hiddenNotice && (
+              <div className="px-2 py-1 text-sm">
+                <p className="flex items-center gap-1.5 italic text-muted-foreground">
+                  <Ban className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  {hiddenNotice.title}
+                </p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {hiddenNotice.detail}
+                </p>
+                <div className="flex justify-end mt-1">{renderTimestamp()}</div>
+              </div>
+            )}
+
             {/* TEXT - Only for non-media messages */}
             {cleanText && !isImage && !isVideo && (
               <div className="px-2 py-1 text-sm break-words whitespace-pre-wrap">
@@ -609,6 +628,14 @@ export default function MessageBubble({
             </button>
           </div>
         </div>
+
+        {/* DELIVERY FAILURE */}
+        {failedNotice && (
+          <div className="px-1 text-xs text-right">
+            <p className="font-medium text-destructive">{failedNotice.title}</p>
+            <p className="text-muted-foreground">{failedNotice.detail}</p>
+          </div>
+        )}
 
         {/* TEMPLATE BUTTONS (External) */}
         {msg.template?.buttons && msg.template.buttons.length > 0 && (

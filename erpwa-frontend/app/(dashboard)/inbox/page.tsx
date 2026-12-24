@@ -31,6 +31,7 @@ import AttachMenu from "@/components/inbox/attachMenu";
 import MediaModal from "@/components/inbox/media/modal";
 import ImagePreview from "@/components/inbox/imagePreview";
 import { useChatSocket } from "@/hooks/useChatSocket";
+import { withNoticeText } from "@/lib/messageNotice";
 import { useReadReceipts } from "@/hooks/useReadReceipts";
 import { useInboxSocket } from "@/hooks/useInboxSocket";
 
@@ -55,6 +56,7 @@ interface ApiConversation {
     createdAt: string;
     messageType?: string;
     outboundPayload?: Record<string, unknown>;
+    notice?: Message["notice"];
   }[];
   lastMessageAt: string;
   unreadCount?: number; // ✅ Backend should provide this
@@ -78,6 +80,7 @@ interface ApiMessage {
   }>;
   outboundPayload?: Record<string, unknown>;
   messageType?: string;
+  notice?: Message["notice"];
 }
 /* =======================
    CONVERSATION LIST (UI UNCHANGED)
@@ -891,11 +894,13 @@ const mapApiConversation = (c: ApiConversation): Conversation => {
 
     lastMessage: (() => {
       if (!lastMsg) return "";
+      if (lastMsg.notice?.kind === "hidden") return lastMsg.notice.title;
 
       if (lastMsg.content?.startsWith("[image")) return "📷 Photo";
       if (lastMsg.content?.startsWith("[video")) return "🎥 Video";
       if (lastMsg.content?.startsWith("[audio")) return "🎵 Audio";
       if (lastMsg.content?.startsWith("[document")) return "📄 Document";
+      if (lastMsg.content?.startsWith("[sticker")) return "Sticker";
 
       // ✅ Add template detection (check messageType or if outboundPayload has template)
       if (
@@ -990,8 +995,9 @@ export default function InboxPage() {
         (m: ApiMessage) => {
           const media = m.media?.[0]; // WhatsApp = 1 media per message
 
-          return {
+          return withNoticeText({
             id: m.id,
+            notice: m.notice,
             whatsappMessageId: m.whatsappMessageId,
             replyToMessageId: m.replyToMessageId,
 
@@ -1018,7 +1024,7 @@ export default function InboxPage() {
             // ✅ Map outboundPayload for interactive messages
             outboundPayload: m.outboundPayload,
             messageType: m.messageType,
-          };
+          });
         },
       );
 

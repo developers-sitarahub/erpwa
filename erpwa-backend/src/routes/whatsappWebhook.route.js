@@ -13,7 +13,9 @@ import {
   processConversationBilling,
 } from "../services/whatsappBilling.service.js";
 import {
+  fillInMessage,
   getCoexistenceChanges,
+  getMessageText,
   hasValidMetaSignature,
   processCoexistenceChanges,
 } from "../services/whatsappCoexistence.service.js";
@@ -24,6 +26,10 @@ const router = express.Router();
    HELPER: Log activity (MOVED TO SERVICE)
 =============================== */
 import { logActivity } from "../services/activityLog.service.js";
+import {
+  getFailureNotice,
+  getMessageNotice,
+} from "../services/messageNotice.service.js";
 
 /* ===============================
    WEBHOOK VERIFICATION (META)
@@ -214,6 +220,13 @@ router.post("/", async (req, res) => {
           where: { whatsappMessageId },
         });
         if (exists) {
+          // Meta can first report a message as unavailable, then send it
+          if (
+            exists.messageType === "unsupported" &&
+            (await fillInMessage(vendor, exists, msg))
+          ) {
+            continue;
+          }
           // Log ignored duplicate
           await logActivity({
             vendorId,
@@ -307,7 +320,7 @@ router.post("/", async (req, res) => {
             content = "[interactive]";
           }
         } else {
-          content = `[${msg.type} message]`;
+          content = getMessageText(msg);
         }
 
         const replyToWhatsappMessageId = msg.context?.id ?? null;
@@ -407,9 +420,11 @@ router.post("/", async (req, res) => {
             timestamp: fullMessage.createdAt.toISOString(),
             replyToMessageId: fullMessage.replyToMessageId,
             text: fullMessage.media.length ? undefined : fullMessage.content,
+            messageType: fullMessage.messageType,
             mediaUrl: fullMessage.media[0]?.mediaUrl,
             mimeType: fullMessage.media[0]?.mimeType,
             caption: fullMessage.media[0]?.caption,
+            notice: getMessageNotice(fullMessage),
           });
         } catch (socketErr) { }
 
@@ -629,6 +644,9 @@ router.post("/", async (req, res) => {
             {
               whatsappMessageId,
               status: waState,
+              ...(waState === "failed"
+                ? { notice: getFailureNotice(waStatus.errors?.[0]?.code) }
+                : {}),
             },
           );
         } catch { }

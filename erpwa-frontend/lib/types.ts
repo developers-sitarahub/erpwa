@@ -102,8 +102,15 @@ export interface Conversation {
   isBlocked?: boolean;
 }
 
+export interface MessageNotice {
+  kind: "hidden" | "failed"; // hidden = content unavailable, failed = not delivered
+  title: string;
+  detail: string;
+}
+
 export interface Message {
   id: string;
+  notice?: MessageNotice | null;
   whatsappMessageId?: string;
   replyToMessageId?: string;
 

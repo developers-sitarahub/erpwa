@@ -19,6 +19,36 @@ console.log("✅ vendorWhatsapp routes loaded");
 const generatePin = () =>
   Math.floor(100000 + Math.random() * 900000).toString();
 
+const PHONE_FIELDS =
+  "display_phone_number,verified_name,code_verification_status,quality_rating,platform_type,status,is_on_biz_app";
+
+/**
+ * Helper → Verification status to store
+ * Numbers in the WhatsApp Business phone app are verified by linking the app.
+ * They never complete the SMS check that code_verification_status reports.
+ */
+const getVerificationStatus = (phone, fallback = "NOT_VERIFIED") =>
+  phone?.is_on_biz_app && phone?.platform_type === "CLOUD_API"
+    ? "VERIFIED"
+    : phone?.code_verification_status || fallback;
+
+/**
+ * Helper → Messaging limit, such as TIER_250
+ */
+const getMessagingTier = async (phoneNumberId, token, fallback = "UNKNOWN") => {
+  try {
+    const resp = await fetch(
+      `https://graph.facebook.com/v25.0/${phoneNumberId}?fields=whatsapp_business_manager_messaging_limit`,
+      { headers: { Authorization: `Bearer ${token}` } },
+    );
+    const data = await resp.json();
+    return data?.whatsapp_business_manager_messaging_limit || fallback;
+  } catch (e) {
+    console.error("Could not fetch messaging tier:", e.message);
+    return fallback;
+  }
+};
+
 const BUSINESS_APP_MESSAGE =
   "This number is active in the WhatsApp Business phone app. Use Embedded Signup and choose to connect your existing WhatsApp Business app.";
 
@@ -139,7 +169,7 @@ router.post(
 
     // 2️⃣ Validate credentials with Meta API
     const metaResp = await fetch(
-      `https://graph.facebook.com/v25.0/${whatsappPhoneNumberId}?fields=display_phone_number,verified_name,code_verification_status,quality_rating,platform_type,status`,
+      `https://graph.facebook.com/v25.0/${whatsappPhoneNumberId}?fields=${PHONE_FIELDS}`,
       {
         headers: {
           Authorization: `Bearer ${whatsappAccessToken}`,
@@ -157,30 +187,15 @@ router.post(
 
     const phoneData = await metaResp.json();
     const whatsappVerificationStatus =
-      phoneData?.code_verification_status || "NOT_VERIFIED";
+      getVerificationStatus(phoneData);
     const whatsappQualityRating = phoneData?.quality_rating || "UNKNOWN";
     const whatsappVerifiedName = phoneData?.verified_name || null;
     const whatsappDisplayPhoneNumber = phoneData?.display_phone_number || null;
 
-    // Attempt to get tier if possible via separate endpoint but keep UI fast
-    let whatsappMessagingTier = "UNKNOWN";
-    try {
-      const phoneHealthResp = await fetch(
-        `https://graph.facebook.com/v25.0/${whatsappBusinessId}/phone_numbers`,
-        { headers: { Authorization: `Bearer ${whatsappAccessToken}` } },
-      );
-      const phoneHealthData = await phoneHealthResp.json();
-      if (phoneHealthData?.data && Array.isArray(phoneHealthData.data)) {
-        const numberObj = phoneHealthData.data.find(
-          (n) => n.id === whatsappPhoneNumberId,
-        );
-        if (numberObj) {
-          whatsappMessagingTier = numberObj.messaging_limit_tier || "UNKNOWN";
-        }
-      }
-    } catch (e) {
-      console.error("Could not fetch tier", e);
-    }
+    const whatsappMessagingTier = await getMessagingTier(
+      whatsappPhoneNumberId,
+      whatsappAccessToken,
+    );
 
     // 3️⃣ Attempt to Register Phone Number
     const isTestNumber =
@@ -340,7 +355,7 @@ router.post(
      * ✅ Check Verification Status & Quality Rating
      */
     const phoneDetailResp = await fetch(
-      `https://graph.facebook.com/v25.0/${whatsappPhoneNumberId}?fields=display_phone_number,verified_name,code_verification_status,quality_rating,platform_type,status`,
+      `https://graph.facebook.com/v25.0/${whatsappPhoneNumberId}?fields=${PHONE_FIELDS}`,
       {
         headers: {
           Authorization: `Bearer ${accessToken}`,
@@ -349,29 +364,16 @@ router.post(
     );
     const phoneDetailData = await phoneDetailResp.json();
     const whatsappVerificationStatus =
-      phoneDetailData?.code_verification_status || "NOT_VERIFIED";
+      isBusinessApp ? "VERIFIED" : getVerificationStatus(phoneDetailData);
     const whatsappQualityRating = phoneDetailData?.quality_rating || "UNKNOWN";
     const whatsappVerifiedName = phoneDetailData?.verified_name || null;
     const whatsappDisplayPhoneNumber =
       phoneDetailData?.display_phone_number || null;
 
-    // Tier fetch
-    let whatsappMessagingTier = "UNKNOWN";
-    try {
-      const phoneHealthResp = await fetch(
-        `https://graph.facebook.com/v25.0/${whatsappBusinessId}/phone_numbers`,
-        { headers: { Authorization: `Bearer ${accessToken}` } },
-      );
-      const phoneHealthData = await phoneHealthResp.json();
-      if (phoneHealthData?.data && Array.isArray(phoneHealthData.data)) {
-        const numberObj = phoneHealthData.data.find(
-          (n) => n.id === whatsappPhoneNumberId,
-        );
-        if (numberObj) {
-          whatsappMessagingTier = numberObj.messaging_limit_tier || "UNKNOWN";
-        }
-      }
-    } catch (e) { }
+    const whatsappMessagingTier = await getMessagingTier(
+      whatsappPhoneNumberId,
+      accessToken,
+    );
 
     console.log("📱 Phone Details:", JSON.stringify(phoneDetailData, null, 2));
 
@@ -518,13 +520,13 @@ router.post(
 
     try {
       const phoneDetailResp = await fetch(
-        `https://graph.facebook.com/v25.0/${whatsappPhoneNumberId}?fields=display_phone_number,verified_name,code_verification_status,quality_rating,platform_type,status`,
+        `https://graph.facebook.com/v25.0/${whatsappPhoneNumberId}?fields=${PHONE_FIELDS}`,
         { headers: { Authorization: `Bearer ${whatsappAccessToken}` } },
       );
       const phoneDetailData = await phoneDetailResp.json();
 
       const whatsappVerificationStatus =
-        phoneDetailData?.code_verification_status || "NOT_VERIFIED";
+        getVerificationStatus(phoneDetailData);
       const whatsappQualityRating =
         phoneDetailData?.quality_rating ||
         vendor.whatsappQualityRating ||
@@ -536,23 +538,11 @@ router.post(
         vendor.whatsappDisplayPhoneNumber ||
         null;
 
-      let whatsappMessagingTier = vendor.whatsappMessagingTier || "UNKNOWN";
-      try {
-        const phoneHealthResp = await fetch(
-          `https://graph.facebook.com/v25.0/${whatsappBusinessId}/phone_numbers`,
-          { headers: { Authorization: `Bearer ${whatsappAccessToken}` } },
-        );
-        const phoneHealthData = await phoneHealthResp.json();
-        if (phoneHealthData?.data && Array.isArray(phoneHealthData.data)) {
-          const numberObj = phoneHealthData.data.find(
-            (n) => n.id === whatsappPhoneNumberId,
-          );
-          if (numberObj) {
-            whatsappMessagingTier =
-              numberObj.messaging_limit_tier || whatsappMessagingTier;
-          }
-        }
-      } catch (e) { }
+      const whatsappMessagingTier = await getMessagingTier(
+        whatsappPhoneNumberId,
+        whatsappAccessToken,
+        vendor.whatsappMessagingTier || "UNKNOWN",
+      );
 
       const updatedVendor = await prisma.vendor.update({
         where: { id: req.user.vendorId },
@@ -636,13 +626,13 @@ router.post(
     // 2️⃣ Sync Health Status
     try {
       const phoneDetailResp = await fetch(
-        `https://graph.facebook.com/v25.0/${whatsappPhoneNumberId}?fields=display_phone_number,verified_name,code_verification_status,quality_rating,platform_type,status`,
+        `https://graph.facebook.com/v25.0/${whatsappPhoneNumberId}?fields=${PHONE_FIELDS}`,
         { headers: { Authorization: `Bearer ${whatsappAccessToken}` } },
       );
       const phoneDetailData = await phoneDetailResp.json();
 
       const whatsappVerificationStatus =
-        phoneDetailData?.code_verification_status || "NOT_VERIFIED";
+        getVerificationStatus(phoneDetailData);
       const whatsappQualityRating =
         phoneDetailData?.quality_rating ||
         vendor.whatsappQualityRating ||
@@ -654,23 +644,11 @@ router.post(
         vendor.whatsappDisplayPhoneNumber ||
         null;
 
-      let whatsappMessagingTier = vendor.whatsappMessagingTier || "UNKNOWN";
-      try {
-        const phoneHealthResp = await fetch(
-          `https://graph.facebook.com/v25.0/${whatsappBusinessId}/phone_numbers`,
-          { headers: { Authorization: `Bearer ${whatsappAccessToken}` } },
-        );
-        const phoneHealthData = await phoneHealthResp.json();
-        if (phoneHealthData?.data && Array.isArray(phoneHealthData.data)) {
-          const numberObj = phoneHealthData.data.find(
-            (n) => n.id === whatsappPhoneNumberId,
-          );
-          if (numberObj) {
-            whatsappMessagingTier =
-              numberObj.messaging_limit_tier || whatsappMessagingTier;
-          }
-        }
-      } catch (e) { }
+      const whatsappMessagingTier = await getMessagingTier(
+        whatsappPhoneNumberId,
+        whatsappAccessToken,
+        vendor.whatsappMessagingTier || "UNKNOWN",
+      );
 
       const updatedVendor = await prisma.vendor.update({
         where: { id: req.user.vendorId },
@@ -821,13 +799,13 @@ router.post(
 
     // 3️⃣ Refresh vendor status
     const phoneDetailResp = await fetch(
-      `https://graph.facebook.com/v25.0/${whatsappPhoneNumberId}?fields=display_phone_number,verified_name,code_verification_status,quality_rating,platform_type,status`,
+      `https://graph.facebook.com/v25.0/${whatsappPhoneNumberId}?fields=${PHONE_FIELDS}`,
       { headers: { Authorization: `Bearer ${whatsappAccessToken}` } },
     );
     const phoneDetailData = await phoneDetailResp.json();
 
     const whatsappVerificationStatus =
-      phoneDetailData?.code_verification_status || "VERIFIED";
+      getVerificationStatus(phoneDetailData, "VERIFIED");
 
     const updatedVendor = await prisma.vendor.update({
       where: { id: req.user.vendorId },
