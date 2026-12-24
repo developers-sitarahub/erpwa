@@ -1,4 +1,5 @@
 import prisma from "../prisma.js";
+import { getLeadName } from "../utils/leadName.js";
 
 /**
  * ✅ 1. GET ALL RECIPIENTS (CONTACTS)
@@ -10,6 +11,7 @@ export async function getAllRecipients(req, res) {
 
     const contacts = await prisma.contact.findMany({
       where: {
+        vendorId: req.user.vendorId,
         ...(categoryId && { category: Number(categoryId) }),
         ...(subcategoryId && { sub_category: Number(subcategoryId) }),
       },
@@ -35,6 +37,7 @@ export async function getSessionActiveRecipients(req, res) {
 
     const conversations = await prisma.conversation.findMany({
       where: {
+        vendorId: req.user.vendorId,
         channel: "whatsapp",
         sessionExpiresAt: {
           gt: new Date(),
@@ -66,7 +69,7 @@ export async function getSessionActiveRecipients(req, res) {
     res.json({
       data: conversations.map((c) => ({
         id: c.lead.id,
-        company_name: c.lead.companyName,
+        company_name: getLeadName(c.lead),
         mobile_number: c.lead.phoneNumber,
 
         // ✅ NOW COMING FROM Category TABLE

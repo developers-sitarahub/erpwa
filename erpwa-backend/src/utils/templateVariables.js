@@ -1,3 +1,5 @@
+import { realName } from "./leadName.js";
+
 /**
  * Template blanks. GPSERP templates use numbers ({{1}}, {{2}}); templates made
  * in Meta often use names ({{name}}, {{phone}}). A template uses one style only.
@@ -34,10 +36,6 @@ export function getVariableProblem(text) {
     ? `{{${invalid}}} must use only lowercase letters, numbers and underscores.`
     : null;
 }
-
-// Chats started from a bare number store that number as the company name
-const realName = (value) =>
-  isBlank(value) || /^[+\d\s()-]+$/.test(value) ? null : String(value).trim();
 
 function getContactValue(source, lead, phone) {
   if (source === "phone") return lead?.phoneNumber || phone || "";

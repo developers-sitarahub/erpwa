@@ -1,5 +1,6 @@
 import prisma from "../prisma.js";
 import { logActivity } from "./activityLog.service.js";
+import { getLeadName } from "../utils/leadName.js";
 import { findLeadByNumber, getFullNumber } from "../utils/phoneNumber.js";
 
 /**
@@ -75,7 +76,7 @@ class LeadManagementService {
     return {
       leads: leads.map((lead) => ({
         id: lead.id,
-        company_name: lead.companyName || "",
+        company_name: getLeadName(lead),
         mobile_number: lead.phoneNumber,
         email: lead.email || "",
         city: lead.city || "",
@@ -132,7 +133,7 @@ class LeadManagementService {
 
     return {
       id: lead.id,
-      company_name: lead.companyName || "",
+      company_name: getLeadName(lead),
       mobile_number: lead.phoneNumber,
       email: lead.email || "",
       city: lead.city || "",
@@ -275,7 +276,7 @@ class LeadManagementService {
       success: true,
       lead: {
         id: lead.id,
-        company_name: lead.companyName || "",
+        company_name: getLeadName(lead),
         mobile_number: lead.phoneNumber,
         email: lead.email || "",
         city: lead.city || "",
@@ -467,7 +468,7 @@ class LeadManagementService {
       success: true,
       lead: {
         id: updated.id,
-        company_name: updated.companyName || "",
+        company_name: getLeadName(updated),
         mobile_number: updated.phoneNumber,
         email: updated.email || "",
         city: updated.city || "",
