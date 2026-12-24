@@ -18,6 +18,7 @@ import "reactflow/dist/style.css";
 import { Save, FolderOpen, AlertTriangle, Zap, Bot, Plus } from "lucide-react";
 import { useTheme } from "@/context/theme-provider";
 import api from "@/lib/api";
+import { getKeywords } from "@/lib/workflowKeywords";
 import { toast } from "react-toastify";
 import { Badge } from "@/components/badge";
 import { Button } from "@/components/button";
@@ -155,8 +156,9 @@ function FlowBuilderContent() {
 
   const handleSave = async () => {
     const startNode = nodes.find((n) => n.type === "start");
-    if (!startNode || !startNode.data.triggerKeyword) {
-      toast.error("⚠️ You must have a 'Start Flow' node with a trigger keyword set!");
+    const keywords = getKeywords(startNode?.data);
+    if (!startNode || keywords.length === 0) {
+      toast.error("Add at least one keyword in the Start Flow box first.");
       return;
     }
 
@@ -172,10 +174,12 @@ function FlowBuilderContent() {
 
     const payload = {
       id: currentWorkflowId,
-      name: `Flow: ${startNode.data.triggerKeyword}`,
-      nodes,
+      name: `Flow: ${keywords.join(" | ")}`,
+      nodes: nodes.map((n) =>
+        n.id === startNode.id ? { ...n, data: { ...n.data, keywords } } : n,
+      ),
       edges,
-      triggerKeyword: startNode.data.triggerKeyword,
+      triggerKeyword: keywords.join(" | "),
       description: "Auto-saved flow",
     };
 

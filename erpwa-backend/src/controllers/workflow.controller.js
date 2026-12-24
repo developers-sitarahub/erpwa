@@ -1,5 +1,6 @@
 import prisma from "../prisma.js";
 import { enforceChatbotLimit } from "../utils/subscription.js";
+import { getKeywords } from "../utils/workflowKeywords.js";
 
 export const createWorkflow = async (req, res) => {
   try {
@@ -8,6 +9,23 @@ export const createWorkflow = async (req, res) => {
 
     if (!triggerKeyword) {
       return res.status(400).json({ error: "Trigger keyword is required" });
+    }
+
+    // Two chatbots can't share a keyword: only one of them would ever reply
+    const keywords = getKeywords({ triggerKeyword, nodes });
+    if (keywords.length === 0) {
+      return res.status(400).json({ error: "Trigger keyword is required" });
+    }
+    const others = await prisma.workflow.findMany({
+      where: { vendorId, ...(id ? { id: { not: id } } : {}) },
+    });
+    for (const other of others) {
+      const shared = getKeywords(other).find((k) => keywords.includes(k));
+      if (shared) {
+        return res.status(400).json({
+          error: `"${shared}" is already used by "${other.name}". Load that workflow to change it, or use another keyword.`,
+        });
+      }
     }
 
     // 1. Update by ID if provided — updating is always allowed (not a new chatbot)
@@ -28,36 +46,14 @@ export const createWorkflow = async (req, res) => {
       }
     }
 
-    // 2. Check if trigger keyword already exists (fallback for new workflows)
-    const existingByKeyword = await prisma.workflow.findFirst({
-      where: {
-        vendorId,
-        triggerKeyword: { equals: triggerKeyword, mode: "insensitive" },
-      },
-    });
-
-    if (existingByKeyword) {
-      // Update existing workflow if found — not a new chatbot, skip limit check
-      const updated = await prisma.workflow.update({
-        where: { id: existingByKeyword.id },
-        data: {
-          name,
-          description,
-          nodes,
-          edges,
-        },
-      });
-      return res.json(updated);
-    }
-
-    // 3. Creating a NEW workflow — enforce chatbot limit
+    // 2. Creating a NEW workflow — enforce chatbot limit
     try {
       await enforceChatbotLimit(vendorId);
     } catch (limitError) {
       return res.status(403).json({ error: limitError.message });
     }
 
-    // 4. Create new
+    // 3. Create new
     const workflow = await prisma.workflow.create({
       data: {
         vendorId,

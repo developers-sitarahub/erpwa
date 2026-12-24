@@ -1,28 +1,40 @@
 import React, { memo, useState } from "react";
 import { Handle, Position, NodeProps, useReactFlow } from "reactflow";
-import { Check, Rocket, PlayCircle } from "lucide-react";
+import { Check, Rocket, X } from "lucide-react";
+import { cleanKeyword, getKeywords } from "@/lib/workflowKeywords";
 
 const StartNode = ({ id, data, selected }: NodeProps) => {
   const { setNodes } = useReactFlow();
-  const [isEditing, setIsEditing] = useState(false);
-  const [localData, setLocalData] = useState({
-    triggerKeyword: data?.triggerKeyword || "",
-  });
+  const [draft, setDraft] = useState("");
+  const keywords = getKeywords(data);
 
-  const handleSave = () => {
+  const setKeywords = (next: string[]) =>
     setNodes((nds) =>
-      nds.map((node) => {
-        if (node.id === id) {
-          return { ...node, data: { ...node.data, ...localData } };
-        }
-        return node;
-      }),
+      nds.map((node) =>
+        node.id === id
+          ? {
+              ...node,
+              data: {
+                ...node.data,
+                keywords: next,
+                triggerKeyword: next.join(" | "),
+              },
+            }
+          : node,
+      ),
     );
-    setIsEditing(false);
+
+  // The whole text is one keyword, even with several words or commas
+  const addKeyword = () => {
+    const keyword = cleanKeyword(draft);
+    setDraft("");
+    if (!keyword) return;
+    if (keywords.some((k) => k.toLowerCase() === keyword.toLowerCase())) return;
+    setKeywords([...keywords, keyword]);
   };
 
   return (
-    <div className="relative min-w-50">
+    <div className="relative w-72">
       <div
         className={`shadow-xl rounded-xl overflow-hidden bg-white dark:bg-slate-800 border-2 transition-all duration-300 ${
           selected
@@ -43,51 +55,66 @@ const StartNode = ({ id, data, selected }: NodeProps) => {
         </div>
 
         <div className="p-3 bg-white dark:bg-slate-800 space-y-3">
-          {isEditing ? (
-            <div className="space-y-3 nodrag">
-              <div className="space-y-1">
-                <label className="text-[10px] font-bold text-gray-400 uppercase">
-                  Trigger Keywords
-                </label>
-                <input
-                  type="text"
-                  className="w-full text-xs font-bold border-none bg-gray-50 dark:bg-slate-900 dark:text-gray-200 p-2 rounded-md focus:ring-1 focus:ring-purple-500 outline-none"
-                  value={localData.triggerKeyword}
-                  onChange={(e) =>
-                    setLocalData({
-                      ...localData,
-                      triggerKeyword: e.target.value,
-                    })
-                  }
-                  placeholder="e.g. hello, hi, start"
-                  autoFocus
-                />
-              </div>
+          <div className="space-y-2 nodrag">
+            <label
+              htmlFor={`keyword-${id}`}
+              className="text-[11px] font-bold text-gray-500 dark:text-gray-400"
+            >
+              Trigger keywords
+            </label>
 
+            {keywords.length > 0 && (
+              <ul className="flex flex-wrap gap-1.5">
+                {keywords.map((keyword) => (
+                  <li
+                    key={keyword}
+                    className="flex items-center gap-1 max-w-full rounded-md bg-purple-500/10 text-purple-700 dark:text-purple-300 pl-2 pr-1 py-1 text-xs font-medium"
+                  >
+                    <span className="wrap-break-word min-w-0">{keyword}</span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setKeywords(keywords.filter((k) => k !== keyword))
+                      }
+                      aria-label={`Remove ${keyword}`}
+                      className="shrink-0 rounded p-0.5 hover:bg-purple-500/20"
+                    >
+                      <X size={12} />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            <div className="flex gap-1.5">
+              <input
+                id={`keyword-${id}`}
+                type="text"
+                className="flex-1 min-w-0 text-xs bg-gray-50 dark:bg-slate-900 dark:text-gray-200 p-2 rounded-md focus:ring-1 focus:ring-purple-500 outline-none"
+                value={draft}
+                onChange={(e) => setDraft(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key !== "Enter" || e.nativeEvent.isComposing) return;
+                  e.preventDefault();
+                  addKeyword();
+                }}
+                onBlur={addKeyword}
+                placeholder="e.g. Yes, I'm interested"
+              />
               <button
-                onClick={handleSave}
-                className="w-full py-1.5 bg-purple-500 text-white text-[10px] font-bold rounded-md flex items-center justify-center gap-1 hover:bg-purple-600 transition-all active:scale-95"
+                type="button"
+                onClick={addKeyword}
+                className="shrink-0 px-3 bg-purple-500 text-white text-xs font-bold rounded-md flex items-center gap-1 hover:bg-purple-600 transition-colors"
               >
-                <Check size={12} /> SAVE CHANGES
+                <Check size={12} /> Save
               </button>
             </div>
-          ) : (
-            <div
-              className="cursor-text group"
-              onDoubleClick={() => setIsEditing(true)}
-            >
-              <div className="text-[11px] font-bold text-gray-800 dark:text-gray-200 mb-1 flex items-center gap-1 group-hover:text-purple-600 transition-colors">
-                <PlayCircle size={12} className="text-purple-500" />
-                {data.triggerKeyword
-                  ? `"${data.triggerKeyword}"`
-                  : "Double click to set Triggers"}
-              </div>
 
-              <div className="text-[10px] text-gray-400 dark:text-gray-500 italic leading-snug">
-                These keywords will start the flow (comma separated).
-              </div>
-            </div>
-          )}
+            <p className="text-[11px] text-gray-500 dark:text-gray-400 leading-snug">
+              Type a word or a whole sentence and press Enter. Then click Save
+              Workflow at the top.
+            </p>
+          </div>
         </div>
       </div>
       <Handle

@@ -1,8 +1,21 @@
 import prisma from "../prisma.js";
+import { findWorkflowByText, normalizeKeyword } from "../utils/workflowKeywords.js";
 import { sendMessage } from "./whatsappMessage.service.js"; // You might need to check if this exists or use a generic sender
 
 // Helper to delay execution (natural pause)
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+// WhatsApp's limits. Longer names are cut, and the reply has the cut name.
+const BUTTON_LIMIT = 20;
+const LIST_LIMIT = 24;
+
+const isSameOption = (name, reply, limit) => {
+  const wanted = normalizeKeyword(reply);
+  return (
+    !!wanted &&
+    [name, name?.substring(0, limit)].some((n) => normalizeKeyword(n) === wanted)
+  );
+};
 
 /* ============================================================
    CORE WORKFLOW ENGINE
@@ -29,20 +42,8 @@ export async function checkAndStartWorkflow(
     `🔍 Checking ${workflows.length} workflows for vendor ${vendorId} against text: "${text}"`,
   );
 
-  // 2. Find matching workflow (handling comma-separated keywords)
-  const matchedWorkflow = workflows.find((wf) => {
-    if (!wf.triggerKeyword) return false;
-    const keywords = wf.triggerKeyword
-      .split(",")
-      .map((k) => k.trim().toLowerCase());
-    const isMatch = keywords.includes(text);
-    if (isMatch) {
-      console.log(
-        `✅ MATCHED WF "${wf.name}" with keywords: [${keywords.join(", ")}]`,
-      );
-    }
-    return isMatch;
-  });
+  // 2. Find matching workflow
+  const matchedWorkflow = findWorkflowByText(workflows, incomingText);
 
   if (!matchedWorkflow) {
     console.log(`❌ No matching workflow found for text: "${text}"`);
@@ -138,8 +139,13 @@ export async function handleWorkflowResponse(
     const incomingText = getMessageText(inboundMessage); // Helper needed
 
     // Find which button was pressed
-    const matchedBtnIdx = buttons.findIndex(
-      (btn) => btn.text.toLowerCase() === incomingText.toLowerCase(),
+    // A submitted form answers the form button
+    const isFormReply =
+      inboundMessage.inboundPayload?.interactive?.type === "nfm_reply";
+    const matchedBtnIdx = buttons.findIndex((btn) =>
+      isFormReply
+        ? btn.type === "flow"
+        : isSameOption(btn.text, incomingText, BUTTON_LIMIT),
     );
 
     if (matchedBtnIdx !== -1) {
@@ -165,8 +171,8 @@ export async function handleWorkflowResponse(
     const items = currentNode.data.items || [];
     const incomingText = getMessageText(inboundMessage);
 
-    const matchedItemIdx = items.findIndex(
-      (item) => item.title.toLowerCase() === incomingText.toLowerCase(),
+    const matchedItemIdx = items.findIndex((item) =>
+      isSameOption(item.title, incomingText, LIST_LIMIT),
     );
 
     if (matchedItemIdx !== -1) {
@@ -182,15 +188,10 @@ export async function handleWorkflowResponse(
       return false;
     }
   } else {
-    // For non-interactive nodes (like Message, Image) we shouldn't really be "waiting" here
-    // unless they were the last thing sent.
-    // But usually we auto-advance from them.
-    // If we are here, it means we are "stuck" on a node that should have auto-advanced?
-    // Or maybe it's an "Input" node (not implemented yet).
-
-    // Default behavior: just follow the first edge if any
-    const edge = edges.find((e) => e.source === currentNode.id);
-    nextNodeId = edge?.target;
+    // Other nodes don't wait for an answer, so this session was cut off
+    // midway. Close it and let the message start a chatbot.
+    await terminateSession(session.id, "dropped");
+    return false;
   }
 
   // 4. Transition
@@ -321,7 +322,7 @@ async function processNode(session, nodeId, nodes, edges, vendorId) {
               type: "reply",
               reply: {
                 id: `btn_${i}`,
-                title: b.text.substring(0, 20),
+                title: b.text.substring(0, BUTTON_LIMIT),
               },
             });
           }
@@ -371,7 +372,7 @@ async function processNode(session, nodeId, nodes, edges, vendorId) {
         // Send Interactive List Message
         const sectionRows = (node.data.items || []).map((item, i) => ({
           id: `opt_${i}`,
-          title: item.title.substring(0, 24), // Max 24 chars
+          title: item.title.substring(0, LIST_LIMIT), // Max 24 chars
           description: (item.description || "").substring(0, 72),
         }));
 
@@ -402,6 +403,8 @@ async function processNode(session, nodeId, nodes, edges, vendorId) {
     }
   } catch (err) {
     console.error("Error executing node:", err);
+    // Don't leave the chat stuck on a step that was never sent
+    await terminateSession(session.id, "error");
   }
 }
 

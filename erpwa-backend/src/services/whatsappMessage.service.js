@@ -2,6 +2,7 @@ import axios from "axios";
 import prisma from "../prisma.js";
 import { decrypt } from "../utils/encryption.js";
 import { getIO } from "../socket.js";
+import { cleanNumber } from "../utils/phoneNumber.js";
 
 /**
  * Validates and sends a WhatsApp message via Cloud API,
@@ -36,7 +37,7 @@ export async function sendMessage(vendorId, conversationId, contentObj) {
 
     const accessToken = decrypt(vendor.whatsappAccessToken);
     const phoneNumberId = vendor.whatsappPhoneNumberId;
-    const to = conversation.lead.phoneNumber;
+    const to = `+${cleanNumber(conversation.lead.phoneNumber)}`;
 
     // 2. Construct Payload
     const url = `https://graph.facebook.com/v25.0/${phoneNumberId}/messages`;
