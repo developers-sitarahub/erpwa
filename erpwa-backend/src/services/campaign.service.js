@@ -210,10 +210,12 @@ class CampaignService {
     // ✅ Update campaign stats
     await prisma.campaign.update({
       where: { id: campaign.id },
-      data: {
-        totalMessages: messages.length,
-        status: scheduledAt ? "scheduled" : "active", // Auto-activate if not scheduled
-      },
+      data: { totalMessages: messages.length },
+    });
+    // Auto-activate if not scheduled, unless it was stopped meanwhile
+    await prisma.campaign.updateMany({
+      where: { id: campaign.id, status: { not: "stopped" } },
+      data: { status: scheduledAt ? "scheduled" : "active" },
     });
 
     // 📝 Log campaign creation
@@ -404,10 +406,12 @@ class CampaignService {
     // ✅ Update campaign stats
     await prisma.campaign.update({
       where: { id: campaign.id },
-      data: {
-        totalMessages: totalQueued,
-        status: "active", // Auto-activate
-      },
+      data: { totalMessages: totalQueued },
+    });
+    // Auto-activate, unless it was stopped meanwhile
+    await prisma.campaign.updateMany({
+      where: { id: campaign.id, status: { not: "stopped" } },
+      data: { status: "active" },
     });
 
     // 📝 Log campaign creation
@@ -432,6 +436,45 @@ class CampaignService {
       imagesPerConversation: images.length,
       totalMessagesQueued: totalQueued,
     };
+  }
+
+  /** Stops a campaign: messages not sent yet are cancelled for good. */
+  static async stopCampaign(user, id) {
+    const where = { id, vendorId: user.vendorId };
+    // 🔒 Sales users can only stop their own campaigns
+    if (user.role === "sales") where.createdBy = user.id;
+
+    const campaign = await prisma.campaign.findFirst({ where });
+    if (!campaign) throw new Error("Campaign not found");
+
+    const unsent = { campaignId: id, status: "queued" };
+    if ((await prisma.message.count({ where: unsent })) === 0) {
+      throw new Error("This campaign has no messages left to stop");
+    }
+
+    // The status goes first, so the worker stops picking up its messages
+    await prisma.campaign.update({
+      where: { id },
+      data: { status: "stopped", completedAt: new Date() },
+    });
+    const { count } = await prisma.message.updateMany({
+      where: unsent,
+      data: { status: "cancelled" },
+    });
+
+    await logActivity({
+      vendorId: user.vendorId,
+      status: "success",
+      event: "Campaign Stopped",
+      type: campaign.type === "IMAGE" ? "Image Campaign" : "Template Campaign",
+      payload: {
+        campaignId: id,
+        campaignName: campaign.name,
+        cancelledMessages: count,
+      },
+    });
+
+    return { success: true, cancelledMessages: count };
   }
 
   static async listCampaigns(user) {
@@ -482,10 +525,14 @@ class CampaignService {
           .filter((stat) => stat.status === "failed")
           .reduce((sum, stat) => sum + stat._count.id, 0);
 
+        const cancelledMessages = messageStats
+          .filter((stat) => stat.status === "cancelled")
+          .reduce((sum, stat) => sum + stat._count.id, 0);
+
         // Determine actual status based on real message completion
         let actualStatus = c.status;
 
-        if (totalMessages > 0) {
+        if (totalMessages > 0 && c.status !== "stopped") {
           // If all messages are sent/failed, mark as completed
           if (sentMessages + failedMessages >= totalMessages) {
             actualStatus = "completed";
@@ -510,6 +557,7 @@ class CampaignService {
           totalMessages, // Use computed value
           sentMessages, // Use computed value
           failedMessages, // Use computed value
+          cancelledMessages,
           status: actualStatus,
         };
       }),
@@ -521,6 +569,7 @@ class CampaignService {
       scheduled: 2,
       pending: 2,
       draft: 3,
+      stopped: 4,
       completed: 4,
       failed: 5,
     };

@@ -25,6 +25,18 @@ class CampaignController {
     }
   }
 
+  static async stopCampaign(req, res) {
+    try {
+      const result = await CampaignService.stopCampaign(
+        req.user,
+        req.params.id
+      );
+      res.json(result);
+    } catch (err) {
+      res.status(400).json({ error: err.message });
+    }
+  }
+
   static async listCampaigns(req, res) {
     try {
       const result = await CampaignService.listCampaigns(req.user);

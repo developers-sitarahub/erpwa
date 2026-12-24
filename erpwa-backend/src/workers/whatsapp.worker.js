@@ -40,6 +40,7 @@ export async function processWhatsappQueue() {
         status: "queued",
         messageType: { in: ["image", "template"] },
         retryCount: { lt: MAX_RETRIES },
+        OR: [{ campaignId: null }, { campaign: { status: { not: "stopped" } } }],
       },
       orderBy: { createdAt: "asc" },
       include: {
@@ -192,6 +193,18 @@ export async function processWhatsappQueue() {
             ]
           : []),
       ]);
+
+      // The campaign was stopped during this attempt: don't try again
+      if (message.campaignId) {
+        await prisma.message.updateMany({
+          where: {
+            id: message.id,
+            status: "queued",
+            campaign: { status: "stopped" },
+          },
+          data: { status: "cancelled" },
+        });
+      }
 
       await sleep(3000);
     }

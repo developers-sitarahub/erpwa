@@ -150,7 +150,7 @@ export const getDashboardStats = async (req, res) => {
       const memberName = campaignUserMap[camp.createdBy] || "System";
 
       let displayStatus = camp.status;
-      if (camp.totalMessages > 0) {
+      if (camp.totalMessages > 0 && camp.status !== "stopped") {
         if (camp.failedMessages >= camp.totalMessages) {
           displayStatus = "failed";
         } else if (

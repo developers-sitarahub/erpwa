@@ -14,7 +14,7 @@ interface Campaign {
   id: string;
   name: string;
   type: string;
-  status: "draft" | "active" | "completed" | "paused" | "scheduled" | "failed" | "pending";
+  status: "draft" | "active" | "completed" | "paused" | "scheduled" | "failed" | "pending" | "stopped";
   recipientCount: number;
   createdAt: string;
   [key: string]: unknown;
@@ -124,6 +124,7 @@ export default function CampaignsPage() {
                     createdAt: new Date(c.createdAt).toLocaleDateString(),
                   }}
                   index={i}
+                  onStopped={() => fetchCampaigns(true)}
                 />
               ))}
               {campaigns.length === 0 && (

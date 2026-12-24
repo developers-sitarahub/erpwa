@@ -1,20 +1,24 @@
 "use client";
 
+import { useState } from "react";
 import { motion } from "framer-motion";
+import { toast } from "react-toastify";
+import api from "@/lib/api";
 import { Card } from "@/components/card";
 import { Badge } from "@/components/badge";
-import { Calendar, Users, ImageIcon, Send, ShoppingBag, Layers } from "lucide-react";
+import { Calendar, Users, ImageIcon, Send, ShoppingBag, Layers, CircleStop } from "lucide-react";
 
 interface Campaign {
   id: string;
   name: string;
   type: "image" | "template";
-  status: "draft" | "active" | "completed" | "paused" | "scheduled" | "failed" | "pending";
+  status: "draft" | "active" | "completed" | "paused" | "scheduled" | "failed" | "pending" | "stopped";
   recipientCount: number;
   createdAt: string;
   totalMessages?: number;
   sentMessages?: number;
   failedMessages?: number;
+  cancelledMessages?: number;
   template?: {
     templateType?: "standard" | "catalog" | "carousel" | string;
   };
@@ -23,10 +27,14 @@ interface Campaign {
 export default function CampaignCard({
   campaign,
   index,
+  onStopped,
 }: {
   campaign: Campaign;
   index: number;
+  onStopped?: () => void;
 }) {
+  const [stopping, setStopping] = useState(false);
+
   const statusColors: Record<Campaign["status"], string> = {
     draft: "bg-gray-500/10 text-gray-500 border-gray-500/20",
     active: "bg-green-500/10 text-green-500 border-green-500/20",
@@ -35,6 +43,7 @@ export default function CampaignCard({
     scheduled: "bg-purple-500/10 text-purple-500 border-purple-500/20",
     pending: "bg-orange-500/10 text-orange-500 border-orange-500/20",
     failed: "bg-red-500/10 text-red-500 border-red-500/20",
+    stopped: "bg-gray-500/10 text-gray-500 border-gray-500/20",
   };
 
   let Icon = ImageIcon;
@@ -52,6 +61,33 @@ export default function CampaignCard({
   const sent = campaign.sentMessages || 0;
   const failed = campaign.failedMessages || 0;
   const progress = total > 0 ? ((sent + failed) / total) * 100 : 0;
+
+  const cancelled = campaign.cancelledMessages || 0;
+  const remaining = total - sent - failed - cancelled;
+  const canStop =
+    remaining > 0 && ["active", "pending", "scheduled"].includes(campaign.status);
+
+  const handleStop = async () => {
+    const confirmed = window.confirm(
+      `Stop "${campaign.name}"? About ${remaining} messages that haven't gone out yet will be cancelled. This can't be undone, and messages already sent can't be recalled.`,
+    );
+    if (!confirmed) return;
+
+    setStopping(true);
+    try {
+      const res = await api.post(`/campaign/${campaign.id}/stop`);
+      toast.success(
+        `Campaign stopped. ${res.data.cancelledMessages} messages were not sent.`,
+      );
+      onStopped?.();
+    } catch (error) {
+      const message = (error as { response?: { data?: { error?: string } } })
+        .response?.data?.error;
+      toast.error(message || "Couldn't stop the campaign. Please try again.");
+    } finally {
+      setStopping(false);
+    }
+  };
 
   // Derive display status: if completed but all failed, show as "failed"
   const displayStatus: Campaign["status"] =
@@ -94,7 +130,7 @@ export default function CampaignCard({
 
           {/* Progress Bar Section - Fixed height container */}
           <div className="min-h-20 flex items-center">
-            {total > 0 && (displayStatus === "active" || displayStatus === "completed" || displayStatus === "pending" || displayStatus === "failed") ? (
+            {total > 0 && (displayStatus === "active" || displayStatus === "completed" || displayStatus === "pending" || displayStatus === "failed" || displayStatus === "stopped") ? (
               <div className="space-y-2 w-full">
                 <div className="flex justify-between text-xs text-muted-foreground">
                   <span>Progress</span>
@@ -107,6 +143,8 @@ export default function CampaignCard({
                     transition={{ duration: 0.5, ease: "easeOut" }}
                     className={`h-full ${displayStatus === "failed"
                       ? "bg-red-500"
+                      : displayStatus === "stopped"
+                      ? "bg-gray-400"
                       : displayStatus === "completed"
                         ? "bg-blue-500"
                         : displayStatus === "pending"
@@ -127,6 +165,9 @@ export default function CampaignCard({
                     <>
                       <span className="text-green-500">✓ {sent} sent</span>
                       {failed > 0 && <span className="text-red-500">✗ {failed} failed</span>}
+                      {cancelled > 0 && (
+                        <span className="text-muted-foreground">{cancelled} not sent</span>
+                      )}
                       <span className="text-muted-foreground">/ {total} total</span>
                     </>
                   )}
@@ -151,6 +192,18 @@ export default function CampaignCard({
               {campaign.createdAt}
             </div>
           </div>
+
+          {canStop && (
+            <button
+              type="button"
+              onClick={handleStop}
+              disabled={stopping}
+              className="w-full flex items-center justify-center gap-2 px-4 py-2 rounded-lg border border-red-500/30 text-sm font-medium text-red-600 hover:bg-red-500/10 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            >
+              <CircleStop className="w-4 h-4" />
+              {stopping ? "Stopping..." : "Stop campaign"}
+            </button>
+          )}
         </div>
       </Card>
     </motion.div>

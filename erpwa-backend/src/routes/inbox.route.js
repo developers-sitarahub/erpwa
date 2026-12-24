@@ -11,6 +11,11 @@ import { getDisplayContent } from "../services/whatsappCoexistence.service.js";
 
 const router = express.Router();
 
+// Messages of a stopped campaign were never sent, so chats leave them out
+const NOT_CANCELLED = {
+  OR: [{ status: null }, { status: { not: "cancelled" } }],
+};
+
 /**
  * ===============================
  * GET INBOX (ALL CONVERSATIONS)
@@ -40,7 +45,7 @@ router.get(
       channel: "whatsapp",
       // Only conversations that have at least one message for this phone number
       messages: {
-        some: { whatsappPhoneNumberId: phoneNumberId },
+        some: { whatsappPhoneNumberId: phoneNumberId, ...NOT_CANCELLED },
       },
     };
 
@@ -65,7 +70,7 @@ router.get(
           },
         },
         messages: {
-          where: { whatsappPhoneNumberId: phoneNumberId },
+          where: { whatsappPhoneNumberId: phoneNumberId, ...NOT_CANCELLED },
           orderBy: { createdAt: "desc" },
           take: 1, // last message preview
         },
@@ -154,7 +159,10 @@ router.get(
         },
         messages: {
           // Filter messages by current phone number ID
-          where: phoneNumberId ? { whatsappPhoneNumberId: phoneNumberId } : {},
+          where: {
+            ...(phoneNumberId ? { whatsappPhoneNumberId: phoneNumberId } : {}),
+            ...NOT_CANCELLED,
+          },
           orderBy: { createdAt: "asc" },
           include: {
             media: true,

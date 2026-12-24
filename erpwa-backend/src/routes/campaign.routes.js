@@ -12,6 +12,9 @@ router.post("/template", CampaignController.createTemplateCampaign);
 // Image campaign
 router.post("/image", CampaignController.createImageCampaign);
 
+// Stop a campaign
+router.post("/:id/stop", CampaignController.stopCampaign);
+
 // List campaigns
 router.get("/", CampaignController.listCampaigns);
 
