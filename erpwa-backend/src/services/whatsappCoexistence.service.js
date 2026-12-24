@@ -17,6 +17,7 @@ import { getMessageNotice } from "./messageNotice.service.js";
 const GRAPH_URL = "https://graph.facebook.com/v25.0";
 const MEDIA_TYPES = ["image", "video", "audio", "document", "sticker"];
 const WAITING_MEDIA_EVENT = "history_media_waiting";
+const UNKNOWN_HISTORY_EVENT = "history_unrecognised";
 const DATA_FIELDS = ["smb_message_echoes", "history", "smb_app_state_sync"];
 
 const HISTORY_STATUS = {
@@ -492,15 +493,29 @@ async function handleEditOrRevoke(vendor, msg) {
 
 /**
  * Photos and files from past chats. Meta sends each one in its own webhook,
- * under value.messages instead of value.history, and it can arrive before the
- * chat it belongs to.
+ * outside value.history, and it can arrive before the chat it belongs to.
+ * Files from customers are in value.messages; files the business sent are in
+ * value.message_echoes.
  */
 async function handleHistoryMedia(vendor, value, businessNumber) {
   let saved = 0;
   let waiting = 0;
 
-  for (const msg of value.messages || []) {
+  const items = [
+    ...(value.messages || []).map((msg) => ({
+      msg,
+      outbound: digits(msg.from) === businessNumber,
+    })),
+    ...(value.message_echoes || []).map((msg) => ({ msg, outbound: true })),
+  ];
+
+  for (const { msg, outbound } of items) {
     try {
+      if (msg.type === "edit" || msg.type === "revoke") {
+        await handleEditOrRevoke(vendor, msg);
+        continue;
+      }
+
       const existing = await prisma.message.findFirst({
         where: { vendorId: vendor.id, whatsappMessageId: msg.id },
         select: { id: true, conversationId: true, messageType: true },
@@ -510,7 +525,6 @@ async function handleHistoryMedia(vendor, value, businessNumber) {
         continue;
       }
 
-      const outbound = digits(msg.from) === businessNumber;
       const customer = digits(outbound ? msg.to : msg.from);
       if (!customer) {
         // Sent by the business, so we only learn the chat from its placeholder
@@ -549,7 +563,9 @@ async function handleHistoryMedia(vendor, value, businessNumber) {
     }
   }
 
-  console.log(`🖼️ [Coexistence] History media: ${saved} saved, ${waiting} waiting`);
+  console.log(
+    `🖼️ [Coexistence] History media: ${saved} saved, ${waiting} waiting, ${items.length} received`,
+  );
 }
 
 /** Attach media that arrived before this placeholder. */
@@ -566,17 +582,40 @@ async function applyWaitingMedia(vendor, message) {
   });
 }
 
+/**
+ * Meta sends history only once per connection, so keep anything we can't read.
+ * It can then be imported later without the business having to reconnect.
+ */
+async function keepUnknownHistory(vendor, value) {
+  console.warn(
+    "⚠️ [Coexistence] Unrecognised history webhook, saved. Keys:",
+    Object.keys(value).join(", "),
+  );
+  await prisma.activityLog.create({
+    data: {
+      vendorId: null,
+      type: "webhook",
+      status: "received",
+      event: UNKNOWN_HISTORY_EVENT,
+      payload: { vendorId: vendor.id, value },
+    },
+  });
+}
+
 /** Past chats from the phone app. Arrives in several chunks. */
 async function handleHistory(vendor, value) {
   const businessNumber = digits(
     value.metadata?.display_phone_number || vendor.whatsappDisplayPhoneNumber,
   );
-  if (value.messages?.length) {
-    await handleHistoryMedia(vendor, value, businessNumber);
+  const hasMedia = value.messages?.length || value.message_echoes?.length;
+  if (hasMedia) await handleHistoryMedia(vendor, value, businessNumber);
+  if (!value.history) {
+    if (!hasMedia) await keepUnknownHistory(vendor, value);
+    return;
   }
-  if (!value.history) return;
 
   let stored = 0;
+  let known = 0;
   let skipped = 0;
 
   for (const chunk of value.history || []) {
@@ -621,6 +660,7 @@ async function handleHistory(vendor, value) {
               : "read",
           });
           if (message) stored++;
+          else known++;
           if (message?.messageType === "media_placeholder") {
             await applyWaitingMedia(vendor, message);
           }
@@ -632,7 +672,9 @@ async function handleHistory(vendor, value) {
     }
   }
 
-  console.log(`📚 [Coexistence] History: ${stored} stored, ${skipped} skipped`);
+  console.log(
+    `📚 [Coexistence] History: ${stored} stored, ${known} already here, ${skipped} skipped`,
+  );
 }
 
 /**
