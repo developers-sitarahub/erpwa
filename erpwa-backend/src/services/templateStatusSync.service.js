@@ -1,69 +1,139 @@
+/** Keeps template statuses and categories the same as on Meta. */
 import fetch from "node-fetch";
 import prisma from "../prisma.js";
 import { decrypt } from "../utils/encryption.js";
+import { logActivity } from "./activityLog.service.js";
 
-export async function syncTemplateStatuses() {
-  const pendingTemplates = await prisma.templateLanguage.findMany({
-    where: { metaStatus: "pending", metaId: { not: null } },
-    include: {
-      template: {
-        include: { vendor: true },
-      },
+const CATEGORIES = ["MARKETING", "UTILITY", "AUTHENTICATION"];
+
+/** All templates of a WhatsApp account on Meta, or null when Meta refuses. */
+export async function fetchMetaTemplates(vendor, name) {
+  const token = decrypt(vendor.whatsappAccessToken);
+  const templates = [];
+  let after = "";
+  do {
+    const query = new URLSearchParams({
+      fields: "id,name,language,status,category,rejected_reason",
+      limit: "100",
+      ...(name && { name }),
+      ...(after && { after }),
+    });
+    const resp = await fetch(
+      `https://graph.facebook.com/v25.0/${vendor.whatsappBusinessId}/message_templates?${query}`,
+      { headers: { Authorization: `Bearer ${token}` } },
+    );
+    if (!resp.ok) return null;
+    const page = await resp.json();
+    templates.push(...(page.data || []));
+    after = page.paging?.next ? page.paging.cursors?.after : "";
+  } while (after);
+  return templates;
+}
+
+/** Meta searches names loosely, so compare the full name and language. */
+export const findMetaTemplate = (metaTemplates, { metaId, language }, name) =>
+  metaTemplates.find((m) => m.id === metaId) ||
+  metaTemplates.find((m) => m.name === name && m.language === language);
+
+/** Takes over Meta's category, which decides the price. Returns true if it changed. */
+export async function applyMetaCategory(template, metaCategory) {
+  const category = metaCategory?.toUpperCase();
+  if (!CATEGORIES.includes(category)) return false;
+
+  const { count } = await prisma.template.updateMany({
+    where: { id: template.id, category: { not: category } },
+    data: { category },
+  });
+  if (!count) return false;
+
+  await logActivity({
+    vendorId: template.vendorId,
+    type: "Template",
+    event: "Category Changed by Meta",
+    status: "success",
+    category,
+    payload: {
+      templateId: template.id,
+      name: template.metaTemplateName,
+      from: template.category,
+      to: category,
     },
   });
+  return true;
+}
 
-  if (!pendingTemplates.length) return;
+/**
+ * Compares our templates with Meta. Drafts are left alone: their category is
+ * still the user's choice.
+ *
+ * @param {object} where Which TemplateLanguage rows to check
+ * @param {boolean} withStatus Also take over the status
+ */
+async function syncTemplates(where, withStatus) {
+  const rows = await prisma.templateLanguage.findMany({
+    where,
+    include: { template: { include: { vendor: true } } },
+  });
 
-  // Group by vendor (important to reduce API calls)
-  const vendorMap = new Map();
-
-  for (const t of pendingTemplates) {
-    if (!vendorMap.has(t.template.vendorId)) {
-      vendorMap.set(t.template.vendorId, {
-        vendor: t.template.vendor,
-        templates: [],
-      });
-    }
-    vendorMap.get(t.template.vendorId).templates.push(t);
+  // One request per WhatsApp account of a vendor
+  const byVendor = new Map();
+  for (const row of rows) {
+    const { vendor } = row.template;
+    if (!vendor.whatsappAccessToken || !vendor.whatsappBusinessId) continue;
+    if (!byVendor.has(vendor.id)) byVendor.set(vendor.id, { vendor, rows: [] });
+    byVendor.get(vendor.id).rows.push(row);
   }
 
-  for (const { vendor, templates } of vendorMap.values()) {
-    if (!vendor.whatsappAccessToken || !vendor.whatsappBusinessId) continue;
+  for (const { vendor, rows } of byVendor.values()) {
+    try {
+      const metaTemplates = await fetchMetaTemplates(vendor);
+      if (!metaTemplates) continue;
 
-    const token = decrypt(vendor.whatsappAccessToken);
+      for (const row of rows) {
+        const { template } = row;
+        const meta = findMetaTemplate(metaTemplates, row, template.metaTemplateName);
+        if (!meta) continue;
 
-    const resp = await fetch(
-      `https://graph.facebook.com/v25.0/${vendor.whatsappBusinessId}/message_templates?fields=id,status,rejected_reason&limit=100`,
-      {
-        headers: { Authorization: `Bearer ${token}` },
+        const status = meta.status.toLowerCase();
+        if (withStatus && status !== row.metaStatus) {
+          await prisma.templateLanguage.update({
+            where: { id: row.id },
+            data: { metaStatus: status, metaReason: meta.rejected_reason || null },
+          });
+          await prisma.template.update({
+            where: { id: template.id },
+            data: { status },
+          });
+        }
+        await applyMetaCategory(template, meta.category);
       }
-    );
-
-    if (!resp.ok) continue;
-
-    const data = await resp.json();
-
-    for (const tpl of templates) {
-      const metaTpl = data.data.find(m => m.id === tpl.metaId);
-      if (!metaTpl) continue;
-
-      if (metaTpl.status !== tpl.metaStatus) {
-        await prisma.templateLanguage.update({
-          where: { id: tpl.id },
-          data: {
-            metaStatus: metaTpl.status.toLowerCase(),
-            metaReason: metaTpl.rejected_reason || null,
-          },
-        });
-
-        // Optional: update parent template status
-        await prisma.template.update({
-          where: { id: tpl.templateId },
-          data: {
-            status: metaTpl.status.toLowerCase(),
-          },
-        });
-      }
+    } catch (err) {
+      console.error(`Template sync failed for vendor ${vendor.id}:`, err.message);
     }
   }
 }
+
+/** Templates waiting for Meta's decision. */
+export const syncTemplateStatuses = () =>
+  syncTemplates({ metaStatus: "pending", metaId: { not: null } }, true);
+
+/** All submitted templates, as Meta can change a category at any time. */
+export const syncTemplateCategories = () =>
+  syncTemplates(
+    { metaId: { not: null }, template: { status: { notIn: ["draft", "rejected"] } } },
+    false,
+  );
+
+/** One template, right after Meta reports a change to it. */
+export const syncChangedTemplate = (whatsappBusinessId, name, withStatus) =>
+  syncTemplates(
+    {
+      metaId: { not: null },
+      template: {
+        metaTemplateName: name,
+        status: { not: "draft" },
+        vendor: { whatsappBusinessId },
+      },
+    },
+    withStatus,
+  );

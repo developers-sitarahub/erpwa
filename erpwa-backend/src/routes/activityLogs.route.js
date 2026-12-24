@@ -197,10 +197,9 @@ router.get("/", authenticate, async (req, res) => {
         });
 
         // Enrich logs with Billing Category and Approximate Cost
-        const { getCategoryFromType } = await import("../services/whatsappBilling.service.js");
-        const { calculateChargedCost } = await import("../utils/whatsappPricing.js");
+        const { getLogBilling } = await import("../services/whatsappBilling.service.js");
 
-        const enrichedLogs = await Promise.all(logs.map(async (log) => {
+        const enrichedLogs = logs.map((log) => {
             let billingCategory = null;
             let cost = undefined;
 
@@ -209,15 +208,7 @@ router.get("/", authenticate, async (req, res) => {
                     billingCategory = "service";
                     cost = 0;
                 } else {
-                    billingCategory = getCategoryFromType(log.type);
-                    try {
-                        const costs = await calculateChargedCost(billingCategory, "India");
-                        cost = costs.chargedCost;
-                        console.log(`💰 DEBUGLOG: type=${log.type}, cat=${billingCategory}, cost=${cost}`);
-                    } catch (err) {
-                        console.error("💰 DEBUGLOG ERROR:", err);
-                        cost = 0;
-                    }
+                    ({ category: billingCategory, cost } = getLogBilling(log));
                 }
             }
 
@@ -226,7 +217,7 @@ router.get("/", authenticate, async (req, res) => {
                 billingCategory, // explicit so frontend correctly uses this
                 approxCost: cost
             };
-        }));
+        });
 
         res.json({
             logs: enrichedLogs,

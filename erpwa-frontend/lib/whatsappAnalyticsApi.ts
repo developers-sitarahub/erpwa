@@ -1,6 +1,9 @@
 import api from "./api";
 
 export const whatsappAnalyticsAPI = {
+  // Meta's price per message in every country
+  getPrices: () => api.get("/analytics/whatsapp/prices"),
+
   // Full billing summary
   getBillingSummary: (vendorId: string) =>
     api.get(`/analytics/whatsapp/vendor/${vendorId}`),

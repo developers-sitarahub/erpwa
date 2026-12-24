@@ -54,6 +54,7 @@ import {
 } from "@/lib/templateVariables";
 import { Lead } from "@/lib/types";
 import CatalogTemplateModal from "../../../components/templates/CatalogTemplateModal";
+import { TemplateCost, useTemplateCosts } from "@/components/templates/templateCost";
 import { processMedia } from "@/lib/mediaProcessor";
 import WhatsAppText from "@/components/whatsappText";
 import FormattedTextarea from "@/components/formattedTextarea";
@@ -113,6 +114,7 @@ type Template = {
 export default function TemplatesPage() {
   const router = useRouter();
   const [templates, setTemplates] = useState<any[]>([]);
+  const costs = useTemplateCosts(templates);
   const [loading, setLoading] = useState(true);
   const [syncing, setSyncing] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<string | null>(null);
@@ -1115,6 +1117,7 @@ export default function TemplatesPage() {
                             {t.languages[0]?.language}
                           </span>
                         </div>
+                        <TemplateCost cost={costs[t.id]} />
                       </div>
 
                       <CardContent className="p-0 flex-1 flex flex-col relative bg-muted/5">

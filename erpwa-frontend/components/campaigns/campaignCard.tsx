@@ -6,7 +6,8 @@ import { toast } from "react-toastify";
 import api from "@/lib/api";
 import { Card } from "@/components/card";
 import { Badge } from "@/components/badge";
-import { Calendar, Users, ImageIcon, Send, ShoppingBag, Layers, CircleStop } from "lucide-react";
+import { Calendar, Users, ImageIcon, IndianRupee, Send, ShoppingBag, Layers, CircleStop } from "lucide-react";
+import { formatMoney } from "@/lib/money";
 
 interface Campaign {
   id: string;
@@ -19,6 +20,7 @@ interface Campaign {
   sentMessages?: number;
   failedMessages?: number;
   cancelledMessages?: number;
+  spent?: number | null;
   template?: {
     templateType?: "standard" | "catalog" | "carousel" | string;
   };
@@ -184,13 +186,19 @@ export default function CampaignCard({
 
           <div className="grid grid-cols-2 gap-4 text-sm mt-auto">
             <div className="flex items-center gap-2">
-              <Users className="w-4 h-4 text-muted-foreground" />
+              <Users className="w-4 h-4 shrink-0 text-muted-foreground" />
               {campaign.recipientCount} recipients
             </div>
             <div className="flex items-center gap-2">
-              <Calendar className="w-4 h-4 text-muted-foreground" />
+              <Calendar className="w-4 h-4 shrink-0 text-muted-foreground" />
               {campaign.createdAt}
             </div>
+            {sent > 0 && typeof campaign.spent === "number" && (
+              <div className="flex items-center gap-2">
+                <IndianRupee className="w-4 h-4 shrink-0 text-muted-foreground" />
+                {formatMoney(campaign.spent)} spent
+              </div>
+            )}
           </div>
 
           {canStop && (

@@ -1,5 +1,8 @@
 import cron from "node-cron";
-import { syncTemplateStatuses } from "../services/templateStatusSync.service.js";
+import {
+  syncTemplateCategories,
+  syncTemplateStatuses,
+} from "../services/templateStatusSync.service.js";
 import prisma from "../prisma.js";
 
 /**
@@ -25,4 +28,11 @@ cron.schedule(
     scheduled: true,
     recoverMissedExecutions: false, // ✅ CRITICAL
   }
+);
+
+// Every hour: Meta can move an approved template to another category
+cron.schedule("7 * * * *", () =>
+  syncTemplateCategories().catch((err) =>
+    console.error("Template category sync failed:", err.message),
+  ),
 );

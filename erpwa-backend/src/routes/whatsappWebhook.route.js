@@ -38,6 +38,7 @@ const CHATBOT_LIMIT_MS = 60 * 60 * 1000;
 import { logActivity } from "../services/activityLog.service.js";
 import { findLeadByNumber } from "../utils/phoneNumber.js";
 import { getNewPersonName } from "../utils/leadName.js";
+import { syncChangedTemplate } from "../services/templateStatusSync.service.js";
 import {
   getFailureNotice,
   getMessageNotice,
@@ -715,87 +716,32 @@ async function processChange(unit) {
     }
 
     /* =====================================================
-       3️⃣ HANDLE TEMPLATE APPROVAL EVENTS
+       3️⃣ TEMPLATE APPROVED, REJECTED OR MOVED TO ANOTHER CATEGORY
     ===================================================== */
-    if (value.message_template_status_update) {
-      eventType = "template_status";
-      direction = "inbound";
-
-      const templateUpdate = value.message_template_status_update;
-      const templateEvent = templateUpdate.event; // APPROVED | REJECTED | PENDING
-      // const templateId = templateUpdate.message_template_id;
-
-      let opEvent = "Template Update";
-      let opStatus = "received";
-
-      if (templateEvent === "APPROVED") {
-        opEvent = "Template Created";
-        opStatus = "created";
-      } else if (templateEvent === "REJECTED") {
-        opEvent = "Template Rejected";
-        opStatus = "failed";
-      } else if (templateEvent === "PENDING") {
-        opEvent = "Template Pending";
-        opStatus = "pending";
-      } else {
-        // Fallback for "created" or other events
-        opEvent = templateEvent;
-        opStatus = "received";
-      }
-
+    const isTemplateStatus = unit.field === "message_template_status_update";
+    if (isTemplateStatus || unit.field === "template_category_update") {
+      const events = {
+        APPROVED: "Template Approved",
+        REJECTED: "Template Rejected",
+        PENDING: "Template Pending",
+      };
       await logActivity({
         vendorId,
-        type: "Template", // Proper casing
-        status: opStatus,
-        event: opEvent,
-        payload: templateUpdate,
+        type: "Template",
+        status: value.event === "REJECTED" ? "failed" : "received",
+        event: isTemplateStatus
+          ? events[value.event] || "Template Update"
+          : "Template Category Update",
+        category: value.message_template_category || value.new_category,
+        payload: value,
         responseCode: 200,
         processingMs: Date.now() - startTime,
         direction: "inbound",
-        whatsappBusinessId: wabaId, // Usually present for template updates
-        whatsappPhoneNumberId: phoneNumberId || vendor.whatsappPhoneNumberId,
+        whatsappBusinessId: wabaId,
+        whatsappPhoneNumberId: vendor.whatsappPhoneNumberId,
       });
-    }
-
-    /* =====================================================
-       3️⃣ HANDLE TEMPLATE APPROVAL EVENTS
-    ===================================================== */
-    if (value.message_template_status_update) {
-      eventType = "template_status";
-      direction = "inbound";
-
-      const templateUpdate = value.message_template_status_update;
-      const templateEvent = templateUpdate.event; // APPROVED | REJECTED | PENDING
-      // const templateId = templateUpdate.message_template_id;
-
-      let opEvent = "Template Update";
-      let opStatus = "received";
-
-      if (templateEvent === "APPROVED") {
-        opEvent = "Template Created";
-        opStatus = "created";
-      } else if (templateEvent === "REJECTED") {
-        opEvent = "Template Rejected";
-        opStatus = "failed";
-      } else if (templateEvent === "PENDING") {
-        opEvent = "Template Pending";
-        opStatus = "pending";
-      } else {
-        // Fallback for "created" or other events
-        opEvent = templateEvent;
-        opStatus = "received";
-      }
-
-      await logActivity({
-        vendorId,
-        type: "Template", // Proper casing
-        status: opStatus,
-        event: opEvent,
-        payload: templateUpdate,
-        responseCode: 200,
-        processingMs: Date.now() - startTime,
-        direction: "inbound",
-      });
+      // Read from Meta instead of trusting the webhook's content
+      await syncChangedTemplate(wabaId, value.message_template_name, isTemplateStatus);
     }
 
     return undefined;

@@ -1,288 +1,93 @@
 /**
- * WhatsApp Billing Service — Powered by ActivityLog
- *
- * Instead of relying on Meta's conversation/pricing fields from webhooks
- * (which are not available for all account types), we calculate billing
- * from the ActivityLog table which captures every message reliably.
- *
- * Category mapping:
- *   - Template Campaign / Image Campaign / Template Message → marketing
- *   - Text Message / Image Message / regular messages → service
- *   - (Future: utility / authentication can be derived from template category)
- *
- * Every unique outbound message with status "sent" or "delivered" counts as
- * a billable event. Costs are calculated using the whatsappPricing config.
+ * Totals for the insights page, from the delivery statuses Meta sends for every
+ * message (kept in ActivityLog).
  */
 
 import prisma from "../prisma.js";
-import { calculateChargedCost } from "../utils/whatsappPricing.js";
+import { getMessageCost, getMonth } from "../utils/whatsappPricing.js";
 
-/* ────────────────────────────────────────────────────────────────────
-   Helpers
-──────────────────────────────────────────────────────────────────── */
+const CATEGORIES = ["service", "utility", "marketing", "authentication"];
 
-/**
- * Determine billing category from ActivityLog.type
- * @param {string} type - ActivityLog.type (e.g. "Template Campaign", "Text Message")
- * @returns {"marketing" | "service" | "utility" | "authentication"}
- */
-export function getCategoryFromType(type) {
-  if (!type) return "service";
-  const t = type.toLowerCase();
+const isTemplateType = (type) => /template|campaign/i.test(type || "");
 
-  if (
-    t.includes("template campaign") ||
-    t.includes("image campaign") ||
-    t.includes("campaign") ||
-    t.includes("template message") ||
-    t.includes("template")
-  ) {
-    return "marketing";
-  }
-
-  // Default: regular messages are "service" conversations (free tier or low cost)
-  return "service";
-}
-
-/* ────────────────────────────────────────────────────────────────────
-   1. Full Billing Summary (used by /analytics/whatsapp/vendor/:id)
-──────────────────────────────────────────────────────────────────── */
-
-/**
- * Compute billing analytics from ActivityLog data.
- *
- * @param {string} vendorId
- * @returns {Promise<object>}
- */
-export async function getVendorBillingSummary(vendorId) {
-  // Get all outbound "Sent" logs for this vendor (each is a unique message)
-  const sentLogs = await prisma.activityLog.findMany({
-    where: {
-      vendorId,
-      event: "Sent",
-      status: { in: ["sent", "delivered", "read"] },
-    },
-    select: {
-      id: true,
-      messageId: true,
-      type: true,
-      status: true,
-      createdAt: true,
-    },
-  });
-
-  // Deduplicate by messageId (each wamid counted once)
-  const uniqueMessages = new Map();
-  for (const log of sentLogs) {
-    const key = log.messageId || log.id;
-    if (!uniqueMessages.has(key)) {
-      uniqueMessages.set(key, log);
-    }
-  }
-
-  const totalMessages = uniqueMessages.size;
-
-  // Count by billing category
-  const categories = {
-    service: 0,
-    utility: 0,
-    marketing: 0,
-    authentication: 0,
-  };
-
-  for (const [, log] of uniqueMessages) {
-    const cat = getCategoryFromType(log.type);
-    categories[cat]++;
-  }
-
-  const totalConversations = totalMessages; // 1 message = 1 billable event for now
-
-  // Calculate costs
-  let totalMetaCost = 0;
-  let totalChargedCost = 0;
-
-  for (const [cat, count] of Object.entries(categories)) {
-    if (count > 0) {
-      try {
-        const { metaCost } = await calculateChargedCost(cat, "India");
-        totalMetaCost += metaCost * count;
-        totalChargedCost += metaCost * count;
-      } catch {
-        // Use zero if pricing fails
-      }
-    }
-  }
-
+/** Billing category and cost of an outbound activity log. */
+export function getLogBilling({ type, status, phoneNumber, payload, createdAt }) {
+  const pricing = payload?.pricing;
+  const templateCategory = isTemplateType(type) ? "marketing" : null;
   return {
-    totalMessages,
-    totalConversations,
-    serviceConversations: categories.service,
-    utilityConversations: categories.utility,
-    marketingConversations: categories.marketing,
-    authenticationConversations: categories.authentication,
-    totalMetaCost: parseFloat(totalMetaCost.toFixed(4)),
-    totalChargedCost: parseFloat(totalChargedCost.toFixed(4)),
+    category:
+      CATEGORIES.find((c) => pricing?.category?.toLowerCase().startsWith(c)) ||
+      templateCategory ||
+      "service",
+    cost: getMessageCost({
+      status,
+      pricingType: pricing?.type,
+      category: pricing?.category,
+      templateCategory,
+      phoneNumber,
+      month: getMonth(createdAt),
+    }),
   };
 }
 
-/* ────────────────────────────────────────────────────────────────────
-   2. Dashboard Summary (used by /analytics/whatsapp/vendor/:id/summary)
-──────────────────────────────────────────────────────────────────── */
-
-/**
- * Quick dashboard stats from ActivityLog.
- *
- * @param {string} vendorId
- * @returns {Promise<object>}
- */
-export async function getVendorDashboardSummary(vendorId) {
-  const now = new Date();
-  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-
-  // Base filter: only "Sent" events that actually succeeded
-  const baseWhere = {
-    vendorId,
-    event: "Sent",
-    status: { in: ["sent", "delivered", "read"] },
-  };
-
-  const [todayLogs, monthLogs] = await Promise.all([
-    prisma.activityLog.findMany({
-      where: { ...baseWhere, createdAt: { gte: startOfToday } },
-      select: { id: true, messageId: true, type: true },
-    }),
-    prisma.activityLog.findMany({
-      where: { ...baseWhere, createdAt: { gte: startOfMonth } },
-      select: { id: true, messageId: true, type: true },
-    }),
-  ]);
-
-  // Deduplicate by messageId
-  const dedup = (logs) => {
-    const seen = new Set();
-    return logs.filter((l) => {
-      const key = l.messageId || l.id;
-      if (seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    });
-  };
-
-  const uniqueToday = dedup(todayLogs);
-  const uniqueMonth = dedup(monthLogs);
-
-  // Calculate cost this month
-  const monthCategories = { service: 0, utility: 0, marketing: 0, authentication: 0 };
-  for (const log of uniqueMonth) {
-    const cat = getCategoryFromType(log.type);
-    monthCategories[cat]++;
-  }
-
-  let costThisMonth = 0;
-  for (const [cat, count] of Object.entries(monthCategories)) {
-    if (count > 0) {
-      try {
-        const { metaCost } = await calculateChargedCost(cat, "India");
-        costThisMonth += metaCost * count;
-      } catch {
-        // ignore
-      }
-    }
-  }
-
-  return {
-    messagesToday: uniqueToday.length,
-    messagesThisMonth: uniqueMonth.length,
-    conversationsThisMonth: uniqueMonth.length,
-    costThisMonth: parseFloat(costThisMonth.toFixed(4)),
-  };
-}
-
-/* ────────────────────────────────────────────────────────────────────
-   3. Conversations List (used by /vendor/:id/conversations)
-──────────────────────────────────────────────────────────────────── */
-
-/**
- * Build a virtual "conversations" list from ActivityLog entries.
- * Each unique messageId represents one billable conversation.
- *
- * @param {string} vendorId
- * @param {object} options
- * @param {number} [options.limit=50]
- * @param {number} [options.offset=0]
- * @param {string} [options.category] - Filter by category
- * @returns {Promise<{ conversations: Array, total: number }>}
- */
-export async function getVendorConversations(vendorId, options = {}) {
-  const { limit = 50, offset = 0, category } = options;
-
+/** Every message that went out, once, with its category and cost. */
+async function getSentMessages(vendorId, since) {
   const logs = await prisma.activityLog.findMany({
     where: {
       vendorId,
       event: "Sent",
       status: { in: ["sent", "delivered", "read"] },
+      ...(since && { createdAt: { gte: since } }),
     },
-    orderBy: { createdAt: "desc" },
     select: {
       id: true,
       messageId: true,
       type: true,
-      phoneNumber: true,
       status: true,
+      phoneNumber: true,
+      payload: true,
       createdAt: true,
     },
   });
-
-  // Deduplicate by messageId
-  const unique = new Map();
-  for (const log of logs) {
-    const key = log.messageId || log.id;
-    if (!unique.has(key)) {
-      unique.set(key, log);
-    }
-  }
-
-  // Build conversation-like records with computed costs
-  const allConversations = [];
-
-  for (const [key, log] of unique) {
-    const cat = getCategoryFromType(log.type);
-
-    // Filter by category if specified
-    if (category && cat !== category.toLowerCase()) continue;
-
-    let metaCost = 0;
-    try {
-      const costs = await calculateChargedCost(cat, "India");
-      metaCost = costs.metaCost;
-    } catch {
-      // ignore
-    }
-
-    allConversations.push({
-      id: log.id,
-      vendorId,
-      conversationId: key,
-      category: cat,
-      type: log.type,
-      phoneNumber: log.phoneNumber,
-      metaCost,
-      chargedCost: metaCost, // Force chargedCost to be metaCost
-      billable: true,
-      createdAt: log.createdAt,
-    });
-  }
-
-  const total = allConversations.length;
-  const paginated = allConversations.slice(offset, offset + limit);
-
-  return { conversations: paginated, total };
+  const unique = new Map(logs.map((log) => [log.messageId || log.id, log]));
+  return [...unique.values()].map((log) => ({ ...log, ...getLogBilling(log) }));
 }
 
-/* ────────────────────────────────────────────────────────────────────
-   Legacy exports (kept for compatibility)
-──────────────────────────────────────────────────────────────────── */
+const sumCost = (messages) =>
+  Number(messages.reduce((sum, m) => sum + m.cost, 0).toFixed(4));
+
+/** Used by /analytics/whatsapp/vendor/:id */
+export async function getVendorBillingSummary(vendorId) {
+  const messages = await getSentMessages(vendorId);
+  const count = (category) => messages.filter((m) => m.category === category).length;
+  const totalCost = sumCost(messages);
+
+  return {
+    totalMessages: messages.length,
+    totalConversations: messages.length,
+    serviceConversations: count("service"),
+    utilityConversations: count("utility"),
+    marketingConversations: count("marketing"),
+    authenticationConversations: count("authentication"),
+    totalMetaCost: totalCost,
+    totalChargedCost: totalCost,
+  };
+}
+
+/** Used by /analytics/whatsapp/vendor/:id/summary */
+export async function getVendorDashboardSummary(vendorId) {
+  const now = new Date();
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+  const messages = await getSentMessages(vendorId, startOfMonth);
+
+  return {
+    messagesToday: messages.filter((m) => m.createdAt >= startOfToday).length,
+    messagesThisMonth: messages.length,
+    conversationsThisMonth: messages.length,
+    costThisMonth: sumCost(messages),
+  };
+}
 
 export async function trackMessage(params) {
   const { vendorId, waMessageId, phoneNumber, direction, messageType, status, conversationId, pricingCategory } = params;

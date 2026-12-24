@@ -5,6 +5,7 @@ import {
   resolveVariables,
 } from "../utils/templateVariables.js";
 import { cleanNumber, findLeadByNumber } from "../utils/phoneNumber.js";
+import { getCampaignCosts } from "./messageCost.service.js";
 
 class CampaignService {
   static async createTemplateCampaign(user, payload) {
@@ -492,6 +493,12 @@ class CampaignService {
       include: { template: true },
     });
 
+    // The list must still load when the costs can't be worked out
+    const costs = await getCampaignCosts(vendorId).catch((err) => {
+      console.error("[Costs] Campaign costs failed:", err.message);
+      return null;
+    });
+
     // Enrich with actual message stats from Message table
     const enriched = await Promise.all(
       campaigns.map(async (c) => {
@@ -558,6 +565,7 @@ class CampaignService {
           sentMessages, // Use computed value
           failedMessages, // Use computed value
           cancelledMessages,
+          spent: costs && (costs.get(c.id)?.spent || 0),
           status: actualStatus,
         };
       }),

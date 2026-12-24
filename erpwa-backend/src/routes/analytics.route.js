@@ -20,8 +20,19 @@ import {
   getTransactionHistory,
 } from "../services/wallet.service.js";
 import prisma from "../prisma.js";
+import { getMonth, getRateCard } from "../utils/whatsappPricing.js";
+import { RATE_CARDS, RATE_CATEGORIES } from "../utils/metaRates.js";
 
 const router = express.Router();
+
+/* ===============================
+   0. Meta's price list
+=============================== */
+router.get("/prices", authenticate, (req, res) => {
+  const current = getRateCard();
+  const next = RATE_CARDS.filter((card) => card.from > getMonth()).at(-1) || null;
+  res.json({ success: true, data: { categories: RATE_CATEGORIES, current, next } });
+});
 
 /* ===============================
    1. Full Billing Analytics

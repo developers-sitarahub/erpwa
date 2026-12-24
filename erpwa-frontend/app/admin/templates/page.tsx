@@ -52,6 +52,7 @@ import {
 import { Lead } from "@/lib/types";
 import { OFFICIAL_TEMPLATES } from "@/lib/officialTemplates";
 import CatalogTemplateModal from "@/components/templates/CatalogTemplateModal";
+import { TemplateCost, useTemplateCosts } from "@/components/templates/templateCost";
 import { processMedia } from "@/lib/mediaProcessor";
 import WhatsAppText from "@/components/whatsappText";
 import FormattedTextarea from "@/components/formattedTextarea";
@@ -115,6 +116,7 @@ export default function TemplatesPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [templates, setTemplates] = useState<Template[]>([]);
+  const costs = useTemplateCosts(templates);
   const [loading, setLoading] = useState(true);
   const [syncing, setSyncing] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<string | null>(null);
@@ -1187,12 +1189,13 @@ export default function TemplatesPage() {
                             {t.category}
                           </Badge>
                           <span className="text-[10px] text-muted-foreground/60">
-                            â€¢
+                            •
                           </span>
                           <span className="text-[10px] text-muted-foreground/60">
                             {t.languages[0]?.language}
                           </span>
                         </div>
+                        <TemplateCost cost={costs[t.id]} />
                       </div>
 
                       {/* Card Body - Message Preview style */}

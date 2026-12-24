@@ -21,10 +21,10 @@ import {
   Wrench,
   BarChart3,
   CreditCard,
-  AlertCircle,
 } from "lucide-react";
 import { useAuth } from "@/context/authContext";
 import { whatsappAnalyticsAPI } from "@/lib/whatsappAnalyticsApi";
+import WhatsappPrices from "@/components/whatsappPrices";
 import { toast } from "react-toastify";
 
 /* ─── Types ─────────────────────────────────────────── */
@@ -140,14 +140,6 @@ const categoryConfig: Record<
     darkBg: "dark:bg-purple-950/30",
   },
 };
-
-/* ─── Pricing Table ─────────────────────────────────── */
-const pricingTable = [
-  { category: "Service", meta: 0.0, markup: 0.0, total: 0.0 },
-  { category: "Utility", meta: 0.115, markup: 0.0, total: 0.115 },
-  { category: "Marketing", meta: 0.8631, markup: 0.0, total: 0.8631 },
-  { category: "Authentication", meta: 0.115, markup: 0.0, total: 0.115 },
-];
 
 /* ═══════════════════════════════════════════════════════
    MAIN INSIGHTS PAGE
@@ -497,86 +489,14 @@ export default function InsightsPage() {
                 <CardHeader>
                   <CardTitle className="text-base md:text-lg font-semibold flex items-center gap-2">
                     <CreditCard className="w-5 h-5 text-primary" />
-                    WhatsApp Conversation Pricing (India)
+                    WhatsApp price per message
                   </CardTitle>
                   <CardDescription>
-                    Official Meta conversation rates (India)
+                    Meta&apos;s prices in rupees, before tax
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-sm">
-                      <thead>
-                        <tr className="text-[10px] uppercase tracking-widest text-muted-foreground/80 bg-muted/30 border-b border-border">
-                          <th className="px-6 py-4 text-left font-bold">
-                            Category
-                          </th>
-                          <th className="px-6 py-4 text-right font-bold">
-                            Price Per Conversation (INR)
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {pricingTable.map((row, i) => {
-                          const catKey = row.category.toLowerCase();
-                          const cat =
-                            categoryConfig[catKey] || categoryConfig.service;
-                          return (
-                            <motion.tr
-                              key={row.category}
-                              initial={{ opacity: 0, x: -10 }}
-                              animate={{ opacity: 1, x: 0 }}
-                              transition={{ delay: i * 0.08 }}
-                              className="border-b border-border/50 hover:bg-muted/40 transition-colors"
-                            >
-                              <td className="px-6 py-4">
-                                <div className="flex items-center gap-3">
-                                  <div
-                                    className={`p-2 rounded-lg bg-gradient-to-br ${cat.gradient} text-white shadow-sm`}
-                                  >
-                                    {cat.icon}
-                                  </div>
-                                  <span className="font-semibold text-foreground">
-                                    {row.category}
-                                  </span>
-                                </div>
-                              </td>
-                              <td className="px-6 py-4 text-right">
-                                <span className="inline-flex items-center gap-1.5 text-lg font-bold text-foreground">
-                                  ₹{row.total === 0 ? "0.00" : Number(row.total.toFixed(4))}
-                                </span>
-                              </td>
-                            </motion.tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
-                  </div>
-
-                  <div className="mt-6 p-4 rounded-lg bg-blue-50 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-800">
-                    <div className="flex items-start gap-2.5">
-                      <AlertCircle className="w-4 h-4 text-blue-500 mt-0.5 shrink-0" />
-                      <div className="text-xs text-blue-700 dark:text-blue-300">
-                        <p className="font-semibold mb-1">How pricing works</p>
-                        <p>
-                          Meta charges per <strong>conversation</strong>{" "}
-                          (24-hour session), not per message. Multiple messages
-                          within the same conversation window are covered by a
-                          single charge. Prices shown are official Meta rates.
-                        </p>
-                        <div className="mt-3">
-                          <a 
-                            href="https://business.whatsapp.com/products/platform-pricing" 
-                            target="_blank" 
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 font-semibold text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 transition-colors underline underline-offset-2"
-                          >
-                            View pricing for other countries <span aria-hidden="true">&rarr;</span>
-                          </a>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                  <WhatsappPrices />
                 </CardContent>
               </Card>
             </motion.div>

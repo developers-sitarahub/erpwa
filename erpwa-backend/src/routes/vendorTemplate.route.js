@@ -10,6 +10,12 @@ import { uploadTemplateMediaToS3 } from "../services/templateMedia.service.js";
 import { upload } from "../middleware/upload.middleware.js";
 import { uploadTemplateMediaToMeta } from "../utils/uploadTemplateMediaToMeta.js";
 import { logActivity } from "../services/activityLog.service.js";
+import { getTemplateCosts } from "../services/messageCost.service.js";
+import {
+  applyMetaCategory,
+  fetchMetaTemplates,
+  findMetaTemplate,
+} from "../services/templateStatusSync.service.js";
 import {
   buildBodyExample,
   getVariableProblem,
@@ -123,6 +129,20 @@ router.get(
     }
 
     res.json(enrichedTemplates);
+  }),
+);
+
+/**
+ * ===============================
+ * GET COST PER TEMPLATE
+ * ===============================
+ */
+router.get(
+  "/costs",
+  authenticate,
+  requireRoles(["vendor_owner", "vendor_admin", "sales"]),
+  asyncHandler(async (req, res) => {
+    res.json(await getTemplateCosts(req.user.vendorId));
   }),
 );
 
@@ -1383,6 +1403,9 @@ router.post(
       },
     });
 
+    // Meta may put it in another category straight away
+    await applyMetaCategory(template, metaData.category);
+
     console.log("✅ Template submitted successfully. Meta ID:", metaData.id);
 
     await logActivity({
@@ -1494,25 +1517,18 @@ router.post(
       return res.status(404).json({ message: "Template not found" });
     }
 
-    const accessToken = decrypt(template.vendor.whatsappAccessToken);
-
-    // Fetch all templates from Meta
-    const metaResp = await fetch(
-      `https://graph.facebook.com/v25.0/${template.vendor.whatsappBusinessId}/message_templates?name=${template.metaTemplateName}`,
-      {
-        headers: { Authorization: `Bearer ${accessToken}` },
-      },
+    const metaTemplates = await fetchMetaTemplates(
+      template.vendor,
+      template.metaTemplateName,
     );
-
-    if (!metaResp.ok) {
-      const error = await metaResp.json();
-      return res
-        .status(400)
-        .json({ message: "Failed to fetch from Meta", error });
+    if (!metaTemplates) {
+      return res.status(400).json({ message: "Failed to fetch from Meta" });
     }
-
-    const metaData = await metaResp.json();
-    const metaTemplate = metaData.data?.[0];
+    const metaTemplate = findMetaTemplate(
+      metaTemplates,
+      template.languages[0] || {},
+      template.metaTemplateName,
+    );
 
     if (!metaTemplate) {
       return res.status(404).json({ message: "Template not found on Meta" });
@@ -1551,13 +1567,19 @@ router.post(
         },
       });
     }
+    const isCategoryChanged = await applyMetaCategory(
+      template,
+      metaTemplate.category,
+    );
 
     res.json({
       success: true,
       templateId: template.id,
       metaId: metaTemplate.id,
       status: newStatus,
-      message: `Template status updated to "${newStatus}"`,
+      message: isCategoryChanged
+        ? `Status is "${newStatus}". Meta changed the category from ${template.category} to ${metaTemplate.category}.`
+        : `Template status updated to "${newStatus}"`,
     });
   }),
 );

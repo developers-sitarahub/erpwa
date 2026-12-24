@@ -7,6 +7,7 @@ import { ImageIcon, Send } from "lucide-react";
 import CampaignCard from "@/components/campaigns/campaignCard";
 import CampaignImage from "@/components/campaigns/CreateImageCampaignModal";
 import CampaignTemplate from "@/components/campaigns/createTemplateCampaignModal";
+import WhatsappTotal from "@/components/campaigns/whatsappTotal";
 import api from "@/lib/api";
 import { toast } from "react-toastify";
 
@@ -17,6 +18,7 @@ interface Campaign {
   name: string;
   status: "draft" | "active" | "completed" | "paused" | "scheduled" | "failed" | "pending" | "stopped";
   recipientCount: number;
+  spent?: number | null;
   [key: string]: unknown;
 }
 
@@ -71,11 +73,17 @@ export default function CampaignsPage() {
         <motion.div
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
+          className="flex flex-wrap items-center justify-between gap-4"
         >
-          <h1 className="text-3xl font-bold text-foreground">Campaigns</h1>
-          <p className="text-muted-foreground">
-            Create and manage WhatsApp marketing campaigns
-          </p>
+          <div>
+            <h1 className="text-3xl font-bold text-foreground">Campaigns</h1>
+            <p className="text-muted-foreground">
+              Create and manage WhatsApp marketing campaigns
+            </p>
+          </div>
+          <WhatsappTotal
+            refreshKey={campaigns.reduce((sum, c) => sum + (c.spent || 0), 0)}
+          />
         </motion.div>
 
         {/* Create buttons */}
