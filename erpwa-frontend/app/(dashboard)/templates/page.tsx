@@ -55,6 +55,8 @@ import {
 import { Lead } from "@/lib/types";
 import CatalogTemplateModal from "../../../components/templates/CatalogTemplateModal";
 import { processMedia } from "@/lib/mediaProcessor";
+import WhatsAppText from "@/components/whatsappText";
+import FormattedTextarea from "@/components/formattedTextarea";
 
 const formatError = (error: any, defaultMsg: string) => {
   const errorData = error.response?.data;
@@ -1136,7 +1138,7 @@ export default function TemplatesPage() {
                               </div>
                             )}
                             <p className="line-clamp-4 whitespace-pre-wrap">
-                              {t.languages[0]?.body || "No content"}
+                              <WhatsAppText text={t.languages[0]?.body || "No content"} />
                             </p>
 
                             {/* Show button types (Quick Reply / URL / Phone) inline below the body */}
@@ -1329,7 +1331,7 @@ export default function TemplatesPage() {
                             </div>
                           )}
                           <p className="line-clamp-4 whitespace-pre-wrap">
-                            {t.body}
+                            <WhatsAppText text={t.body} />
                           </p>
                         </div>
                       </div>
@@ -1456,12 +1458,12 @@ export default function TemplatesPage() {
                         )}
 
                       <div className="text-foreground/90">
-                        {fillTemplateText(
+                        <WhatsAppText text={fillTemplateText(
                           selectedTemplate.languages[0]?.body,
                           variables.map((val, idx) =>
                             variableSources[idx] === "custom" ? val : "",
                           ),
-                        )}
+                        )} />
                       </div>
 
                       {selectedTemplate.languages[0]?.footerText && (
@@ -2086,7 +2088,7 @@ export default function TemplatesPage() {
                             </div>
                           </div>
                           <div className="relative">
-                            <textarea
+                            <FormattedTextarea
                               className="w-full min-h-[120px] p-3 border rounded-lg bg-background focus:outline-none focus:ring-2 focus:ring-primary/20 resize-none font-sans text-sm leading-relaxed"
                               placeholder="Hello {{name}}, check out our latest offers..."
                               value={formData.body}
@@ -2314,7 +2316,7 @@ export default function TemplatesPage() {
                           </div>
 
                           <div className="px-3 pt-1 pb-3 text-[13px] leading-snug text-foreground/80 whitespace-pre-wrap font-sans">
-                            {formData.body || "Your message body..."}
+                            <WhatsAppText text={formData.body || "Your message body..."} />
 
                             {formData.footerText && (
                               <p className="mt-1.5 text-[11px] text-muted-foreground font-medium border-t border-border pt-1.5">

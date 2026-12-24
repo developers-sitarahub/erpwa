@@ -21,6 +21,7 @@ import {
     getDefaultSource,
     getTemplateVariables,
 } from "@/lib/templateVariables";
+import WhatsAppText from "@/components/whatsappText";
 
 interface TemplatePickerProps {
     templates: Template[];
@@ -256,7 +257,7 @@ export default function TemplatePicker({
                                         </div>
 
                                         <div className="px-3 pt-1 pb-3 text-[13px] leading-snug text-[#111b21] in-[.dark]:text-[#e9edef] whitespace-pre-wrap font-sans">
-                                            {fillTemplateText(selectedTemplate.languages[0]?.body, templateVariables)}
+                                            <WhatsAppText text={fillTemplateText(selectedTemplate.languages[0]?.body, templateVariables)} />
 
                                             {selectedTemplate.languages[0]?.footerText && (
                                                 <p className="mt-1.5 text-[11px] text-[#667781] in-[.dark]:text-[#8696a0] font-medium border-t border-black/5 in-[.dark]:border-white/5 pt-1.5">

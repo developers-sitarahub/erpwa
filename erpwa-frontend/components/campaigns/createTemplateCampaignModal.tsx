@@ -29,6 +29,7 @@ import {
   Layers,
 } from "lucide-react";
 import type { Category, Contact } from "@/lib/types";
+import WhatsAppText from "@/components/whatsappText";
 
 // Re-using Template interface from inbox/page.tsx logic
 interface Template {
@@ -720,12 +721,12 @@ export default function CreateTemplateCampaignModal({
                             </div>
 
                             <div className="px-3 pt-1 pb-3 text-[13px] leading-snug text-[#e9edef] whitespace-pre-wrap font-sans">
-                              {fillTemplateText(
+                              <WhatsAppText text={fillTemplateText(
                                 selectedTemplate.languages[0]?.body,
                                 templateVariables.map((val, idx) =>
                                   variableModes[idx] === "custom" ? val : "",
                                 ),
-                              )}
+                              )} />
 
                               {selectedTemplate.languages[0]?.footerText && (
                                 <p className="mt-1.5 text-[11px] text-[#8696a0] font-medium border-t border-white/5 pt-1.5">

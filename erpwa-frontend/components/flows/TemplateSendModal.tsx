@@ -33,6 +33,7 @@ import {
   getTemplateVariables,
   type VariableSource,
 } from "@/lib/templateVariables";
+import WhatsAppText from "@/components/whatsappText";
 
 interface Props {
     isOpen: boolean;
@@ -238,10 +239,10 @@ export default function TemplateSendModal({ isOpen, onClose, template }: Props) 
 
                                 {/* Body Text with Variables Replacements */}
                                 <div className="text-foreground/90 font-sans leading-relaxed">
-                                    {fillTemplateText(
+                                    <WhatsAppText text={fillTemplateText(
                                         template.languages?.[0]?.body,
                                         variables.map((val, idx) => variableSources[idx] === "custom" ? val : ""),
-                                    )}
+                                    )} />
                                 </div>
 
                                 {/* Footer text */}

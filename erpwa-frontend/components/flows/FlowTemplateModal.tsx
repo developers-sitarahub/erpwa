@@ -23,6 +23,8 @@ import { toast } from "react-toastify";
 import { Template } from "@/lib/types";
 import { addTemplateVariable } from "@/lib/templateVariables";
 import { processMedia } from "@/lib/mediaProcessor";
+import WhatsAppText from "@/components/whatsappText";
+import FormattedTextarea from "@/components/formattedTextarea";
 
 interface Flow {
     id: string;
@@ -509,7 +511,7 @@ export default function FlowTemplateModal({ isOpen, onClose, onSave, template, f
                                                 ))}
                                             </div>
                                         </div>
-                                        <textarea
+                                        <FormattedTextarea
                                             placeholder="Enter your message body..."
                                             value={formData.body}
                                             onChange={(e) => setFormData({ ...formData, body: e.target.value })}
@@ -749,7 +751,7 @@ export default function FlowTemplateModal({ isOpen, onClose, onSave, template, f
                                             </div>
 
                                             <div className="px-3 pt-1 pb-3 text-[13px] leading-snug text-foreground/80 whitespace-pre-wrap font-sans">
-                                                {formData.body || "Your message body..."}
+                                                <WhatsAppText text={formData.body || "Your message body..."} />
 
                                                 {formData.footerText && (
                                                     <p className="mt-1.5 text-[11px] text-muted-foreground font-medium border-t border-border pt-1.5">

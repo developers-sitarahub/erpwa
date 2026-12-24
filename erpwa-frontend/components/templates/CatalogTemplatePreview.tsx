@@ -1,6 +1,7 @@
 "use client";
 
 import { ShoppingBag, ExternalLink } from "lucide-react";
+import WhatsAppText from "@/components/whatsappText";
 
 /**
  * Visual Preview Component for Catalog Templates
@@ -46,8 +47,8 @@ export default function CatalogTemplatePreview({
             <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md overflow-hidden max-w-sm">
               {/* Body Text */}
               <div className="p-4 pb-2">
-                <p className="text-sm text-gray-900 dark:text-white">
-                  {bodyText || "Check out our featured products!"}
+                <p className="text-sm text-gray-900 dark:text-white whitespace-pre-wrap">
+                  <WhatsAppText text={bodyText || "Check out our featured products!"} />
                 </p>
               </div>
 

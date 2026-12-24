@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import type { Message, Conversation } from "@/lib/types";
 import { useState, useRef } from "react";
+import WhatsAppText from "@/components/whatsappText";
 
 interface Props {
   message: Message;
@@ -400,7 +401,7 @@ export default function MessageBubble({
                     <p
                       className={`text-[13px] break-words whitespace-pre-wrap leading-[18px] pr-14 ${msg.template?.footer ? "pb-1" : "pb-4"}`}
                     >
-                      {cleanText}
+                      <WhatsAppText text={cleanText} />
                     </p>
                     {/* Timestamp - Bottom right inside bubble (hide if template has footer) */}
                     {!msg.template?.footer && (
@@ -438,7 +439,7 @@ export default function MessageBubble({
                     <p
                       className={`text-[13px] break-words whitespace-pre-wrap leading-[18px] pr-14 ${msg.template?.footer ? "pb-1" : "pb-4"}`}
                     >
-                      {cleanText}
+                      <WhatsAppText text={cleanText} />
                     </p>
                     {/* Timestamp - Bottom right inside bubble (hide if template has footer) */}
                     {!msg.template?.footer && (
@@ -590,7 +591,7 @@ export default function MessageBubble({
             {/* TEXT - Only for non-media messages */}
             {cleanText && !isImage && !isVideo && (
               <div className="px-2 py-1 text-sm break-words whitespace-pre-wrap">
-                {cleanText}
+                <WhatsAppText text={cleanText} />
                 {/* Hide timestamp if template has footer */}
                 {!msg.template?.footer && (
                   <span className="float-right ml-2 mt-1 -mb-1">

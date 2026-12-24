@@ -34,6 +34,8 @@ import { Input } from "@/components/input";
 import { Select, SelectOption } from "@/components/select";
 import { Badge } from "@/components/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/card";
+import WhatsAppText from "@/components/whatsappText";
+import FormattedTextarea from "@/components/formattedTextarea";
 
 interface CatalogTemplateModalProps {
   isOpen: boolean;
@@ -485,7 +487,7 @@ export default function CatalogTemplateModal({
                             {bodyText.length}/1024
                           </span>
                         </div>
-                        <textarea
+                        <FormattedTextarea
                           className="w-full px-4 py-3 bg-background border border-border rounded-xl text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none min-h-30 resize-none"
                           placeholder="Enter your message here..."
                           value={bodyText}
@@ -772,8 +774,12 @@ export default function CatalogTemplateModal({
                       <div className="relative z-10 w-full flex flex-col gap-1 mt-1 animate-in fade-in zoom-in-95 duration-500">
                         <div className="bg-card rounded-2xl rounded-tl-none shadow-lg relative overflow-hidden group border border-border">
                           <div className="px-3 pt-3 pb-3 text-[13px] leading-snug text-foreground/80 whitespace-pre-wrap font-sans">
-                            {bodyText ||
-                              "Design your message and it will appear here in real-time..."}
+                            <WhatsAppText
+                              text={
+                                bodyText ||
+                                "Design your message and it will appear here in real-time..."
+                              }
+                            />
 
                             {footerText && (
                               <p className="mt-1.5 text-[11px] text-muted-foreground font-medium border-t border-border pt-1.5">

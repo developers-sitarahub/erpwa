@@ -14,6 +14,7 @@ import {
 import { Card, CardHeader, CardContent } from "@/components/card";
 import { Button } from "@/components/button";
 import GalleryModal from "../GalleryModal";
+import FormattedTextarea from "@/components/formattedTextarea";
 
 const GalleryNode = ({ id, data, selected }: NodeProps) => {
   const { setNodes, getNodes } = useReactFlow();
@@ -163,7 +164,7 @@ const GalleryNode = ({ id, data, selected }: NodeProps) => {
                   )}
                 </div>
 
-                <textarea
+                <FormattedTextarea
                   className="w-full text-xs border-none bg-gray-50 dark:bg-slate-900 dark:text-gray-200 p-2 rounded-md focus:ring-1 focus:ring-emerald-500 outline-none min-h-[40px] resize-none"
                   value={localData.content}
                   onChange={(e) =>

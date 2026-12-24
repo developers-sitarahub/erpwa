@@ -17,6 +17,7 @@ import {
 } from "@/lib/whatsappApi";
 import { toast } from "react-toastify";
 import { useAuth } from "@/context/authContext";
+import WhatsAppText from "@/components/whatsappText";
 
 export default function ConversationList({
   conversations,
@@ -322,7 +323,7 @@ export default function ConversationList({
                             : "text-muted-foreground"
                           }`}
                       >
-                        {conv.lastMessage}
+                        <WhatsAppText text={conv.lastMessage} singleLine />
                       </p>
                     </div>
 

@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { Card, CardHeader, CardContent } from "@/components/card";
 import { Button } from "@/components/button";
+import FormattedTextarea from "@/components/formattedTextarea";
 
 const MessageNode = ({ id, data, selected }: NodeProps) => {
   const { setNodes, getNodes } = useReactFlow();
@@ -119,7 +120,7 @@ const MessageNode = ({ id, data, selected }: NodeProps) => {
                   placeholder="Label..."
                   autoFocus
                 />
-                <textarea
+                <FormattedTextarea
                   className="w-full text-xs border-none bg-gray-50 dark:bg-slate-900 dark:text-gray-200 p-2 rounded-md focus:ring-1 focus:ring-primary outline-none min-h-15 resize-none"
                   value={localData.content}
                   onChange={(e) =>

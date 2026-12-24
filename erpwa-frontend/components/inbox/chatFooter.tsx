@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import { Smile, Paperclip, Mic, Send } from "lucide-react";
 import type { Message, Conversation } from "@/lib/types";
+import { handleFormatShortcut } from "@/lib/whatsappFormat";
 
 interface Props {
   conversation: Conversation;
@@ -97,6 +98,7 @@ export default function ChatFooter({
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
               onKeyDown={(e) => {
+                handleFormatShortcut(e);
                 if (
                   e.key === "Enter" &&
                   !e.nativeEvent.isComposing &&

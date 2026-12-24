@@ -35,6 +35,7 @@ import { Template } from "@/lib/types";
 import { Card, CardContent } from "@/components/card";
 import { Badge } from "@/components/badge";
 import { Button } from "@/components/button";
+import WhatsAppText from "@/components/whatsappText";
 
 interface ConfirmationToastProps {
     closeToast?: () => void;
@@ -922,7 +923,7 @@ export default function FlowsPage() {
                                                                 </div>
                                                             )}
                                                             <p className="line-clamp-4 whitespace-pre-wrap">
-                                                                {t.languages?.[0]?.body || "No content"}
+                                                                <WhatsAppText text={t.languages?.[0]?.body || "No content"} />
                                                             </p>
 
                                                             {/* Show button types (Quick Reply / URL / Phone) inline below the body */}
