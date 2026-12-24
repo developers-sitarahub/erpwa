@@ -44,13 +44,12 @@ import contactRoutes from "./routes/contact.routes.js";
 const app = express();
 app.set("trust proxy", 1);
 /* ================= MIDDLEWARE ================= */
-app.use(
-  express.json({
-    verify: (req, res, buf) => {
-      req.rawBody = buf;
-    },
-  }),
-);
+const keepRawBody = (req, res, buf) => {
+  req.rawBody = buf;
+};
+// WhatsApp chat history webhooks are far larger than the 100kb default
+app.use("/webhook", express.json({ limit: "10mb", verify: keepRawBody }));
+app.use(express.json({ verify: keepRawBody }));
 app.use(cookieParser());
 
 const allowedOrigins = process.env.FRONTEND_URL

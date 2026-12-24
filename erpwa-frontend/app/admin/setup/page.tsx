@@ -9,6 +9,21 @@ import { Smartphone, RefreshCcw, AlertCircle } from "lucide-react";
 
 type WhatsAppStatus = "not_configured" | "connected" | "error";
 type SetupMethod = "embedded" | "manual";
+type EmbeddedSession = {
+  whatsappBusinessId: string;
+  // Missing for WhatsApp Business app numbers; the backend looks it up
+  whatsappPhoneNumberId?: string;
+  isBusinessApp: boolean;
+};
+
+function isFacebookOrigin(origin: string) {
+  try {
+    const { protocol, hostname } = new URL(origin);
+    return protocol === "https:" && hostname.endsWith(".facebook.com");
+  } catch {
+    return false;
+  }
+}
 
 declare global {
   interface Window {
@@ -32,10 +47,7 @@ export default function WhatsAppSetupPage() {
   // We use a ref to track the session because the cleanup/finish event
   // might fire *after* the FB.login callback closes over the state,
   // so state updates wouldn't be visible inside the polling loop.
-  const sessionRef = useRef<{
-    whatsappBusinessId: string;
-    whatsappPhoneNumberId: string;
-  } | null>(null);
+  const sessionRef = useRef<EmbeddedSession | null>(null);
 
   const [config, setConfig] = useState<{
     whatsappBusinessId?: string;
@@ -54,10 +66,8 @@ export default function WhatsAppSetupPage() {
     whatsappAccessToken: "",
   });
 
-  const [embeddedSession, setEmbeddedSession] = useState<{
-    whatsappBusinessId: string;
-    whatsappPhoneNumberId: string;
-  } | null>(null);
+  const [embeddedSession, setEmbeddedSession] =
+    useState<EmbeddedSession | null>(null);
 
   const [showCodeInput, setShowCodeInput] = useState(false);
   const [verificationCode, setVerificationCode] = useState("");
@@ -118,12 +128,7 @@ export default function WhatsAppSetupPage() {
   }, []);
   useEffect(() => {
     const handler = (event: MessageEvent) => {
-      if (
-        event.origin !== "https://www.facebook.com" &&
-        event.origin !== "https://web.facebook.com"
-      ) {
-        return;
-      }
+      if (!isFacebookOrigin(event.origin)) return;
 
       const payload =
         typeof event.data === "string"
@@ -141,11 +146,16 @@ export default function WhatsAppSetupPage() {
       if (payload.type === "WA_EMBEDDED_SIGNUP") {
         console.log("📩 WA_EMBEDDED_SIGNUP:", payload);
 
-        if (payload.event === "FINISH") {
+        // The second event is for numbers from the WhatsApp Business phone app
+        const isBusinessApp =
+          payload.event === "FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING";
+
+        if (payload.event === "FINISH" || isBusinessApp) {
           setSetupStep("WhatsApp account received from Meta...");
-          const newSession = {
+          const newSession: EmbeddedSession = {
             whatsappBusinessId: payload.data.waba_id,
             whatsappPhoneNumberId: payload.data.phone_number_id,
+            isBusinessApp,
           };
           setEmbeddedSession(newSession);
           sessionRef.current = newSession; // Update Ref for synchronous access
@@ -369,6 +379,7 @@ export default function WhatsAppSetupPage() {
               code,
               whatsappBusinessId: session.whatsappBusinessId,
               whatsappPhoneNumberId: session.whatsappPhoneNumberId,
+              isBusinessApp: session.isBusinessApp,
             });
 
             const res = await api.get("/vendor/whatsapp");
@@ -388,7 +399,9 @@ export default function WhatsAppSetupPage() {
               err.response?.data?.metaError?.error?.message ||
               err.response?.data?.message;
 
-            if (metaMessage?.includes("register")) {
+            if (err.response?.data?.code === "BUSINESS_APP_NUMBER") {
+              setError(err.response.data.message);
+            } else if (metaMessage?.includes("register")) {
               setError("Phone number activation failed. Please retry.");
             } else if (metaMessage?.includes("permission")) {
               setError("Required WhatsApp permissions are missing.");
@@ -407,7 +420,12 @@ export default function WhatsAppSetupPage() {
         config_id: process.env.NEXT_PUBLIC_META_CONFIG_ID!,
         response_type: "code",
         override_default_response_type: true,
-        extras: { version: "v3" },
+        extras: {
+          setup: {},
+          // Lets users connect a number they already use in the WhatsApp Business app
+          featureType: "whatsapp_business_app_onboarding",
+          sessionInfoVersion: "3",
+        },
       },
     );
   }
@@ -834,6 +852,7 @@ export default function WhatsAppSetupPage() {
                   <li>• Secure OAuth authentication</li>
                   <li>• Automatic token management</li>
                   <li>• Faster setup process</li>
+                  <li>• Works with a number you already use in the WhatsApp Business app</li>
                 </ul>
               </div>
 
@@ -841,9 +860,11 @@ export default function WhatsAppSetupPage() {
                 <div className="bg-muted/30 border border-border rounded-lg p-3 text-sm space-y-1">
                   <p className="font-medium">✅ Meta Provided:</p>
                   <p>Business ID: {embeddedSession.whatsappBusinessId}</p>
-                  <p>
-                    Phone Number ID: {embeddedSession.whatsappPhoneNumberId}
-                  </p>
+                  {embeddedSession.whatsappPhoneNumberId && (
+                    <p>
+                      Phone Number ID: {embeddedSession.whatsappPhoneNumberId}
+                    </p>
+                  )}
                 </div>
               )}
 

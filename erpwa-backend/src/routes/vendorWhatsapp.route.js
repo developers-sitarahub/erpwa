@@ -5,6 +5,10 @@ import { authenticate } from "../middleware/auth.middleware.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
 import { requireRoles } from "../middleware/requireRole.middleware.js";
 import { encrypt, decrypt } from "../utils/encryption.js";
+import {
+  findBusinessAppPhoneNumberId,
+  requestBusinessAppSync,
+} from "../services/whatsappCoexistence.service.js";
 
 const router = express.Router();
 
@@ -14,6 +18,18 @@ console.log("✅ vendorWhatsapp routes loaded");
  */
 const generatePin = () =>
   Math.floor(100000 + Math.random() * 900000).toString();
+
+const BUSINESS_APP_MESSAGE =
+  "This number is active in the WhatsApp Business phone app. Use Embedded Signup and choose to connect your existing WhatsApp Business app.";
+
+/**
+ * Helper → Response body for a failed registration
+ */
+const registrationErrorBody = (registration, message) => ({
+  message: registration.isBusinessAppNumber ? BUSINESS_APP_MESSAGE : message,
+  ...(registration.isBusinessAppNumber ? { code: "BUSINESS_APP_NUMBER" } : {}),
+  metaError: registration.error,
+});
 
 /**
  * Helper → Register Phone Number
@@ -46,6 +62,20 @@ const registerPhoneNumber = async (phoneNumberId, token) => {
     if (data?.error?.code === 131045 || data?.error?.code === 133005) {
       console.log(`✅ Number already active/registered (Meta Error Code: ${data?.error?.code})`);
       return { success: true };
+    }
+
+    // Numbers in the WhatsApp Business phone app can't be registered. That is
+    // fine once they are linked to Cloud API; otherwise they need onboarding.
+    if (/not available for SMB/i.test(data?.error?.message || "")) {
+      const phoneResp = await fetch(
+        `https://graph.facebook.com/v25.0/${phoneNumberId}?fields=is_on_biz_app,platform_type`,
+        { headers: { Authorization: `Bearer ${token}` } },
+      );
+      const phone = await phoneResp.json();
+      if (phoneResp.ok && phone.platform_type === "CLOUD_API") {
+        return { success: true };
+      }
+      return { success: false, isBusinessAppNumber: true, error: data };
     }
 
     return { success: false, error: data };
@@ -166,10 +196,14 @@ router.post(
       );
 
       if (!registration.success) {
-        return res.status(400).json({
-          message: "Phone number registration failed",
-          metaError: registration.error,
-        });
+        return res
+          .status(400)
+          .json(
+            registrationErrorBody(
+              registration,
+              "Phone number registration failed",
+            ),
+          );
       }
     } else {
       console.log(`⚠️ Skipping registration. Test number: ${isTestNumber}, Already Cloud API: ${isAlreadyCloudAPI}`);
@@ -234,9 +268,17 @@ router.post(
   authenticate,
   requireRoles(["vendor_owner"]),
   asyncHandler(async (req, res) => {
-    const { code, whatsappBusinessId, whatsappPhoneNumberId } = req.body;
+    const { code, whatsappBusinessId } = req.body;
+    // Set when the user connected a number from the WhatsApp Business phone app
+    const isBusinessApp = req.body.isBusinessApp === true;
+    let { whatsappPhoneNumberId } = req.body;
 
-    if (!code || !whatsappBusinessId || !whatsappPhoneNumberId) {
+    // Meta doesn't document a phone number ID for phone app numbers
+    if (
+      !code ||
+      !whatsappBusinessId ||
+      (!whatsappPhoneNumberId && !isBusinessApp)
+    ) {
       return res.status(400).json({
         message: "Missing embedded signup data",
       });
@@ -280,6 +322,19 @@ router.post(
     }
 
     const accessToken = tokenData.access_token;
+
+    if (!whatsappPhoneNumberId) {
+      const found = await findBusinessAppPhoneNumberId(
+        whatsappBusinessId,
+        accessToken,
+      );
+      if (!found.phoneNumberId) {
+        return res
+          .status(400)
+          .json({ message: found.error, metaError: found.metaError });
+      }
+      whatsappPhoneNumberId = found.phoneNumberId;
+    }
 
     /**
      * ✅ Check Verification Status & Quality Rating
@@ -329,7 +384,8 @@ router.post(
 
     const isAlreadyCloudAPI = phoneDetailData?.platform_type === "CLOUD_API";
 
-    if (!isTestNumber && !isAlreadyCloudAPI) {
+    // Phone app numbers are already registered and must skip this step
+    if (!isBusinessApp && !isTestNumber && !isAlreadyCloudAPI) {
       const registration = await registerPhoneNumber(
         whatsappPhoneNumberId,
         accessToken,
@@ -344,13 +400,17 @@ router.post(
           },
         });
 
-        return res.status(400).json({
-          message: "Phone number registration failed",
-          metaError: registration.error,
-        });
+        return res
+          .status(400)
+          .json(
+            registrationErrorBody(
+              registration,
+              "Phone number registration failed",
+            ),
+          );
       }
     } else {
-      console.log(`⚠️ Skipping registration. Test number: ${isTestNumber}, Already Cloud API: ${isAlreadyCloudAPI}`);
+      console.log(`⚠️ Skipping registration. Test number: ${isTestNumber}, Already Cloud API: ${isAlreadyCloudAPI}, Business app: ${isBusinessApp}`);
     }
 
     /**
@@ -389,6 +449,11 @@ router.post(
         whatsappDisplayPhoneNumber,
       },
     });
+
+    // After saving, so the webhooks this triggers can find the vendor
+    if (isBusinessApp) {
+      await requestBusinessAppSync(whatsappPhoneNumberId, accessToken);
+    }
 
     res.json({ success: true });
   }),
@@ -556,12 +621,16 @@ router.post(
       const errCode = registration.error?.error?.code;
       const isTokenExpired = errCode === 190 || errCode === 463;
 
-      return res.status(400).json({
-        message: isTokenExpired
-          ? "Your Meta access token has expired. Please click 'Reconfigure Connection' below to re-authenticate."
-          : "Phone number registration failed",
-        metaError: registration.error,
-      });
+      return res
+        .status(400)
+        .json(
+          registrationErrorBody(
+            registration,
+            isTokenExpired
+              ? "Your Meta access token has expired. Please click 'Reconfigure Connection' below to re-authenticate."
+              : "Phone number registration failed",
+          ),
+        );
     }
 
     // 2️⃣ Sync Health Status

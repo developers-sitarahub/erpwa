@@ -12,6 +12,11 @@ import {
   trackMessage,
   processConversationBilling,
 } from "../services/whatsappBilling.service.js";
+import {
+  getCoexistenceChanges,
+  hasValidMetaSignature,
+  processCoexistenceChanges,
+} from "../services/whatsappCoexistence.service.js";
 
 const router = express.Router();
 
@@ -71,6 +76,31 @@ router.post("/", async (req, res) => {
   let errorMessage = null;
 
   try {
+    /* ===============================
+       0️⃣ WHATSAPP BUSINESS APP (COEXISTENCE) EVENTS
+    =============================== */
+    const { changes: coexistenceChanges, total } = getCoexistenceChanges(
+      req.body,
+    );
+    if (coexistenceChanges.length) {
+      // These can disconnect a vendor or import chats, so require Meta's signature
+      if (
+        hasValidMetaSignature(
+          req.rawBody,
+          req.get("x-hub-signature-256"),
+          process.env.META_APP_SECRET,
+        )
+      ) {
+        // Not awaited: history can be slow and Meta expects a fast 200
+        processCoexistenceChanges(coexistenceChanges).catch((err) =>
+          console.error("❌ [Coexistence] Processing failed:", err),
+        );
+      } else {
+        console.error("❌ [Coexistence] Ignored webhook with invalid signature");
+      }
+      if (coexistenceChanges.length === total) return res.sendStatus(200);
+    }
+
     const entry = req.body.entry?.[0];
     const change = entry?.changes?.[0];
     const value = change?.value;
