@@ -2,6 +2,14 @@
 
 import { useState, useEffect } from "react";
 import api from "@/lib/api";
+import VariableFields from "@/components/templates/variableFields";
+import {
+  fillTemplateText,
+  getDefaultSource,
+  getMissingVariables,
+  getTemplateVariables,
+  type VariableSource,
+} from "@/lib/templateVariables";
 import { motion } from "framer-motion";
 import Image from "next/image";
 import {
@@ -65,9 +73,7 @@ export default function CreateTemplateCampaignModal({
     null,
   );
   const [templateVariables, setTemplateVariables] = useState<string[]>([]);
-  const [variableModes, setVariableModes] = useState<("custom" | "company")[]>(
-    [],
-  );
+  const [variableModes, setVariableModes] = useState<VariableSource[]>([]);
   const [templateSearch, setTemplateSearch] = useState("");
 
   const [categories, setCategories] = useState<Category[]>([]);
@@ -187,10 +193,11 @@ export default function CreateTemplateCampaignModal({
     if (selectedRecipients.size === 0) return alert("Select recipients");
 
     // Validate template variables
-    const missingVariables = templateVariables
-      .map((val, idx) => ({ val, idx, mode: variableModes[idx] }))
-      .filter(({ val, mode }) => mode === "custom" && (!val || !val.trim()))
-      .map(({ idx }) => `{{${idx + 1}}}`);
+    const missingVariables = getMissingVariables(
+      selectedTemplate.languages[0]?.body,
+      templateVariables,
+      variableModes,
+    );
 
     if (missingVariables.length > 0) {
       return alert(
@@ -229,8 +236,8 @@ export default function CreateTemplateCampaignModal({
 
   // Check if all required variables have values
   const allVariablesFilled = templateVariables.every((val, idx) => {
-    // Company mode uses auto-fill, so it's always "filled"
-    if (variableModes[idx] === "company") return true;
+    // Name, phone and company are filled in for each contact
+    if (variableModes[idx] !== "custom") return true;
     // Custom mode requires a non-empty value
     return val && val.trim().length > 0;
   });
@@ -319,11 +326,11 @@ export default function CreateTemplateCampaignModal({
                             key={t.id}
                             onClick={() => {
                               setSelectedTemplate(t);
-                              const body = t.languages[0]?.body || "";
-                              const match = body.match(/\{\{\d+\}\}/g);
-                              const count = match ? new Set(match).size : 0;
-                              setTemplateVariables(new Array(count).fill(""));
-                              setVariableModes(new Array(count).fill("custom"));
+                              const keys = getTemplateVariables(
+                                t.languages[0]?.body,
+                              );
+                              setTemplateVariables(keys.map(() => ""));
+                              setVariableModes(keys.map(getDefaultSource));
                             }}
                             className="w-full text-left p-4 rounded-xl border border-border hover:border-primary/50 hover:bg-primary/5 transition-all group relative overflow-hidden bg-card shadow-sm hover:shadow-md"
                           >
@@ -447,76 +454,15 @@ export default function CreateTemplateCampaignModal({
                             </p>
                           </div>
                         ) : (
-                          templateVariables.map((val, idx) => (
-                            <div key={idx} className="space-y-2">
-                              <div className="flex items-center justify-between">
-                                <label className="text-[11px] font-bold text-muted-foreground uppercase">
-                                  Variable {"\u007B\u007B"}
-                                  {idx + 1}
-                                  {"\u007D\u007D"}
-                                </label>
-                                <div className="flex gap-1 bg-muted rounded-lg p-0.5">
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      const newModes = [...variableModes];
-                                      newModes[idx] = "custom";
-                                      setVariableModes(newModes);
-                                    }}
-                                    className={`px-3 py-1 text-[10px] font-bold rounded-md transition-all ${
-                                      variableModes[idx] === "custom"
-                                        ? "bg-white dark:bg-card text-foreground shadow-sm"
-                                        : "text-muted-foreground hover:text-foreground"
-                                    }`}
-                                  >
-                                    Custom
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      const newModes = [...variableModes];
-                                      newModes[idx] = "company";
-                                      setVariableModes(newModes);
-                                      const newVars = [...templateVariables];
-                                      newVars[idx] = "";
-                                      setTemplateVariables(newVars);
-                                    }}
-                                    className={`px-3 py-1 text-[10px] font-bold rounded-md transition-all ${
-                                      variableModes[idx] === "company"
-                                        ? "bg-white dark:bg-card text-foreground shadow-sm"
-                                        : "text-muted-foreground hover:text-foreground"
-                                    }`}
-                                  >
-                                    Company
-                                  </button>
-                                </div>
-                              </div>
-                              <input
-                                type="text"
-                                disabled={variableModes[idx] === "company"}
-                                placeholder={
-                                  variableModes[idx] === "company"
-                                    ? "Will use company name for each recipient"
-                                    : `Value for {{${idx + 1}}}`
-                                }
-                                value={
-                                  variableModes[idx] === "company"
-                                    ? "Company Name"
-                                    : val
-                                }
-                                onChange={(e) => {
-                                  const newVars = [...templateVariables];
-                                  newVars[idx] = e.target.value;
-                                  setTemplateVariables(newVars);
-                                }}
-                                className={`w-full bg-input border border-border rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-primary/20 outline-none transition-all placeholder:opacity-30 ${
-                                  variableModes[idx] === "company"
-                                    ? "opacity-60 cursor-not-allowed"
-                                    : ""
-                                }`}
-                              />
-                            </div>
-                          ))
+                          <VariableFields
+                            keys={getTemplateVariables(
+                              selectedTemplate.languages[0]?.body,
+                            )}
+                            values={templateVariables}
+                            sources={variableModes}
+                            onValuesChange={setTemplateVariables}
+                            onSourcesChange={setVariableModes}
+                          />
                         )}
                       </div>
                     </div>
@@ -774,18 +720,12 @@ export default function CreateTemplateCampaignModal({
                             </div>
 
                             <div className="px-3 pt-1 pb-3 text-[13px] leading-snug text-[#e9edef] whitespace-pre-wrap font-sans">
-                              {(() => {
-                                let body =
-                                  selectedTemplate.languages[0]?.body || "";
-                                templateVariables.forEach((val, idx) => {
-                                  const placeholder = `{{${idx + 1}}}`;
-                                  body = body.replace(
-                                    placeholder,
-                                    val || placeholder,
-                                  );
-                                });
-                                return body;
-                              })()}
+                              {fillTemplateText(
+                                selectedTemplate.languages[0]?.body,
+                                templateVariables.map((val, idx) =>
+                                  variableModes[idx] === "custom" ? val : "",
+                                ),
+                              )}
 
                               {selectedTemplate.languages[0]?.footerText && (
                                 <p className="mt-1.5 text-[11px] text-[#8696a0] font-medium border-t border-white/5 pt-1.5">

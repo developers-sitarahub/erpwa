@@ -21,6 +21,7 @@ import { cn } from "@/lib/utils";
 import api from "@/lib/api";
 import { toast } from "react-toastify";
 import { Template } from "@/lib/types";
+import { addTemplateVariable } from "@/lib/templateVariables";
 import { processMedia } from "@/lib/mediaProcessor";
 
 interface Flow {
@@ -191,9 +192,10 @@ export default function FlowTemplateModal({ isOpen, onClose, onSave, template, f
         setButtons(newButtons);
     };
 
-    const addVariable = () => {
-        const varNum = (formData.body.match(/\{\{\d+\}\}/g) || []).length + 1;
-        setFormData({ ...formData, body: formData.body + `{{${varNum}}}` });
+    const addVariable = (kind: "number" | "name" | "phone") => {
+        const { body, error } = addTemplateVariable(formData.body, kind);
+        if (error) return toast.error(error);
+        setFormData({ ...formData, body });
     };
 
     const handleSubmit = async () => {
@@ -494,13 +496,18 @@ export default function FlowTemplateModal({ isOpen, onClose, onSave, template, f
                                             <label className="text-xs font-medium">
                                                 Body <span className="text-red-500">*</span>
                                             </label>
-                                            <button
-                                                type="button"
-                                                onClick={addVariable}
-                                                className="text-xs text-primary hover:underline"
-                                            >
-                                                + Add Variable
-                                            </button>
+                                            <div className="flex gap-3">
+                                                {([["name", "+ Name"], ["phone", "+ Phone"], ["number", "+ Add Variable"]] as const).map(([kind, label]) => (
+                                                    <button
+                                                        key={kind}
+                                                        type="button"
+                                                        onClick={() => addVariable(kind)}
+                                                        className="text-xs text-primary hover:underline"
+                                                    >
+                                                        {label}
+                                                    </button>
+                                                ))}
+                                            </div>
                                         </div>
                                         <textarea
                                             placeholder="Enter your message body..."

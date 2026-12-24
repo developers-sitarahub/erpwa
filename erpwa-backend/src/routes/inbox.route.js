@@ -5,6 +5,7 @@ import { authenticate } from "../middleware/auth.middleware.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
 import { getIO } from "../socket.js";
 import { decrypt } from "../utils/encryption.js";
+import { fillTemplateText } from "../utils/templateVariables.js";
 import { getMessageNotice } from "../services/messageNotice.service.js";
 import { getDisplayContent } from "../services/whatsappCoexistence.service.js";
 
@@ -258,9 +259,7 @@ router.get(
         m.outboundPayload.bodyVariables &&
         Array.isArray(m.outboundPayload.bodyVariables)
       ) {
-        m.outboundPayload.bodyVariables.forEach((val, idx) => {
-          bodyText = bodyText.replace(`{{${idx + 1}}}`, val);
-        });
+        bodyText = fillTemplateText(bodyText, m.outboundPayload.bodyVariables);
       }
 
       const templateObj = {

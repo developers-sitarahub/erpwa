@@ -7,6 +7,12 @@ import { requireRoles } from "../middleware/requireRole.middleware.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
 import { decrypt } from "../utils/encryption.js";
 import { getIO } from "../socket.js";
+import {
+  buildTextParameters,
+  fillTemplateText,
+  getMissingVariables,
+  resolveVariables,
+} from "../utils/templateVariables.js";
 
 const router = express.Router();
 
@@ -19,6 +25,7 @@ router.post(
       recipients = [],
       templateId,
       bodyVariables = [],
+      variableSources = [], // Per variable: "custom", "name", "phone" or "company"
       buttonVariables = [],
       customMessages = [],
     } = req.body;
@@ -131,7 +138,6 @@ router.post(
       } = msg;
 
       // Use message specific variables or fall back to global ones
-      const currentBodyVars = msgBodyVars || bodyVariables;
       const currentButtonVars = msgButtonVars || buttonVariables;
 
       const to = String(rawTo).replace(/\D/g, ""); // Remove non-digits
@@ -165,6 +171,31 @@ router.post(
         }
       }
 
+      const contact = { lead: existingLead, phone: to };
+      const currentBodyVars = resolveVariables({
+        text: language.body,
+        values: msgBodyVars || bodyVariables,
+        sources: variableSources,
+        ...contact,
+      });
+      const headerText = language.headerType === "TEXT" ? language.headerText : "";
+      const headerVars = resolveVariables({ text: headerText, ...contact });
+
+      const missing = [
+        ...getMissingVariables(headerText, headerVars),
+        ...getMissingVariables(language.body, currentBodyVars),
+      ];
+      if (missing.length) {
+        results.push({
+          to,
+          success: false,
+          error: {
+            message: `Please fill in ${missing.map((key) => `{{${key}}}`).join(", ")}`,
+          },
+        });
+        continue;
+      }
+
       try {
         const components = [];
 
@@ -183,14 +214,19 @@ router.post(
           });
         }
 
+        /** 🔹 HEADER (TEXT WITH A VARIABLE) */
+        if (headerVars.length) {
+          components.push({
+            type: "header",
+            parameters: buildTextParameters(headerText, headerVars),
+          });
+        }
+
         /** 🔹 BODY */
-        if (currentBodyVars && currentBodyVars.length) {
+        if (currentBodyVars.length) {
           components.push({
             type: "body",
-            parameters: currentBodyVars.map((v) => ({
-              type: "text",
-              text: String(v),
-            })),
+            parameters: buildTextParameters(language.body, currentBodyVars),
           });
         }
 
@@ -303,15 +339,7 @@ router.post(
         const whatsappMessageId = metaData.messages?.[0]?.id;
 
         // 📝 RECONSTRUCT MESSAGE CONTENT (for inbox display)
-        let content = language.body;
-        if (currentBodyVars && currentBodyVars.length) {
-          currentBodyVars.forEach((v, i) => {
-            content = content.replace(
-              new RegExp(`\\{\\{${i + 1}\\}\\}`, "g"),
-              String(v),
-            );
-          });
-        }
+        const content = fillTemplateText(language.body, currentBodyVars);
 
         // 👤 SYNC LEAD (Ensure lead exists for inbox)
         const lead = await prisma.lead.upsert({
@@ -392,6 +420,7 @@ router.post(
                 carouselCards: template.carouselCards || [], // ✅ Persist carousel cards
               },
               templateId: template.id, // ✅ CRITICAL: Save templateId for enrichment
+              bodyVariables: currentBodyVars,
               templateType: template.templateType, // ✅ Save type
             },
           },

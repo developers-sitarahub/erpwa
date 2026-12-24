@@ -16,6 +16,11 @@ import {
 
 import { toast } from "react-toastify";
 import type { Template } from "@/lib/types";
+import {
+    fillTemplateText,
+    getDefaultSource,
+    getTemplateVariables,
+} from "@/lib/templateVariables";
 
 interface TemplatePickerProps {
     templates: Template[];
@@ -23,6 +28,7 @@ interface TemplatePickerProps {
     selectedTemplate: Template | null;
     setSelectedTemplate: (t: Template | null) => void;
 
+    contact: { name: string; phone: string };
     templateVariables: string[];
     setTemplateVariables: (v: string[]) => void;
 
@@ -37,6 +43,7 @@ export default function TemplatePicker({
     templates,
     selectedTemplate,
     setSelectedTemplate,
+    contact,
     templateVariables,
     setTemplateVariables,
     templateSearch,
@@ -94,11 +101,16 @@ export default function TemplatePicker({
                                     onClick={() => {
                                         setSelectedTemplate(t);
 
-                                        const body = t.languages[0]?.body || "";
-                                        const matches = body.match(/{{\d+}}/g);
-                                        const count = matches ? new Set(matches).size : 0;
-
-                                        setTemplateVariables(new Array(count).fill(""));
+                                        // Start with the contact's details; they can be edited below
+                                        setTemplateVariables(
+                                            getTemplateVariables(t.languages[0]?.body).map((key) => {
+                                                const source = getDefaultSource(key);
+                                                if (source === "phone") return contact.phone;
+                                                // Unsaved contacts show their number as the name
+                                                const hasName = !/^[+\d\s()-]*$/.test(contact.name);
+                                                return source === "name" && hasName ? contact.name : "";
+                                            }),
+                                        );
                                     }}
                                     className="w-full text-left p-4 rounded-xl border hover:border-primary/50 hover:bg-primary/5 transition"
                                 >
@@ -244,16 +256,7 @@ export default function TemplatePicker({
                                         </div>
 
                                         <div className="px-3 pt-1 pb-3 text-[13px] leading-snug text-[#111b21] in-[.dark]:text-[#e9edef] whitespace-pre-wrap font-sans">
-                                            {(() => {
-                                                let body = selectedTemplate.languages[0]?.body || "";
-                                                templateVariables.forEach((val, idx) => {
-                                                    body = body.replace(
-                                                        `{{${idx + 1}}}`,
-                                                        val || `{{${idx + 1}}}`
-                                                    );
-                                                });
-                                                return body;
-                                            })()}
+                                            {fillTemplateText(selectedTemplate.languages[0]?.body, templateVariables)}
 
                                             {selectedTemplate.languages[0]?.footerText && (
                                                 <p className="mt-1.5 text-[11px] text-[#667781] in-[.dark]:text-[#8696a0] font-medium border-t border-black/5 in-[.dark]:border-white/5 pt-1.5">
@@ -334,7 +337,7 @@ export default function TemplatePicker({
                                             next[idx] = e.target.value;
                                             setTemplateVariables(next);
                                         }}
-                                        placeholder={`Enter value for {{${idx + 1}}}`}
+                                        placeholder={`Enter value for {{${getTemplateVariables(selectedTemplate.languages[0]?.body)[idx]}}}`}
                                         className="w-full px-3 py-2 rounded-lg border text-sm"
                                     />
                                 ))}

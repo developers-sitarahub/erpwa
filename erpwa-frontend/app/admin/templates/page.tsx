@@ -40,6 +40,15 @@ import api from "@/lib/api";
 import { toast } from "react-toastify";
 import { cn } from "@/lib/utils";
 import { leadsAPI } from "@/lib/leadsApi";
+import VariableFields from "@/components/templates/variableFields";
+import {
+  addTemplateVariable,
+  fillTemplateText,
+  getDefaultSource,
+  getMissingVariables,
+  getTemplateVariables,
+  type VariableSource,
+} from "@/lib/templateVariables";
 import { Lead } from "@/lib/types";
 import { OFFICIAL_TEMPLATES } from "@/lib/officialTemplates";
 import CatalogTemplateModal from "@/components/templates/CatalogTemplateModal";
@@ -158,10 +167,7 @@ export default function TemplatesPage() {
   const [recipientInput, setRecipientInput] = useState("");
   const [recipientList, setRecipientList] = useState<string[]>([]);
   const [variables, setVariables] = useState<string[]>([]);
-  // variableSources: maps index -> "custom" | "company_name" | "name"
-  const [variableSources, setVariableSources] = useState<
-    Record<number, string>
-  >({});
+  const [variableSources, setVariableSources] = useState<VariableSource[]>([]);
   const [sending, setSending] = useState(false);
   const [leads, setLeads] = useState<Lead[]>([]);
   const [showLeadsDropdown, setShowLeadsDropdown] = useState(false);
@@ -422,9 +428,10 @@ export default function TemplatesPage() {
     }
   };
 
-  const addVariable = () => {
-    const varCount = (formData.body.match(/{{\d+}}/g) || []).length + 1;
-    setFormData({ ...formData, body: formData.body + ` {{${varCount}}} ` });
+  const addVariable = (kind: "number" | "name" | "phone") => {
+    const { body, error } = addTemplateVariable(formData.body, kind);
+    if (error) return toast.error(error);
+    setFormData({ ...formData, body });
   };
 
   const addButton = (type: "QUICK_REPLY" | "URL" | "PHONE_NUMBER") => {
@@ -813,10 +820,9 @@ export default function TemplatesPage() {
     setRecipientList([]);
     setRecipientInput("");
 
-    const body = template.languages[0]?.body || "";
-    const match = body.match(/{{\d+}}/g);
-    const count = match ? new Set(match).size : 0;
-    setVariables(new Array(count).fill(""));
+    const keys = getTemplateVariables(template.languages[0]?.body);
+    setVariables(keys.map(() => ""));
+    setVariableSources(keys.map(getDefaultSource));
 
     setShowSendModal(true);
   };
@@ -840,42 +846,22 @@ export default function TemplatesPage() {
     if (recipientList.length === 0)
       return toast.error("Please add at least one recipient");
 
+    const missing = getMissingVariables(
+      selectedTemplate.languages[0]?.body,
+      variables,
+      variableSources,
+    );
+    if (missing.length > 0)
+      return toast.error(`Please fill in ${missing.join(", ")}`);
+
     setSending(true);
     try {
-      // Check if we need dynamic variables
-      const hasDynamicVariables = Object.values(variableSources).some(
-        (v) => v === "company_name",
-      );
-      let payload: any = {
+      const payload = {
         templateId: selectedTemplate.id,
+        recipients: recipientList,
+        bodyVariables: variables,
+        variableSources,
       };
-
-      if (hasDynamicVariables) {
-        // Build per-recipient messages
-        const customMessages = recipientList.map((mobile) => {
-          // Find the lead info
-          const lead = leads.find((l) => l.mobile_number === mobile);
-          const companyName = lead?.company_name || "Valued Customer"; // Fallback
-
-          // Map variables for this recipient
-          const bodyVariables = variables.map((val, idx) => {
-            if (variableSources[idx] === "company_name") {
-              return companyName;
-            }
-            return val;
-          });
-
-          return {
-            to: mobile,
-            bodyVariables,
-          };
-        });
-        payload.customMessages = customMessages;
-      } else {
-        // Standard bulk send
-        payload.recipients = recipientList;
-        payload.bodyVariables = variables;
-      }
 
       const res = await api.post(
         "/vendor/whatsapp/template/send-template",
@@ -1551,17 +1537,12 @@ export default function TemplatesPage() {
                         )}
 
                       <div className="text-foreground/90">
-                        {(() => {
-                          let body = selectedTemplate.languages[0]?.body || "";
-                          variables.forEach((val, idx) => {
-                            const placeholder = `{{${idx + 1}}}`;
-                            body = body.replace(
-                              placeholder,
-                              val || placeholder,
-                            );
-                          });
-                          return body;
-                        })()}
+                        {fillTemplateText(
+                          selectedTemplate.languages[0]?.body,
+                          variables.map((val, idx) =>
+                            variableSources[idx] === "custom" ? val : "",
+                          ),
+                        )}
                       </div>
 
                       {selectedTemplate.languages[0]?.footerText && (
@@ -1600,70 +1581,15 @@ export default function TemplatesPage() {
                       <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide py-1 flex items-center gap-2">
                         <FileText className="w-3.5 h-3.5" /> Variables
                       </label>
-                      <div className="grid grid-cols-1 gap-4 bg-muted/5 p-4 rounded-xl border border-border/50">
-                        {variables.map((val, idx) => (
-                          <div key={idx} className="space-y-1.5">
-                            <div className="flex justify-between items-center">
-                              <span className="text-[10px] font-medium text-muted-foreground uppercase">
-                                Variable {"{{" + (idx + 1) + "}}"}
-                              </span>
-
-                              <div className="flex bg-muted rounded-md p-0.5">
-                                <button
-                                  onClick={() =>
-                                    setVariableSources((prev) => ({
-                                      ...prev,
-                                      [idx]: "custom",
-                                    }))
-                                  }
-                                  className={cn(
-                                    "px-2 py-0.5 text-[10px] rounded-sm transition-all",
-                                    !variableSources[idx] ||
-                                      variableSources[idx] === "custom"
-                                      ? "bg-background shadow-sm text-foreground font-medium"
-                                      : "text-muted-foreground hover:text-foreground",
-                                  )}
-                                >
-                                  Custom
-                                </button>
-                                <button
-                                  onClick={() =>
-                                    setVariableSources((prev) => ({
-                                      ...prev,
-                                      [idx]: "company_name",
-                                    }))
-                                  }
-                                  className={cn(
-                                    "px-2 py-0.5 text-[10px] rounded-sm transition-all",
-                                    variableSources[idx] === "company_name"
-                                      ? "bg-background shadow-sm text-foreground font-medium"
-                                      : "text-muted-foreground hover:text-foreground",
-                                  )}
-                                >
-                                  Company
-                                </button>
-                              </div>
-                            </div>
-
-                            {variableSources[idx] === "company_name" ? (
-                              <div className="h-9 px-3 rounded-md border bg-muted/20 flex items-center text-sm text-muted-foreground italic">
-                                Will use recipient's company name
-                              </div>
-                            ) : (
-                              <Input
-                                className="bg-background h-9"
-                                placeholder={`Value for {{${idx + 1}}}`}
-                                value={val}
-                                onChange={(e) => {
-                                  const n = [...variables];
-                                  n[idx] = e.target.value;
-                                  setVariables(n);
-                                }}
-                              />
-                            )}
-                          </div>
-                        ))}
-                      </div>
+                      <VariableFields
+                        keys={getTemplateVariables(
+                          selectedTemplate.languages[0]?.body,
+                        )}
+                        values={variables}
+                        sources={variableSources}
+                        onValuesChange={setVariables}
+                        onSourcesChange={setVariableSources}
+                      />
                     </div>
                   )}
 
@@ -2218,19 +2144,30 @@ export default function TemplatesPage() {
                               Body Message{" "}
                               <span className="text-red-500">*</span>
                             </label>
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={addVariable}
-                              className="h-6 text-[10px] bg-background"
-                            >
-                              <Plus className="w-3 h-3 mr-1" /> Variable
-                            </Button>
+                            <div className="flex gap-1">
+                              {(
+                                [
+                                  ["name", "Name"],
+                                  ["phone", "Phone"],
+                                  ["number", "Variable"],
+                                ] as const
+                              ).map(([kind, label]) => (
+                                <Button
+                                  key={kind}
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => addVariable(kind)}
+                                  className="h-6 text-[10px] bg-background"
+                                >
+                                  <Plus className="w-3 h-3 mr-1" /> {label}
+                                </Button>
+                              ))}
+                            </div>
                           </div>
                           <div className="relative">
                             <textarea
                               className="w-full min-h-[120px] p-3 border rounded-lg bg-background focus:outline-none focus:ring-2 focus:ring-primary/20 resize-none font-sans text-sm leading-relaxed"
-                              placeholder="Hello {{1}}, check out our latest offers..."
+                              placeholder="Hello {{name}}, check out our latest offers..."
                               value={formData.body}
                               onChange={(e) =>
                                 setFormData({
@@ -2244,7 +2181,7 @@ export default function TemplatesPage() {
                             </div>
                           </div>
                           <p className="text-[10px] text-muted-foreground">
-                            Use {`{{1}}`}, {`{{2}}`} etc. for variables.
+                            {"{{name}} and {{phone}} are filled in from each contact. For other values use {{1}}, {{2}}, but don't mix numbers and names."}
                           </p>
                         </div>
 

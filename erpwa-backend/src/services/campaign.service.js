@@ -1,5 +1,9 @@
 import prisma from "../prisma.js";
 import { logActivity } from "./activityLog.service.js";
+import {
+  getTemplateVariables,
+  resolveVariables,
+} from "../utils/templateVariables.js";
 
 class CampaignService {
   static async createTemplateCampaign(user, payload) {
@@ -48,9 +52,7 @@ class CampaignService {
     // 1b️⃣ Check body variables
     const templateLang = template.languages[0];
     if (templateLang) {
-      const bodyPlaceholders = templateLang.body?.match(/\{\{\d+\}\}/g) || [];
-      const uniquePlaceholders = [...new Set(bodyPlaceholders)];
-      const requiredVariableCount = uniquePlaceholders.length;
+      const requiredVariableCount = getTemplateVariables(templateLang.body).length;
       const providedCount = bodyVariables?.length || 0;
 
       if (requiredVariableCount > 0 && providedCount < requiredVariableCount) {
@@ -163,18 +165,12 @@ class CampaignService {
 
     for (const conv of validConversations) {
       // Compute per-recipient body variables
-      let recipientBodyVariables = bodyVariables;
-
-      // If variableModes is provided, substitute company names where needed
-      if (variableModes && variableModes.length > 0) {
-        recipientBodyVariables = bodyVariables.map((val, idx) => {
-          if (variableModes[idx] === "company") {
-            // Use company name, fallback to phone number if not available
-            return conv.lead.companyName || conv.lead.phoneNumber || "Customer";
-          }
-          return val;
-        });
-      }
+      const recipientBodyVariables = resolveVariables({
+        text: templateLang?.body,
+        values: bodyVariables,
+        sources: variableModes,
+        lead: conv.lead,
+      });
 
       messages.push(
         prisma.message.create({

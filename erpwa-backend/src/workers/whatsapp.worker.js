@@ -4,6 +4,11 @@ import {
   sendWhatsAppTemplate,
 } from "../services/whatsappCampaign.service.js"; // Import both
 import { decrypt } from "../utils/encryption.js";
+import {
+  buildTextParameters,
+  getTemplateVariables,
+  resolveVariables,
+} from "../utils/templateVariables.js";
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const MAX_RETRIES = 2;
@@ -322,6 +327,21 @@ async function processTemplateMessage(message, accessToken, to, vendor) {
     }
   }
 
+  // Text header with a variable
+  if (templateLang.headerType === "TEXT") {
+    const headerVars = resolveVariables({
+      text: templateLang.headerText,
+      lead: message.conversation?.lead,
+      phone: to,
+    });
+    if (headerVars.length) {
+      components.push({
+        type: "header",
+        parameters: buildTextParameters(templateLang.headerText, headerVars),
+      });
+    }
+  }
+
   // Debug Log - Full payload inspection
   log("info", "Constructed Template Components", {
     messageId: message.id,
@@ -336,27 +356,17 @@ async function processTemplateMessage(message, accessToken, to, vendor) {
   });
 
   // B. Body Variables
-  // Parse template body to find all {{n}} placeholders
-  const bodyPlaceholders = templateLang.body?.match(/\{\{\d+\}\}/g) || [];
-  const uniquePlaceholders = [...new Set(bodyPlaceholders)];
-  const requiredVariableCount = uniquePlaceholders.length;
+  const requiredVariableCount = getTemplateVariables(templateLang.body).length;
 
   // Get provided variables (from campaign)
   const providedVariables = outboundPayload.bodyVariables || [];
 
   // If template has body variables, we MUST send body component
   if (requiredVariableCount > 0) {
-    // Build parameters array - use provided values or fallback to empty/placeholder
-    const bodyParameters = [];
-    for (let i = 0; i < requiredVariableCount; i++) {
-      const value = providedVariables[i];
-      bodyParameters.push({
-        type: "text",
-        // Use provided value, or fallback to prevent 131009 error
-        // Empty string is not valid - use a space or placeholder text
-        text: value && String(value).trim() ? String(value) : " ",
-      });
-    }
+    const bodyParameters = buildTextParameters(
+      templateLang.body,
+      providedVariables,
+    );
 
     components.push({
       type: "body",

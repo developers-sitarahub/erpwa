@@ -415,13 +415,22 @@ function ChatArea({
 
     setIsSendingTemplate(true);
     try {
-      await api.post("/vendor/whatsapp/template/send-template", {
+      const res = await api.post("/vendor/whatsapp/template/send-template", {
         templateId: selectedTemplate.id,
         recipients: [conversation.phone],
         bodyVariables: templateVariables.map(
           (v) => v.trim() || "Valued Customer",
         ),
       });
+      const failed = res.data.results?.find(
+        (r: { success: boolean }) => !r.success,
+      );
+      if (failed) {
+        toast.error(
+          `Failed to send template: ${failed.error?.message || failed.error || "Unknown error"}`,
+        );
+        return;
+      }
       setMediaModal(null);
       setSelectedTemplate(null);
       setTemplateVariables([]);
@@ -770,6 +779,7 @@ function ChatArea({
         templates={templates}
         selectedTemplate={selectedTemplate}
         setSelectedTemplate={setSelectedTemplate}
+        contact={{ name: conversation.companyName || "", phone: conversation.phone }}
         templateVariables={templateVariables}
         setTemplateVariables={setTemplateVariables}
         templateSearch={templateSearch}

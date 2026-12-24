@@ -25,6 +25,14 @@ import api from "@/lib/api";
 import { toast } from "react-toastify";
 import { Template, Lead } from "@/lib/types";
 import { leadsAPI } from "@/lib/leadsApi";
+import VariableFields from "@/components/templates/variableFields";
+import {
+  fillTemplateText,
+  getDefaultSource,
+  getMissingVariables,
+  getTemplateVariables,
+  type VariableSource,
+} from "@/lib/templateVariables";
 
 interface Props {
     isOpen: boolean;
@@ -51,7 +59,7 @@ export default function TemplateSendModal({ isOpen, onClose, template }: Props) 
     const [recipientList, setRecipientList] = useState<string[]>([]);
     const [recipientInput, setRecipientInput] = useState("");
     const [variables, setVariables] = useState<string[]>([]);
-    const [variableSources, setVariableSources] = useState<Record<number, "custom" | "company_name">>({});
+    const [variableSources, setVariableSources] = useState<VariableSource[]>([]);
     const [sending, setSending] = useState(false);
     const [searchTerm, setSearchTerm] = useState("");
 
@@ -65,11 +73,9 @@ export default function TemplateSendModal({ isOpen, onClose, template }: Props) 
         if (template) {
             setRecipientList([]);
             setRecipientInput("");
-            const body = template.languages?.[0]?.body || "";
-            const match = body.match(/{{\d+}}/g);
-            const count = match ? new Set(match).size : 0;
-            setVariables(new Array(count).fill(""));
-            setVariableSources({});
+            const keys = getTemplateVariables(template.languages?.[0]?.body);
+            setVariables(keys.map(() => ""));
+            setVariableSources(keys.map(getDefaultSource));
         }
     }, [template]);
 
@@ -108,41 +114,17 @@ export default function TemplateSendModal({ isOpen, onClose, template }: Props) 
     const handleSend = async () => {
         if (!template) return;
         if (recipientList.length === 0) return toast.error("Please add at least one recipient");
+        const missing = getMissingVariables(template.languages?.[0]?.body, variables, variableSources);
+        if (missing.length > 0) return toast.error(`Please fill in ${missing.join(", ")}`);
 
         setSending(true);
         try {
-            const hasDynamicVariables = Object.values(variableSources).some(v => v === "company_name");
-            
-            interface SendTemplatePayload {
-                templateId: string;
-                recipients?: string[];
-                bodyVariables?: string[];
-                customMessages?: Array<{
-                    to: string;
-                    bodyVariables: string[];
-                }>;
-            }
-
-            const payload: SendTemplatePayload = {
+            const payload = {
                 templateId: template.id,
+                recipients: recipientList,
+                bodyVariables: variables,
+                variableSources,
             };
-
-            if (hasDynamicVariables) {
-                const customMessages = recipientList.map(mobile => {
-                    const lead = leads.find(l => l.mobile_number === mobile);
-                    const companyName = lead?.company_name || "Valued Customer";
-
-                    const bodyVariables = variables.map((val, idx) => {
-                        return variableSources[idx] === "company_name" ? companyName : val;
-                    });
-
-                    return { to: mobile, bodyVariables };
-                });
-                payload.customMessages = customMessages;
-            } else {
-                payload.recipients = recipientList;
-                payload.bodyVariables = variables;
-            }
 
             // Standard bulk send endpoint
             const res = await api.post("/vendor/whatsapp/template/send-template", payload);
@@ -256,14 +238,10 @@ export default function TemplateSendModal({ isOpen, onClose, template }: Props) 
 
                                 {/* Body Text with Variables Replacements */}
                                 <div className="text-foreground/90 font-sans leading-relaxed">
-                                    {(() => {
-                                        let bodyText = template.languages?.[0]?.body || "";
-                                        variables.forEach((val, idx) => {
-                                            const placeholder = `{{${idx + 1}}}`;
-                                            bodyText = bodyText.replace(placeholder, val || placeholder);
-                                        });
-                                        return bodyText;
-                                    })()}
+                                    {fillTemplateText(
+                                        template.languages?.[0]?.body,
+                                        variables.map((val, idx) => variableSources[idx] === "custom" ? val : ""),
+                                    )}
                                 </div>
 
                                 {/* Footer text */}
@@ -296,37 +274,13 @@ export default function TemplateSendModal({ isOpen, onClose, template }: Props) 
                         {variables.length > 0 && (
                             <div className="space-y-3">
                                 <h3 className="text-sm font-semibold flex items-center gap-2"><FileText className="w-4 h-4" /> Variables</h3>
-                                <div className="space-y-2 bg-muted/10 p-3 rounded-lg border border-border">
-                                    {variables.map((val, idx) => (
-                                        <div key={idx} className="flex gap-2 items-center">
-                                            <span className="text-xs font-mono bg-muted px-1 rounded">{`{{${idx + 1}}}`}</span>
-                                            {variableSources[idx] === "company_name" ? (
-                                                <div className="flex-1 text-sm text-muted-foreground p-2 bg-muted border rounded">Mapped to Company Name</div>
-                                            ) : (
-                                                <Input
-                                                    placeholder="Variable value"
-                                                    value={val}
-                                                    onChange={e => {
-                                                        const newVars = [...variables];
-                                                        newVars[idx] = e.target.value;
-                                                        setVariables(newVars);
-                                                    }}
-                                                    className="flex-1 h-9"
-                                                />
-                                            )}
-                                            <div className="flex bg-muted rounded p-0.5">
-                                                <button
-                                                    onClick={() => setVariableSources({ ...variableSources, [idx]: "custom" })}
-                                                    className={cn("px-2 py-1 text-xs rounded", (!variableSources[idx] || variableSources[idx] === "custom") ? "bg-background shadow font-medium" : "text-muted-foreground")}
-                                                >Custom</button>
-                                                <button
-                                                    onClick={() => setVariableSources({ ...variableSources, [idx]: "company_name" })}
-                                                    className={cn("px-2 py-1 text-xs rounded", variableSources[idx] === "company_name" ? "bg-background shadow font-medium" : "text-muted-foreground")}
-                                                >Company</button>
-                                            </div>
-                                        </div>
-                                    ))}
-                                </div>
+                                <VariableFields
+                                    keys={getTemplateVariables(template.languages?.[0]?.body)}
+                                    values={variables}
+                                    sources={variableSources}
+                                    onValuesChange={setVariables}
+                                    onSourcesChange={setVariableSources}
+                                />
                             </div>
                         )}
 

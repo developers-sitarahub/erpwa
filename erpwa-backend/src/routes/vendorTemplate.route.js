@@ -10,6 +10,11 @@ import { uploadTemplateMediaToS3 } from "../services/templateMedia.service.js";
 import { upload } from "../middleware/upload.middleware.js";
 import { uploadTemplateMediaToMeta } from "../utils/uploadTemplateMediaToMeta.js";
 import { logActivity } from "../services/activityLog.service.js";
+import {
+  buildBodyExample,
+  getVariableProblem,
+  hasNamedVariables,
+} from "../utils/templateVariables.js";
 
 const router = express.Router();
 
@@ -1079,6 +1084,11 @@ router.post(
     }
 
     const language = template.languages[0];
+    const variableProblem = getVariableProblem(language.body);
+    if (variableProblem) {
+      return res.status(400).json({ message: variableProblem });
+    }
+
     const headerType = (language.headerType || "TEXT").toUpperCase();
     const accessToken = decrypt(template.vendor.whatsappAccessToken);
     const appId = process.env.META_APP_ID;
@@ -1112,16 +1122,12 @@ router.post(
     // ===============================
     if (template.templateType === "carousel") {
       // BODY
-      const bodyVariables = language.body.match(/{{\d+}}/g) || [];
+      const bodyExample = buildBodyExample(language.body);
       const bodyComponent = {
         type: "BODY",
         text: language.body,
       };
-      if (bodyVariables.length > 0) {
-        bodyComponent.example = {
-          body_text: [bodyVariables.map((_, i) => `Sample${i + 1}`)],
-        };
-      }
+      if (bodyExample) bodyComponent.example = bodyExample;
       components.push(bodyComponent);
 
       // CAROUSEL COMPONENT
@@ -1244,16 +1250,12 @@ router.post(
       }
 
       // BODY
-      const bodyVariables = language.body.match(/{{\d+}}/g) || [];
+      const bodyExample = buildBodyExample(language.body);
       const bodyComponent = {
         type: "BODY",
         text: language.body,
       };
-      if (bodyVariables.length > 0) {
-        bodyComponent.example = {
-          body_text: [bodyVariables.map((_, i) => `Sample${i + 1}`)],
-        };
-      }
+      if (bodyExample) bodyComponent.example = bodyExample;
       components.push(bodyComponent);
 
       // FOOTER
@@ -1325,6 +1327,7 @@ router.post(
       name: template.metaTemplateName,
       category: template.category,
       language: language.language,
+      ...(hasNamedVariables(language.body) && { parameter_format: "named" }),
       components,
     };
 

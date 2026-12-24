@@ -54,6 +54,7 @@ interface MediaModalProps {
     templates: Template[];
     selectedTemplate: Template | null;
     setSelectedTemplate: (t: Template | null) => void;
+    contact: { name: string; phone: string };
     templateVariables: string[];
     setTemplateVariables: (v: string[]) => void;
     templateSearch: string;
