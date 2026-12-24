@@ -436,11 +436,12 @@ function ManualEntryComponent({
                 Leads <span className="text-destructive">*</span>
               </label>
               <p className="text-xs text-muted-foreground mb-2">
-                Format: Company Name | Phone Number | Email | City (one per
-                line)
+                Format: Company Name | Phone Number | Email | City | Contact
+                Person (one per line). Leave a part empty if you don&apos;t
+                have it.
               </p>
               <textarea
-                placeholder="ABC Corp | 1234567890 | abc@example.com | New York&#10;XYZ Ltd | 9876543210 | xyz@example.com | London"
+                placeholder="ABC Corp | 1234567890 | abc@example.com | New York | Priya Sharma&#10;XYZ Ltd | 9876543210 | xyz@example.com | London"
                 value={manualForm.leads_text}
                 onChange={(e) =>
                   setManualForm({ ...manualForm, leads_text: e.target.value })
@@ -805,8 +806,9 @@ function UploadFileComponent({
                 />
               </div>
               <p className="text-xs text-muted-foreground mt-4 text-center">
-                CSV or Excel file with columns: Company Name, Mobile Number,
-                Email, City
+                CSV or Excel file with columns: Contact Person, Company Name,
+                Mobile Number, Email, City. A column called just
+                &quot;Name&quot; is read as the contact person.
               </p>
             </div>
 
@@ -871,6 +873,9 @@ function UploadFileComponent({
                     <thead className="sticky top-10 bg-secondary border-b border-border">
                       <tr>
                         <th className="text-left py-2 px-2 font-medium text-muted-foreground">
+                          Contact Person
+                        </th>
+                        <th className="text-left py-2 px-2 font-medium text-muted-foreground">
                           Company
                         </th>
                         <th className="text-left py-2 px-2 font-medium text-muted-foreground">
@@ -892,6 +897,9 @@ function UploadFileComponent({
                             key={index}
                             className="border-b border-border hover:bg-muted/30"
                           >
+                            <td className="py-2 px-2 text-foreground">
+                              {row["contact_person"] || "N/A"}
+                            </td>
                             <td className="py-2 px-2 text-foreground">
                               {row["Company Name"] ||
                                 row["company_name"] ||
@@ -1139,6 +1147,7 @@ export default function LeadsPage() {
   const [columnFilters, setColumnFilters] = useState<{
     [key: string]: Set<string>;
   }>({
+    contact_person: new Set(),
     company_name: new Set(),
     mobile_number: new Set(),
     email: new Set(),
@@ -1152,6 +1161,7 @@ export default function LeadsPage() {
   const [bulkSalesPersonName, setBulkSalesPersonName] = useState("");
   const [editForm, setEditForm] = useState<{
     [key: number]: {
+      contact_person?: string;
       company_name?: string;
       mobile_number?: string;
       email?: string;
@@ -1268,6 +1278,7 @@ export default function LeadsPage() {
       const query = searchQuery.toLowerCase();
       result = result.filter(
         (lead) =>
+          lead.contact_person?.toLowerCase().includes(query) ||
           lead.company_name?.toLowerCase().includes(query) ||
           lead.mobile_number?.toString().includes(query) ||
           (lead as any).email?.toLowerCase().includes(query) ||
@@ -1376,6 +1387,11 @@ export default function LeadsPage() {
   };
 
   const columns = [
+    {
+      key: "contact_person",
+      label: "Contact Person",
+      width: "min-w-[180px]",
+    },
     { key: "company_name", label: "Company", width: "min-w-[200px]" },
     { key: "mobile_number", label: "Phone", width: "min-w-[150px]" },
     { key: "email", label: "Email", width: "min-w-[200px]" },
@@ -1542,10 +1558,10 @@ export default function LeadsPage() {
                       <SelectOption value="created_at:asc">
                         Sort: Oldest First
                       </SelectOption>
-                      <SelectOption value="company_name:asc">
+                      <SelectOption value="display_name:asc">
                         Sort: Name (A-Z)
                       </SelectOption>
-                      <SelectOption value="company_name:desc">
+                      <SelectOption value="display_name:desc">
                         Sort: Name (Z-A)
                       </SelectOption>
                       <SelectOption value="status:asc">
@@ -1599,6 +1615,7 @@ export default function LeadsPage() {
                   <button
                     onClick={() => {
                       setColumnFilters({
+                        contact_person: new Set(),
                         company_name: new Set(),
                         mobile_number: new Set(),
                         email: new Set(),
@@ -1867,9 +1884,31 @@ export default function LeadsPage() {
                               <td className="p-1">
                                 <input
                                   type="text"
+                                  aria-label="Contact person"
                                   value={
-                                    editForm[lead.id]?.company_name ||
-                                    lead.company_name ||
+                                    editForm[lead.id]?.contact_person ??
+                                    lead.contact_person ??
+                                    ""
+                                  }
+                                  onChange={(e) =>
+                                    setEditForm((prev) => ({
+                                      ...prev,
+                                      [lead.id]: {
+                                        ...prev[lead.id],
+                                        contact_person: e.target.value,
+                                      },
+                                    }))
+                                  }
+                                  className="w-full h-full px-2 py-1 bg-secondary border border-border rounded text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+                                />
+                              </td>
+                              <td className="p-1">
+                                <input
+                                  type="text"
+                                  aria-label="Company"
+                                  value={
+                                    editForm[lead.id]?.company_name ??
+                                    lead.company_name ??
                                     ""
                                   }
                                   onChange={(e) =>
@@ -2079,6 +2118,12 @@ export default function LeadsPage() {
                                         const formData = new FormData();
                                         // Always send all fields, use editForm value or original lead value
                                         formData.append(
+                                          "contact_person",
+                                          editForm[lead.id]?.contact_person ??
+                                            lead.contact_person ??
+                                            "",
+                                        );
+                                        formData.append(
                                           "company_name",
                                           editForm[lead.id]?.company_name ??
                                             lead.company_name ??
@@ -2176,6 +2221,13 @@ export default function LeadsPage() {
                           ) : (
                             <>
                               <td className="py-3 px-3">
+                                <CoolTooltip content={lead.contact_person}>
+                                  <div className="truncate w-full max-w-[160px]">
+                                    {lead.contact_person || "--"}
+                                  </div>
+                                </CoolTooltip>
+                              </td>
+                              <td className="py-3 px-3">
                                 <CoolTooltip content={lead.company_name}>
                                   <div className="truncate w-full max-w-[120px]">
                                     {lead.company_name || "--"}
@@ -2236,6 +2288,7 @@ export default function LeadsPage() {
                                       setEditForm((prev) => ({
                                         ...prev,
                                         [lead.id]: {
+                                          contact_person: lead.contact_person,
                                           company_name: lead.company_name,
                                           mobile_number: lead.mobile_number,
                                           email: lead.email,
@@ -2266,7 +2319,7 @@ export default function LeadsPage() {
                                     onClick={() =>
                                       handleDeleteLead(
                                         lead.id,
-                                        lead.company_name || "Lead",
+                                        lead.display_name || "Lead",
                                       )
                                     }
                                     title="Delete"

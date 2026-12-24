@@ -4,6 +4,7 @@ import prisma from "../prisma.js";
 import { authenticate } from "../middleware/auth.middleware.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
 import { decrypt } from "../utils/encryption.js";
+import { getLeadName, realName } from "../utils/leadName.js";
 import { findLeadByNumber, getFullNumber } from "../utils/phoneNumber.js";
 
 const router = express.Router();
@@ -85,6 +86,7 @@ router.post(
               id: true,
               phoneNumber: true,
               companyName: true,
+              whatsappName: true,
               salesPersonName: true,
             },
           },
@@ -97,7 +99,10 @@ router.post(
           phoneNumber: formattedNumber,
           conversationExists: true,
           conversationId: existingConversation.id,
-          lead: existingConversation.lead,
+          lead: {
+            ...existingConversation.lead,
+            companyName: getLeadName(existingConversation.lead),
+          },
         });
       }
 
@@ -110,7 +115,7 @@ router.post(
           lead: {
             id: existingLead.id,
             phoneNumber: existingLead.phoneNumber,
-            companyName: existingLead.companyName,
+            companyName: getLeadName(existingLead),
           },
         });
       }
@@ -217,7 +222,7 @@ router.post(
         data: {
           vendorId,
           phoneNumber: formattedNumber,
-          companyName: companyName || formattedNumber,
+          companyName: realName(companyName), // The number is not a name
           status: "new",
           salesPersonId, // Auto-assign ID for sales person, null for admins/owners
           salesPersonName, // Auto-assign name for sales person, null for admins/owners
@@ -264,7 +269,7 @@ router.post(
       lead: {
         id: lead.id,
         phoneNumber: lead.phoneNumber,
-        companyName: lead.companyName,
+        companyName: getLeadName(lead),
         salesPersonId: lead.salesPersonId,
         salesPersonName: lead.salesPersonName,
       },

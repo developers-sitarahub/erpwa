@@ -40,7 +40,7 @@ export function getVariableProblem(text) {
 function getContactValue(source, lead, phone) {
   if (source === "phone") return lead?.phoneNumber || phone || "";
   if (source === "company") return realName(lead?.companyName) || NO_NAME;
-  return realName(lead?.companyName) || realName(lead?.whatsappName) || NO_NAME;
+  return realName(lead?.whatsappName) || realName(lead?.companyName) || NO_NAME;
 }
 
 function getDefaultSource(key) {

@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState, useRef } from "react";
 import api from "@/lib/api";
+import { getLeadName } from "@/lib/leadName";
 import { processMedia } from "@/lib/mediaProcessor";
 import { motion } from "framer-motion";
 import {
@@ -758,7 +759,10 @@ function ChatArea({
         templates={templates}
         selectedTemplate={selectedTemplate}
         setSelectedTemplate={setSelectedTemplate}
-        contact={{ name: conversation.companyName || "", phone: conversation.phone }}
+        contact={{
+          name: conversation.contactPerson || conversation.companyName || "",
+          phone: conversation.phone,
+        }}
         templateVariables={templateVariables}
         setTemplateVariables={setTemplateVariables}
         templateSearch={templateSearch}
@@ -885,19 +889,8 @@ const mapApiConversation = (c: ApiConversation): Conversation => {
 
   return {
     id: c.id,
-    companyName: (() => {
-      const company = c.lead.companyName;
-      const whatsapp = c.lead.whatsappName;
-      const phone = c.lead.phoneNumber;
-      console.log("🔍 MAPPING LEAD DISPLAY (DASHBOARD):", { id: c.id, company, whatsapp, phone });
-      if (!company) return whatsapp || phone;
-      const cleanCompany = company.replace(/[+\-\s()]/g, "");
-      const isPhoneOnly = /^\d+$/.test(cleanCompany);
-      if (isPhoneOnly && whatsapp) {
-        return whatsapp;
-      }
-      return company;
-    })(),
+    companyName: getLeadName(c.lead) || c.lead.phoneNumber,
+    contactPerson: c.lead.whatsappName || "",
     phone: c.lead.phoneNumber,
     status: c.lead.status || "new",
     leadId: c.lead.id,

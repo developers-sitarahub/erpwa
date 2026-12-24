@@ -17,6 +17,9 @@ export interface ApiResponse<T = any> {
 export interface Contact {
   id: number;
   company_name: string;
+  contact_person?: string;
+  /** "Person (Company)", or whichever is known */
+  display_name?: string;
   mobile_number: string;
   category?: number;
   category_name?: string;
@@ -37,6 +40,9 @@ export interface WhatsAppRecipient extends Contact {
 export interface Lead {
   id: number;
   company_name: string;
+  contact_person?: string;
+  /** "Person (Company)", or whichever is known */
+  display_name?: string;
   mobile_number: string;
   email?: string;
   city?: string;
@@ -83,6 +89,8 @@ export interface Campaign {
 export interface Conversation {
   id: string;
   companyName: string;
+  /** Without the company, for filling in {{name}} */
+  contactPerson?: string;
   phone: string;
   status?: "new" | "contacted" | "qualified" | "converted" | "lost";
   leadId?: number;

@@ -616,7 +616,7 @@ export default function CreateImageCampaignModal({
                           </div>
                           <div className="flex-1 min-w-0">
                             <p className="text-sm font-medium text-foreground truncate">
-                              {contact.company_name || contact.mobile_number}
+                              {contact.display_name || contact.mobile_number}
                             </p>
                             <p className="text-xs text-muted-foreground">
                               {contact.category_name} •{" "}

@@ -2,6 +2,7 @@
 import api from './api'
 import type { ApiResponse, Lead } from './types'
 import ExcelJS from 'exceljs'
+import { findLeadColumns } from './leadColumns'
 
 export const leadsAPI = {
     /**
@@ -39,6 +40,7 @@ export const leadsAPI = {
      */
     create: async (data: FormData): Promise<ApiResponse<any>> => {
         const body: any = {}
+        if (data.get('contact_person')) body.contact_person = data.get('contact_person')
         if (data.get('company_name')) body.company_name = data.get('company_name')
         if (data.get('mobile_number')) body.mobile_number = data.get('mobile_number')
         if (data.get('email')) body.email = data.get('email')
@@ -65,7 +67,9 @@ export const leadsAPI = {
      */
     update: async (id: number, data: FormData): Promise<ApiResponse<any>> => {
         const body: any = {}
-        if (data.get('company_name')) body.company_name = data.get('company_name')
+        // Sent even when empty, so a name can be cleared or moved
+        if (data.has('contact_person')) body.contact_person = data.get('contact_person')
+        if (data.has('company_name')) body.company_name = data.get('company_name')
         if (data.get('mobile_number')) body.mobile_number = data.get('mobile_number')
         if (data.get('email')) body.email = data.get('email')
         if (data.get('city')) body.city = data.get('city')
@@ -129,7 +133,7 @@ export const leadsAPI = {
         for (const line of lines) {
             const parts = line.split(separator).map(p => p.trim())
             if (parts.length >= 2) {
-                // Format: company_name | phone_number | email | city
+                // Format: company_name | phone_number | email | city | contact_person
                 // Phone number should be without +, with country code, no spaces
                 let phoneNumber = (parts[1] || '').replace(/\+/g, '').replace(/\s/g, '')
 
@@ -138,6 +142,7 @@ export const leadsAPI = {
                     mobile_number: phoneNumber,
                     email: parts[2] || '',
                     city: parts[3] || '',
+                    contact_person: parts[4] || '',
                     category_id: categoryId,
                     subcategory_id: subcategoryId || undefined,
                     sales_person_name: salesPersonName || undefined,
@@ -220,65 +225,32 @@ export const leadsAPI = {
                         throw new Error('File is empty or has no data')
                     }
 
-                    // Find header row (look for "Company Name" or "Mobile Number" or similar)
-                    let headerRowIndex = 0
-                    const headerRow = json[0] || []
-
-                    // Try to find column indices for: company_name, phone_number, email, city
-                    let companyNameIndex = -1
-                    let mobileNumberIndex = -1
-                    let emailIndex = -1
-                    let cityIndex = -1
-
-                    // Check if first row looks like headers
-                    const firstRowLower = headerRow.map((cell: any) => String(cell).toLowerCase().trim())
-
-                    // Try to find Company Name column
-                    companyNameIndex = firstRowLower.findIndex((cell: string) =>
-                        cell.includes('company') || cell.includes('name') || cell.includes('business')
-                    )
-
-                    // Try to find Mobile Number column
-                    mobileNumberIndex = firstRowLower.findIndex((cell: string) =>
-                        cell.includes('mobile') || cell.includes('phone') || cell.includes('number') || cell.includes('contact')
-                    )
-
-                    // Try to find Email column
-                    emailIndex = firstRowLower.findIndex((cell: string) =>
-                        cell.includes('email') || cell.includes('e-mail') || cell.includes('mail')
-                    )
-
-                    // Try to find City column
-                    cityIndex = firstRowLower.findIndex((cell: string) =>
-                        cell.includes('city') || cell.includes('location')
-                    )
-
-                    // Default indices if not found (assume order: company, phone, email, city)
-                    if (companyNameIndex === -1) companyNameIndex = 0
-                    if (mobileNumberIndex === -1) mobileNumberIndex = 1
-                    if (emailIndex === -1) emailIndex = 2
-                    if (cityIndex === -1) cityIndex = 3
+                    const { hasHeader, columns } = findLeadColumns(json[0] || [])
+                    const read = (row: any[], index: number) =>
+                        index === -1 ? '' : String(row[index] || '').trim()
 
                     // Parse data rows
                     const preview: any[] = []
-                    const startRow = (companyNameIndex >= 0 && mobileNumberIndex >= 0 && companyNameIndex !== mobileNumberIndex) ? 1 : 0
+                    const startRow = hasHeader ? 1 : 0
 
                     for (let i = startRow; i < json.length; i++) {
                         const row = json[i]
                         if (!row || row.length === 0) continue
 
-                        const companyName = String(row[companyNameIndex] || '').trim()
-                        let mobileNumber = String(row[mobileNumberIndex] || '').trim()
-                        const email = String(row[emailIndex] || '').trim()
-                        const city = String(row[cityIndex] || '').trim()
+                        const contactPerson = read(row, columns.person)
+                        const companyName = read(row, columns.company)
+                        let mobileNumber = read(row, columns.phone)
+                        const email = read(row, columns.email)
+                        const city = read(row, columns.city)
 
                         // Skip empty rows
-                        if (!companyName && !mobileNumber) continue
+                        if (!contactPerson && !companyName && !mobileNumber) continue
 
                         // Clean phone number: remove + and spaces
                         mobileNumber = mobileNumber.replace(/\+/g, '').replace(/\s/g, '')
 
                         preview.push({
+                            contact_person: contactPerson,
                             company_name: companyName,
                             mobile_number: mobileNumber,
                             email: email,
@@ -362,6 +334,7 @@ export const leadsAPI = {
 
         const preview = JSON.parse(previewStr)
         const leads = preview.map((item: any) => ({
+            contact_person: item.contact_person || '',
             company_name: item.company_name || '',
             mobile_number: item.mobile_number || '',
             email: item.email || '',

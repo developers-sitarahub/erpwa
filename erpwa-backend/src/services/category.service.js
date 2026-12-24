@@ -1,5 +1,5 @@
 import prisma from "../prisma.js";
-import { getLeadName } from "../utils/leadName.js";
+import { getNameFields } from "../utils/leadName.js";
 import { getFullNumber } from "../utils/phoneNumber.js";
 
 class CategoryService {
@@ -641,7 +641,7 @@ class CategoryService {
     contacts.forEach((contact) => {
       contactMap.set(contact.mobileNumber, {
         id: contact.id,
-        company_name: contact.companyName,
+        ...getNameFields(contact),
         mobile_number: contact.mobileNumber,
         category: contact.categoryId,
         category_name: contact.category?.name,
@@ -659,7 +659,7 @@ class CategoryService {
     leads.forEach((lead) => {
       contactMap.set(lead.phoneNumber, {
         id: lead.id,
-        company_name: getLeadName(lead),
+        ...getNameFields(lead),
         mobile_number: lead.phoneNumber,
         category: lead.categoryId,
         category_name: lead.leadCategory?.name,
@@ -770,7 +770,7 @@ class CategoryService {
       success: true,
       contact: {
         id: contact.id,
-        company_name: contact.companyName,
+        ...getNameFields(contact),
         mobile_number: contact.mobileNumber,
         category: contact.categoryId,
         category_name: contact.category?.name,
@@ -844,7 +844,7 @@ class CategoryService {
       success: true,
       contact: {
         id: updated.id,
-        company_name: updated.companyName,
+        ...getNameFields(updated),
         mobile_number: updated.mobileNumber,
         category: updated.categoryId,
         category_name: updated.category?.name,

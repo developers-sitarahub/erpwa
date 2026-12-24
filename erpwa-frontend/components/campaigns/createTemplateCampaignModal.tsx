@@ -568,7 +568,7 @@ export default function CreateTemplateCampaignModal({
                                 </div>
                                 <div className="flex-1 min-w-0">
                                   <p className="text-sm font-bold text-foreground truncate">
-                                    {contact.company_name ||
+                                    {contact.display_name ||
                                       contact.mobile_number}
                                   </p>
                                   <div className="flex items-center gap-2 mt-0.5">

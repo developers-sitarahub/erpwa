@@ -10,6 +10,7 @@ import prisma from "../prisma.js";
 import { getIO } from "../socket.js";
 import { decrypt } from "../utils/encryption.js";
 import { findLeadByNumber } from "../utils/phoneNumber.js";
+import { getNewPersonName } from "../utils/leadName.js";
 import { uploadToS3 } from "./media.service.js";
 import { downloadWhatsappMedia } from "./whatsappMedia.service.js";
 import { logActivity } from "./activityLog.service.js";
@@ -690,10 +691,14 @@ async function handleContacts(vendor, value) {
     if (item.type !== "contact" || item.action !== "add" || !phoneNumber || !name) {
       continue;
     }
-    await prisma.lead.updateMany({
-      where: { vendorId: vendor.id, phoneNumber, whatsappName: null },
-      data: { whatsappName: name },
-    });
+    const lead = await findLeadByNumber(vendor.id, phoneNumber);
+    const personName = lead && getNewPersonName(lead, name);
+    if (personName) {
+      await prisma.lead.update({
+        where: { id: lead.id },
+        data: { whatsappName: personName },
+      });
+    }
   }
 }
 

@@ -1,6 +1,6 @@
 import prisma from "../prisma.js";
 import { logActivity } from "./activityLog.service.js";
-import { getLeadName } from "../utils/leadName.js";
+import { getLeadName, getNameFields } from "../utils/leadName.js";
 import { findLeadByNumber, getFullNumber } from "../utils/phoneNumber.js";
 
 /**
@@ -76,7 +76,7 @@ class LeadManagementService {
     return {
       leads: leads.map((lead) => ({
         id: lead.id,
-        company_name: getLeadName(lead),
+        ...getNameFields(lead),
         mobile_number: lead.phoneNumber,
         email: lead.email || "",
         city: lead.city || "",
@@ -133,7 +133,7 @@ class LeadManagementService {
 
     return {
       id: lead.id,
-      company_name: getLeadName(lead),
+      ...getNameFields(lead),
       mobile_number: lead.phoneNumber,
       email: lead.email || "",
       city: lead.city || "",
@@ -155,6 +155,7 @@ class LeadManagementService {
     const vendorId = user.vendorId;
     const {
       company_name,
+      contact_person,
       mobile_number,
       email,
       city,
@@ -216,6 +217,7 @@ class LeadManagementService {
       data: {
         vendorId,
         companyName: company_name?.trim() || null,
+        whatsappName: contact_person?.trim() || null,
         phoneNumber,
         email: email?.trim() || null,
         city: city?.trim() || null,
@@ -251,6 +253,7 @@ class LeadManagementService {
         },
         update: {
           companyName: company_name?.trim() || lead.companyName || "",
+          whatsappName: lead.whatsappName,
           categoryId: category_id ? parseInt(category_id) : null,
           subCategoryId: subcategory_id ? parseInt(subcategory_id) : null,
           salesPersonName: finalSalesPersonName || lead.salesPersonName || null,
@@ -260,6 +263,7 @@ class LeadManagementService {
         create: {
           vendorId,
           companyName: company_name?.trim() || "",
+          whatsappName: lead.whatsappName,
           mobileNumber: phoneNumber,
           categoryId: category_id ? parseInt(category_id) : null,
           subCategoryId: subcategory_id ? parseInt(subcategory_id) : null,
@@ -276,7 +280,7 @@ class LeadManagementService {
       success: true,
       lead: {
         id: lead.id,
-        company_name: getLeadName(lead),
+        ...getNameFields(lead),
         mobile_number: lead.phoneNumber,
         email: lead.email || "",
         city: lead.city || "",
@@ -354,6 +358,9 @@ class LeadManagementService {
     if (data.company_name !== undefined) {
       updateData.companyName = data.company_name.trim() || null;
     }
+    if (data.contact_person !== undefined) {
+      updateData.whatsappName = data.contact_person.trim() || null;
+    }
     if (
       data.mobile_number !== undefined &&
       data.mobile_number.trim() !== lead.phoneNumber
@@ -426,7 +433,7 @@ class LeadManagementService {
           oldStatus: lead.status,
           newStatus: data.status,
           updatedBy: user.name,
-          companyName: lead.companyName
+          companyName: getLeadName(lead)
         }
       });
     }
@@ -443,6 +450,7 @@ class LeadManagementService {
           },
           update: {
             companyName: updated.companyName || "",
+            whatsappName: updated.whatsappName,
             categoryId: updated.categoryId,
             subCategoryId: updated.subCategoryId,
             salesPersonName: updated.salesPersonName || null,
@@ -452,6 +460,7 @@ class LeadManagementService {
           create: {
             vendorId,
             companyName: updated.companyName || "",
+            whatsappName: updated.whatsappName,
             mobileNumber: updated.phoneNumber,
             categoryId: updated.categoryId,
             subCategoryId: updated.subCategoryId,
@@ -468,7 +477,7 @@ class LeadManagementService {
       success: true,
       lead: {
         id: updated.id,
-        company_name: getLeadName(updated),
+        ...getNameFields(updated),
         mobile_number: updated.phoneNumber,
         email: updated.email || "",
         city: updated.city || "",

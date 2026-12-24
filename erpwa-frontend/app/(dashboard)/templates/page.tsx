@@ -1589,8 +1589,8 @@ export default function TemplatesPage() {
                               leads.filter(
                                 (l) =>
                                   (!recipientInput ||
-                                    l.company_name
-                                      .toLowerCase()
+                                    l.display_name
+                                      ?.toLowerCase()
                                       .includes(recipientInput.toLowerCase()) ||
                                     l.mobile_number.includes(recipientInput)) &&
                                   (!selectedCategory ||
@@ -1603,8 +1603,8 @@ export default function TemplatesPage() {
                                 .filter(
                                   (l) =>
                                     (!recipientInput ||
-                                      l.company_name
-                                        .toLowerCase()
+                                      l.display_name
+                                        ?.toLowerCase()
                                         .includes(
                                           recipientInput.toLowerCase(),
                                         ) ||
@@ -1625,8 +1625,8 @@ export default function TemplatesPage() {
                               const filtered = leads.filter(
                                 (l) =>
                                   (!recipientInput ||
-                                    l.company_name
-                                      .toLowerCase()
+                                    l.display_name
+                                      ?.toLowerCase()
                                       .includes(recipientInput.toLowerCase()) ||
                                     l.mobile_number.includes(recipientInput)) &&
                                   (!selectedCategory ||
@@ -1667,8 +1667,8 @@ export default function TemplatesPage() {
                               leads.filter(
                                 (l) =>
                                   (!recipientInput ||
-                                    l.company_name
-                                      .toLowerCase()
+                                    l.display_name
+                                      ?.toLowerCase()
                                       .includes(recipientInput.toLowerCase()) ||
                                     l.mobile_number.includes(recipientInput)) &&
                                   (!selectedCategory ||
@@ -1689,8 +1689,8 @@ export default function TemplatesPage() {
                           .filter(
                             (l) =>
                               (!recipientInput ||
-                                l.company_name
-                                  .toLowerCase()
+                                l.display_name
+                                  ?.toLowerCase()
                                   .includes(recipientInput.toLowerCase()) ||
                                 l.mobile_number.includes(recipientInput)) &&
                               (!selectedCategory ||
@@ -1728,7 +1728,7 @@ export default function TemplatesPage() {
                               />
                               <div className="flex flex-col">
                                 <span className="text-sm font-medium text-foreground">
-                                  {lead.company_name}
+                                  {lead.display_name}
                                 </span>
                                 <span className="text-xs text-muted-foreground">
                                   {lead.mobile_number}
@@ -1750,8 +1750,8 @@ export default function TemplatesPage() {
                           leads.filter(
                             (l) =>
                               (!recipientInput ||
-                                l.company_name
-                                  .toLowerCase()
+                                l.display_name
+                                  ?.toLowerCase()
                                   .includes(recipientInput.toLowerCase()) ||
                                 l.mobile_number.includes(recipientInput)) &&
                               (!selectedCategory ||

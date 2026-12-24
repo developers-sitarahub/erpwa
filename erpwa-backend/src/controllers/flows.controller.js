@@ -1,6 +1,7 @@
 import prisma from "../prisma.js";
 import flowsService from "../services/flows.service.js";
 import { decrypt, encrypt } from "../utils/encryption.js";
+import { getLeadName } from "../utils/leadName.js";
 import "dotenv/config";
 import crypto from "crypto";
 import axios from "axios";
@@ -893,6 +894,7 @@ export const getFlowResponses = async (req, res) => {
             lead: {
               select: {
                 companyName: true,
+                whatsappName: true,
                 phoneNumber: true,
                 email: true,
               },
@@ -904,6 +906,12 @@ export const getFlowResponses = async (req, res) => {
       skip: (parseInt(page) - 1) * parseInt(limit),
       take: parseInt(limit),
     });
+
+    for (const { conversation } of responses) {
+      if (conversation?.lead) {
+        conversation.lead.companyName = getLeadName(conversation.lead);
+      }
+    }
 
     res.json({
       success: true,

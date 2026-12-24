@@ -1,5 +1,5 @@
 import prisma from "../prisma.js";
-import { getLeadName } from "../utils/leadName.js";
+import { getNameFields } from "../utils/leadName.js";
 
 /**
  * ✅ 1. GET ALL RECIPIENTS (CONTACTS)
@@ -69,7 +69,7 @@ export async function getSessionActiveRecipients(req, res) {
     res.json({
       data: conversations.map((c) => ({
         id: c.lead.id,
-        company_name: getLeadName(c.lead),
+        ...getNameFields(c.lead),
         mobile_number: c.lead.phoneNumber,
 
         // ✅ NOW COMING FROM Category TABLE

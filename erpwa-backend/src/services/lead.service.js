@@ -1,5 +1,6 @@
 import prisma from "../prisma.js";
 import { logActivity } from "./activityLog.service.js";
+import { getLeadName } from "../utils/leadName.js";
 import { findLeadByNumber, getFullNumber } from "../utils/phoneNumber.js";
 
 class LeadService {
@@ -123,6 +124,7 @@ class LeadService {
       ...(search && {
         OR: [
           { companyName: { contains: search, mode: "insensitive" } },
+          { whatsappName: { contains: search, mode: "insensitive" } },
           { email: { contains: search, mode: "insensitive" } },
           { phoneNumber: { contains: search } },
         ],
@@ -200,7 +202,7 @@ class LeadService {
           oldStatus: existingLead.status,
           newStatus: data.status,
           updatedBy: user.name,
-          companyName: existingLead.companyName,
+          companyName: getLeadName(existingLead),
         },
       });
     }

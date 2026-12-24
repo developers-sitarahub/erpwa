@@ -920,10 +920,10 @@ export default function CategoriesPage() {
                       <SelectOption value="created_at:asc">
                         Sort: Oldest First
                       </SelectOption>
-                      <SelectOption value="company_name:asc">
+                      <SelectOption value="display_name:asc">
                         Sort: Name (A-Z)
                       </SelectOption>
-                      <SelectOption value="company_name:desc">
+                      <SelectOption value="display_name:desc">
                         Sort: Name (Z-A)
                       </SelectOption>
                       <SelectOption value="category_name:asc">
@@ -966,7 +966,7 @@ export default function CategoriesPage() {
                   const query = searchQuery.toLowerCase();
                   filteredContacts = filteredContacts.filter(
                     (contact) =>
-                      contact.company_name?.toLowerCase().includes(query) ||
+                      contact.display_name?.toLowerCase().includes(query) ||
                       contact.mobile_number?.toString().includes(query) ||
                       contact.category_name?.toLowerCase().includes(query) ||
                       contact.sub_category_name
@@ -1031,7 +1031,7 @@ export default function CategoriesPage() {
                         <thead>
                           <tr className="border-b border-border bg-secondary/30">
                             <th className="text-left py-3 px-4 font-medium text-muted-foreground whitespace-nowrap">
-                              Company Name
+                              Name
                             </th>
                             <th className="text-left py-3 px-4 font-medium text-muted-foreground whitespace-nowrap">
                               Mobile Number
@@ -1063,16 +1063,16 @@ export default function CategoriesPage() {
                               <tr
                                 key={
                                   String(contact.id) ||
-                                  `${contact.mobile_number}-${contact.company_name}`
+                                  `${contact.mobile_number}-${contact.display_name}`
                                 }
                                 className="border-b border-border hover:bg-muted/30"
                               >
                                 <td className="py-3 px-4">
                                   <CoolTooltip
-                                    content={String(contact.company_name || "")}
+                                    content={String(contact.display_name || "")}
                                   >
                                     <div className="truncate max-w-37.5 text-foreground">
-                                      {String(contact.company_name || "--")}
+                                      {String(contact.display_name || "--")}
                                     </div>
                                   </CoolTooltip>
                                 </td>
@@ -1147,7 +1147,7 @@ export default function CategoriesPage() {
                                             handleDeleteContact(
                                               Number(contact.id),
                                               String(
-                                                contact.company_name ||
+                                                contact.display_name ||
                                                   "contact",
                                               ),
                                             );

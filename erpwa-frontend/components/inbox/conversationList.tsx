@@ -76,7 +76,7 @@ export default function ConversationList({
     // Local Search filter
     if (leadsSearchQuery) {
       const query = leadsSearchQuery.toLowerCase();
-      const name = lead.company_name || (lead as any).companyName || "";
+      const name = lead.display_name || "";
       const phone = lead.mobile_number || (lead as any).phoneNumber || "";
       return (
         name.toLowerCase().includes(query) ||
@@ -437,7 +437,7 @@ export default function ConversationList({
               <div className="flex-1 overflow-y-auto">
                 {displayedLeads.map((lead) => {
                   const phone = lead.mobile_number || (lead as any).phoneNumber;
-                  const name = lead.company_name || (lead as any).companyName;
+                  const name = lead.display_name;
 
                   return (
                     <motion.button

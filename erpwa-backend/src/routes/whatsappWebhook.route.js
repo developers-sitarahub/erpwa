@@ -27,6 +27,7 @@ const router = express.Router();
 =============================== */
 import { logActivity } from "../services/activityLog.service.js";
 import { findLeadByNumber } from "../utils/phoneNumber.js";
+import { getNewPersonName } from "../utils/leadName.js";
 import {
   getFailureNotice,
   getMessageNotice,
@@ -250,7 +251,8 @@ router.post("/", async (req, res) => {
         const profileName = contactObj?.profile?.name || null;
 
         // 🔹 Find or create lead
-        await findLeadByNumber(vendor.id, from); // Corrects a short number
+        const knownLead = await findLeadByNumber(vendor.id, from);
+        const personName = getNewPersonName(knownLead, profileName);
         const lead = await prisma.lead.upsert({
           where: {
             vendorId_phoneNumber: {
@@ -260,7 +262,7 @@ router.post("/", async (req, res) => {
           },
           update: { 
             lastContactedAt: inboundAt,
-            ...(profileName ? { whatsappName: profileName } : {}),
+            ...(personName && { whatsappName: personName }),
           },
           create: {
             vendorId: vendor.id,
@@ -268,7 +270,7 @@ router.post("/", async (req, res) => {
             whatsappOptIn: true,
             optInSource: "inbound",
             optInAt: inboundAt,
-            whatsappName: profileName,
+            whatsappName: personName,
           },
         });
 
