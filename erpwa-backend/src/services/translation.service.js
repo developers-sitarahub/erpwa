@@ -42,6 +42,12 @@ export async function translateText(text, target = "en") {
       }
       throw err;
     });
+    // AWS returns the same text when it mistakes the language, as with Swahili
+    if (result.TranslatedText.trim() === text.trim()) {
+      throw Object.assign(new Error("Text came back unchanged"), {
+        name: "UnsupportedLanguagePairException",
+      });
+    }
     return {
       text: result.TranslatedText,
       sourceLanguage: result.SourceLanguageCode,
