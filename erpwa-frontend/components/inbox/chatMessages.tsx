@@ -47,7 +47,7 @@ export default function ChatMessages({
       <div className="p-3 sm:p-4 space-y-2">
         <AnimatePresence>
           {messages.map((msg, i) => (
-            <div key={msg.id}>
+            <div key={msg.id} id={`message-${msg.id}`} className="rounded-lg">
               {(i === 0 ||
                 isNewDay(messages[i - 1].timestamp, msg.timestamp)) && (
                 <div className="flex justify-center my-4">

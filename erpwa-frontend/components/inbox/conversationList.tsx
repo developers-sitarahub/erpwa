@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { getConversationTick } from "@/utils/getConversationTicks";
-import { useState, useEffect } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Conversation, Lead } from "@/lib/types";
 import {
   checkWhatsAppNumber,
@@ -18,6 +18,76 @@ import {
 import { toast } from "react-toastify";
 import { useAuth } from "@/context/authContext";
 import WhatsAppText from "@/components/whatsappText";
+
+const digits = (phone?: string | null) => phone?.replace(/\D/g, "") || "";
+
+// Memoised so that opening a chat redraws two rows, not the whole list
+const ConversationRow = memo(function ConversationRow({
+  conv,
+  index,
+  isSelected,
+  onSelect,
+}: {
+  conv: Conversation;
+  index: number;
+  isSelected: boolean;
+  onSelect: (id: string) => void;
+}) {
+  return (
+    <motion.button
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: Math.min(index, 10) * 0.03 }}
+      onClick={() => onSelect(conv.id)}
+      className={`w-full px-4 py-3 border-b border-border/50 text-left transition-colors hover:bg-muted/50 ${isSelected ? "bg-muted" : ""
+        }`}
+    >
+      <div className="flex items-start gap-3">
+        <div className="relative flex-shrink-0">
+          <div className="w-12 h-12 rounded-full bg-gradient-to-br from-primary to-primary/70 flex items-center justify-center text-white font-semibold text-lg">
+            {conv.companyName?.charAt(0)?.toUpperCase() || "?"}
+          </div>
+        </div>
+
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center justify-between mb-1 gap-2">
+            <p className="text-sm sm:text-base font-semibold text-foreground truncate">
+              {conv.companyName}
+            </p>
+
+            <span className="text-[10px] sm:text-xs text-muted-foreground flex-shrink-0">
+              {conv.lastActivity}
+            </span>
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1 min-w-0">
+              {getConversationTick(
+                conv.lastMessageDirection,
+                conv.lastMessageStatus,
+              )}
+
+              <p
+                className={`text-sm truncate ${conv.hasUnread
+                    ? "text-foreground"
+                    : "text-muted-foreground"
+                  }`}
+              >
+                <WhatsAppText text={conv.lastMessage} singleLine />
+              </p>
+            </div>
+
+            {conv.lastMessageDirection === "inbound" &&
+              conv.unreadCount! > 0 && (
+                <span className="ml-2 min-w-[20px] h-5 px-2 rounded-full bg-primary text-white text-xs flex items-center justify-center">
+                  {conv.unreadCount}
+                </span>
+              )}
+          </div>
+        </div>
+      </div>
+    </motion.button>
+  );
+});
 
 export default function ConversationList({
   conversations,
@@ -53,6 +123,16 @@ export default function ConversationList({
 
   const [leadsSearchQuery, setLeadsSearchQuery] = useState(""); // ✅ Local search for leads
 
+  // The page passes a new onSelect on every render; the rows need a stable one
+  const onSelectRef = useRef(onSelect);
+  useEffect(() => {
+    onSelectRef.current = onSelect;
+  }, [onSelect]);
+  const selectConversation = useCallback(
+    (id: string) => onSelectRef.current(id),
+    [],
+  );
+
   // Filter conversations based on search query
   const filteredConversations = conversations.filter((conv) => {
     const query = searchQuery.toLowerCase();
@@ -62,18 +142,18 @@ export default function ConversationList({
     );
   });
 
-  // Filter assigned leads based on LOCAL search query
-  const displayedLeads = assignedLeads.filter((lead) => {
-    // Check if lead already has a conversation
-    const hasConversation = conversations.some(
-      (c) =>
-        c.phone?.replace(/\D/g, "") ===
-        lead.mobile_number?.replace(/\D/g, "") ||
-        c.phone?.replace(/\D/g, "") ===
-        (lead as any).phoneNumber?.replace(/\D/g, ""),
+  const leadsWithoutChat = useMemo(() => {
+    const chatPhones = new Set(conversations.map((c) => digits(c.phone)));
+    return assignedLeads.filter(
+      (lead) =>
+        !chatPhones.has(
+          digits(lead.mobile_number || (lead as any).phoneNumber),
+        ),
     );
-    if (hasConversation) return false;
+  }, [assignedLeads, conversations]);
 
+  // Filter assigned leads based on LOCAL search query
+  const displayedLeads = leadsWithoutChat.filter((lead) => {
     // Local Search filter
     if (leadsSearchQuery) {
       const query = leadsSearchQuery.toLowerCase();
@@ -284,59 +364,13 @@ export default function ConversationList({
 
           {/* List Items */}
           {filteredConversations.map((conv, i) => (
-            <motion.button
+            <ConversationRow
               key={conv.id}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: i * 0.03 }}
-              onClick={() => onSelect(conv.id)}
-              className={`w-full px-4 py-3 border-b border-border/50 text-left transition-colors hover:bg-muted/50 ${selected === conv.id ? "bg-muted" : ""
-                }`}
-            >
-              <div className="flex items-start gap-3">
-                <div className="relative flex-shrink-0">
-                  <div className="w-12 h-12 rounded-full bg-gradient-to-br from-primary to-primary/70 flex items-center justify-center text-white font-semibold text-lg">
-                    {conv.companyName?.charAt(0)?.toUpperCase() || "?"}
-                  </div>
-                </div>
-
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center justify-between mb-1 gap-2">
-                    <p className="text-sm sm:text-base font-semibold text-foreground truncate">
-                      {conv.companyName}
-                    </p>
-
-                    <span className="text-[10px] sm:text-xs text-muted-foreground flex-shrink-0">
-                      {conv.lastActivity}
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-1 min-w-0">
-                      {getConversationTick(
-                        conv.lastMessageDirection,
-                        conv.lastMessageStatus,
-                      )}
-
-                      <p
-                        className={`text-sm truncate ${conv.hasUnread
-                            ? "text-foreground"
-                            : "text-muted-foreground"
-                          }`}
-                      >
-                        <WhatsAppText text={conv.lastMessage} singleLine />
-                      </p>
-                    </div>
-
-                    {conv.lastMessageDirection === "inbound" &&
-                      conv.unreadCount! > 0 && (
-                        <span className="ml-2 min-w-[20px] h-5 px-2 rounded-full bg-primary text-white text-xs flex items-center justify-center">
-                          {conv.unreadCount}
-                        </span>
-                      )}
-                  </div>
-                </div>
-              </div>
-            </motion.button>
+              conv={conv}
+              index={i}
+              isSelected={selected === conv.id}
+              onSelect={selectConversation}
+            />
           ))}
 
           {/* No results message */}
@@ -365,18 +399,7 @@ export default function ConversationList({
                   Assigned to you
                 </span>
                 <span className="text-xs bg-muted text-muted-foreground px-2 py-0.5 rounded-full font-medium">
-                  {
-                    assignedLeads.filter(
-                      (l) =>
-                        !conversations.some(
-                          (c) =>
-                            c.phone?.replace(/\D/g, "") ===
-                            l.mobile_number?.replace(/\D/g, "") ||
-                            c.phone?.replace(/\D/g, "") ===
-                            (l as any).phoneNumber?.replace(/\D/g, ""),
-                        ),
-                    ).length
-                  }
+                  {leadsWithoutChat.length}
                 </span>
               </div>
               <ChevronUp className="w-5 h-5 text-muted-foreground" />

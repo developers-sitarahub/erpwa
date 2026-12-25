@@ -16,6 +16,7 @@ import {
 import type { Message, Conversation } from "@/lib/types";
 import { useState, useRef } from "react";
 import WhatsAppText from "@/components/whatsappText";
+import { getReplyPreview } from "@/lib/replyPreview";
 
 interface Props {
   message: Message;
@@ -152,12 +153,21 @@ function AudioPlayer({ mediaUrl }: { mediaUrl: string }) {
   );
 }
 
+/** Scroll to a message in the open chat and flash it, as WhatsApp does. */
+function showMessage(id: string) {
+  const element = document.getElementById(`message-${id}`);
+  element?.scrollIntoView({ behavior: "smooth", block: "center" });
+  element?.animate(
+    [{ backgroundColor: "rgb(16 185 129 / 0.35)" }, { backgroundColor: "transparent" }],
+    { duration: 1500, easing: "ease-in" },
+  );
+}
+
 export default function MessageBubble({
   message: msg,
   conversation,
   allMessages,
   onOpenMenu,
-  onReply,
 }: Props) {
   // Prioritize finding the full message from history.
   // If not found, fall back to the snapshot in `msg.replyTo` but cast/shape it as a Message.
@@ -171,6 +181,11 @@ export default function MessageBubble({
           timestamp: "", // Fallback as we don't have the original timestamp
         } as Message)
       : undefined);
+
+  const replyPreview =
+    msg.replyToMessageId && repliedMessage
+      ? getReplyPreview(repliedMessage)
+      : null;
 
   const hiddenNotice = msg.notice?.kind === "hidden" ? msg.notice : null;
   const failedNotice =
@@ -518,60 +533,30 @@ export default function MessageBubble({
             )}
 
             {/* REPLY BUBBLE */}
-            {msg.replyToMessageId && repliedMessage && (
-              <div
-                className="mx-1 px-3 py-2 bg-black/5 dark:bg-white/10 border-l-4 border-primary rounded flex gap-2 cursor-pointer"
-                onClick={() => {
-                  // Only call onReply if repliedMessage is a full Message object (has id and timestamp)
-                  if (repliedMessage.id && repliedMessage.timestamp) {
-                    onReply?.(repliedMessage);
-                  }
-                }}
+            {repliedMessage && replyPreview && (
+              <button
+                type="button"
+                className="mx-1 px-3 py-2 bg-black/5 dark:bg-white/10 border-l-4 border-primary rounded flex gap-2 text-left cursor-pointer"
+                onClick={() => showMessage(repliedMessage.id)}
               >
-                <div className="flex-1 min-w-0">
-                  <div className="text-xs font-semibold text-primary mb-1">
+                <span className="flex-1 min-w-0">
+                  <span className="block text-xs font-semibold text-primary mb-1">
                     {repliedMessage.sender === "executive"
                       ? "You"
                       : conversation.companyName}
-                  </div>
-                  <div className="text-xs text-muted-foreground line-clamp-2">
-                    {repliedMessage.text ||
-                      repliedMessage.caption ||
-                      "Media Message"}
-                  </div>
-                </div>
-                {repliedMessage.mediaUrl && (
-                  <div className="shrink-0 w-12 h-12 rounded bg-muted/20 overflow-hidden">
-                    {repliedMessage.mimeType?.startsWith("image/") ? (
-                      <img
-                        src={repliedMessage.mediaUrl}
-                        alt="Reply"
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center">
-                        <svg
-                          className="w-4 h-4 text-muted-foreground"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                        >
-                          <rect
-                            x="3"
-                            y="3"
-                            width="18"
-                            height="18"
-                            rx="2"
-                            ry="2"
-                          ></rect>
-                          <circle cx="8.5" cy="8.5" r="1.5"></circle>
-                          <polyline points="21 15 16 10 5 21"></polyline>
-                        </svg>
-                      </div>
-                    )}
-                  </div>
+                  </span>
+                  <span className="text-xs text-muted-foreground line-clamp-2 break-words">
+                    <WhatsAppText text={replyPreview.text} singleLine />
+                  </span>
+                </span>
+                {replyPreview.thumbnailUrl && (
+                  <img
+                    src={replyPreview.thumbnailUrl}
+                    alt=""
+                    className="shrink-0 w-12 h-12 rounded object-cover"
+                  />
                 )}
-              </div>
+              </button>
             )}
 
             {/* CONTENT NOT AVAILABLE */}
@@ -649,7 +634,7 @@ export default function MessageBubble({
               {msg.template.buttons.map((btn, idx) => (
                 <button
                   key={idx}
-                  className={`flex-1 w-full hover:brightness-95 shadow-sm rounded-lg py-2 px-3 text-[#00a884] dark:text-[#53bdeb] font-semibold text-center text-sm transition-all active:scale-[0.98] border border-black/5 dark:border-white/5 ${
+                  className={`flex-1 w-full hover:brightness-95 shadow-sm rounded-lg py-2 px-3 text-[#00a884] dark:text-[#53bdeb] font-semibold text-center text-sm transition-all active:scale-[0.98] border border-black/5 dark:border-white/5 flex items-center justify-center gap-2 ${
                     msg.sender === "executive"
                       ? "bg-wa-outbound"
                       : "bg-wa-inbound"
@@ -753,15 +738,6 @@ export default function MessageBubble({
                                 />
                               )}
                             </div>
-                          </div>
-                        )}
-
-                        {/* Card Text (Body) */}
-                        {card.title && (
-                          <div className="px-2 py-1">
-                            <p className="text-[12px] text-gray-900 dark:text-gray-100 break-words whitespace-pre-wrap leading-[16px] line-clamp-2">
-                              {card.title}
-                            </p>
                           </div>
                         )}
 

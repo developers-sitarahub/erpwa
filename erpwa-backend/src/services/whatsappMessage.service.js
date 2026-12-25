@@ -99,6 +99,11 @@ export async function sendMessage(vendorId, conversationId, contentObj) {
         },
       });
 
+      await prisma.conversation.update({
+        where: { id: conversationId },
+        data: { lastMessageAt: newMessage.createdAt },
+      });
+
       // 5. Emit Socket Event for Real-time Update
       try {
         const io = getIO();

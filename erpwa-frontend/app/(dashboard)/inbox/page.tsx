@@ -59,7 +59,7 @@ interface ApiConversation {
     outboundPayload?: Record<string, unknown>;
     notice?: Message["notice"];
   }[];
-  lastMessageAt: string;
+  lastMessageAt: string | null; // null until a message is really sent
   unreadCount?: number; // ✅ Backend should provide this
   sessionStarted?: boolean;
   sessionActive?: boolean;
@@ -588,55 +588,6 @@ function ChatArea({
   const isNewDay = (a: string, b: string) =>
     new Date(a).toDateString() !== new Date(b).toDateString();
 
-  const getReplyPreview = (m?: Message | Message["replyTo"]) => {
-    if (!m) return null;
-
-    // TEXT
-    if (m.text) {
-      return {
-        type: "text",
-        title: m.sender === "executive" ? "You" : conversation.companyName,
-        subtitle: m.text,
-      };
-    }
-
-    // IMAGE
-    if (m.mimeType?.startsWith("image/")) {
-      return {
-        type: "image",
-        title: m.sender === "executive" ? "You" : conversation.companyName,
-        subtitle: "Photo",
-        thumb: m.mediaUrl,
-      };
-    }
-
-    // VIDEO
-    if (m.mimeType?.startsWith("video/")) {
-      return {
-        type: "video",
-        title: m.sender === "executive" ? "You" : conversation.companyName,
-        subtitle: "Video",
-        thumb: m.mediaUrl,
-      };
-    }
-
-    // AUDIO
-    if (m.mimeType?.startsWith("audio/")) {
-      return {
-        type: "audio",
-        title: m.sender === "executive" ? "You" : conversation.companyName,
-        subtitle: "Voice message",
-      };
-    }
-
-    // DOCUMENT
-    return {
-      type: "document",
-      title: m.sender === "executive" ? "You" : conversation.companyName,
-      subtitle: "Document",
-    };
-  };
-
   const handleDeleteMessage = async (message: Message) => {
     try {
       await api.delete(`/inbox/messages/${message.id}`);
@@ -883,10 +834,6 @@ const mapApiConversation = (c: ApiConversation): Conversation => {
       .length ??
     0;
 
-  console.log(
-    `📊 Conversation ${c.lead.companyName}: unreadCount = ${unreadCount} (from backend: ${c.unreadCount}), total messages = ${c.messages?.length}`,
-  );
-
   return {
     id: c.id,
     companyName: getLeadName(c.lead) || c.lead.phoneNumber,
@@ -917,10 +864,12 @@ const mapApiConversation = (c: ApiConversation): Conversation => {
 
       return lastMsg.content || "";
     })(),
-    lastActivity: new Date(c.lastMessageAt).toLocaleTimeString([], {
-      hour: "2-digit",
-      minute: "2-digit",
-    }),
+    lastActivity: c.lastMessageAt
+      ? new Date(c.lastMessageAt).toLocaleTimeString([], {
+          hour: "2-digit",
+          minute: "2-digit",
+        })
+      : "",
     lastMessageDirection: lastMsg?.direction,
     lastMessageStatus: lastMsg?.status,
     unreadCount,

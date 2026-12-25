@@ -76,7 +76,8 @@ router.get(
         },
       },
       orderBy: {
-        lastMessageAt: "desc",
+        // Chats whose first message was never sent have no date
+        lastMessageAt: { sort: "desc", nulls: "last" },
       },
     });
 

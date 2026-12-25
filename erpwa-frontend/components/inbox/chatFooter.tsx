@@ -3,6 +3,8 @@
 import { motion } from "framer-motion";
 import { Smile, Paperclip, Mic, Send } from "lucide-react";
 import type { Message, Conversation } from "@/lib/types";
+import WhatsAppText from "@/components/whatsappText";
+import { getReplyPreview } from "@/lib/replyPreview";
 import { handleFormatShortcut } from "@/lib/whatsappFormat";
 
 interface Props {
@@ -50,7 +52,7 @@ export default function ChatFooter({
                 : conversation.companyName}
             </div>
             <div className="truncate max-w-xs text-muted-foreground">
-              {replyTo.text || "Media message"}
+              <WhatsAppText text={getReplyPreview(replyTo).text} singleLine />
             </div>
           </div>
 

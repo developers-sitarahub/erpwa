@@ -692,12 +692,6 @@ async function processChange(unit) {
           whatsappPhoneNumberId: phoneNumberId || vendor.whatsappPhoneNumberId,
         });
 
-        // ✅ Keep inbox ordering correct
-        await prisma.conversation.update({
-          where: { id: messageToUpdate.conversationId },
-          data: { lastMessageAt: new Date() },
-        });
-
         // 🔥 Realtime status update to UI
         try {
           const io = getIO();
