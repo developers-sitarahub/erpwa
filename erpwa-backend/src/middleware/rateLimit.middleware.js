@@ -13,3 +13,13 @@ export const passwordResetLimiter = rateLimit({
     message: "Too many attempts. Please try again later.",
   },
 });
+
+/** Translations cost money, so limit each user. Use after authenticate. */
+export const translateLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 60,
+  keyGenerator: (req) => String(req.user.id),
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { message: "Too many translations. Please wait a minute." },
+});

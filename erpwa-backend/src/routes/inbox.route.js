@@ -2,11 +2,13 @@ import express from "express";
 import fetch from "node-fetch"; // ✅ ADD THIS
 import prisma from "../prisma.js";
 import { authenticate } from "../middleware/auth.middleware.js";
+import { translateLimiter } from "../middleware/rateLimit.middleware.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
 import { getIO } from "../socket.js";
 import { decrypt } from "../utils/encryption.js";
 import { fillTemplateText } from "../utils/templateVariables.js";
 import { getMessageNotice } from "../services/messageNotice.service.js";
+import { translateText } from "../services/translation.service.js";
 import { getDisplayContent } from "../services/whatsappCoexistence.service.js";
 
 const router = express.Router();
@@ -560,6 +562,44 @@ router.delete(
 
     res.json({ success: true, message: "Message deleted completely" });
   })
+);
+
+/**
+ * ===============================
+ * TRANSLATE A MESSAGE TO ENGLISH
+ * ===============================
+ */
+router.post(
+  "/messages/:messageId/translate",
+  authenticate,
+  translateLimiter,
+  asyncHandler(async (req, res) => {
+    const message = await prisma.message.findFirst({
+      where: {
+        id: req.params.messageId,
+        vendorId: req.user.vendorId,
+        // Sales persons can only open chats of their own leads
+        ...(req.user.role === "sales" && {
+          conversation: { lead: { salesPersonId: req.user.id } },
+        }),
+      },
+      include: { media: true },
+    });
+    if (!message) {
+      return res.status(404).json({ message: "Message not found" });
+    }
+
+    const text = message.media[0]?.caption || getDisplayContent(message);
+    if (!text?.trim()) {
+      return res.status(422).json({ message: "This message has no text." });
+    }
+
+    try {
+      res.json(await translateText(text));
+    } catch (err) {
+      res.status(err.status || 500).json({ message: err.message });
+    }
+  }),
 );
 
 /**

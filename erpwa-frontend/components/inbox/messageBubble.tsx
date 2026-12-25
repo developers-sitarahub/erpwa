@@ -12,9 +12,12 @@ import {
   SquareArrowOutUpRight,
   Phone,
   Reply,
+  Languages,
+  Loader2,
 } from "lucide-react";
 import type { Message, Conversation } from "@/lib/types";
 import { useState, useRef } from "react";
+import { useMessageTranslation } from "@/hooks/useMessageTranslation";
 import WhatsAppText from "@/components/whatsappText";
 import { getReplyPreview } from "@/lib/replyPreview";
 
@@ -197,6 +200,17 @@ export default function MessageBubble({
       .trim() ||
     (msg.caption || "").trim() ||
     (msg.template?.body?.text || "").trim();
+
+  const translation = useMessageTranslation(
+    msg.id,
+    cleanText,
+    msg.sender === "customer" && !hiddenNotice && !!cleanText,
+  );
+  const translatedFromLabel = translation.translatedFrom && (
+    <span className="mb-0.5 block text-xs text-muted-foreground">
+      Translated from {translation.translatedFrom}
+    </span>
+  );
 
   // Resolve media from outboundPayload if not present at top level (e.g. Chatbot Image Nodes)
   const outboundMedia =
@@ -416,7 +430,8 @@ export default function MessageBubble({
                     <p
                       className={`text-[13px] break-words whitespace-pre-wrap leading-[18px] pr-14 ${msg.template?.footer ? "pb-1" : "pb-4"}`}
                     >
-                      <WhatsAppText text={cleanText} />
+                      {translatedFromLabel}
+                      <WhatsAppText text={translation.text} />
                     </p>
                     {/* Timestamp - Bottom right inside bubble (hide if template has footer) */}
                     {!msg.template?.footer && (
@@ -454,7 +469,8 @@ export default function MessageBubble({
                     <p
                       className={`text-[13px] break-words whitespace-pre-wrap leading-[18px] pr-14 ${msg.template?.footer ? "pb-1" : "pb-4"}`}
                     >
-                      <WhatsAppText text={cleanText} />
+                      {translatedFromLabel}
+                      <WhatsAppText text={translation.text} />
                     </p>
                     {/* Timestamp - Bottom right inside bubble (hide if template has footer) */}
                     {!msg.template?.footer && (
@@ -576,12 +592,43 @@ export default function MessageBubble({
             {/* TEXT - Only for non-media messages */}
             {cleanText && !isImage && !isVideo && (
               <div className="px-2 py-1 text-sm break-words whitespace-pre-wrap">
-                <WhatsAppText text={cleanText} />
+                {translatedFromLabel}
+                <WhatsAppText text={translation.text} />
                 {/* Hide timestamp if template has footer */}
                 {!msg.template?.footer && (
                   <span className="float-right ml-2 mt-1 -mb-1">
                     {renderTimestamp()}
                   </span>
+                )}
+              </div>
+            )}
+
+            {/* TRANSLATE */}
+            {(translation.canTranslate || translation.error) && (
+              <div className="px-2 pb-1 text-xs">
+                {translation.canTranslate && (
+                  <button
+                    type="button"
+                    onClick={translation.toggle}
+                    disabled={translation.isLoading}
+                    className="flex items-center gap-1 font-medium text-[#00a884] hover:underline disabled:opacity-60 dark:text-[#53bdeb]"
+                  >
+                    {translation.isLoading ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                    ) : (
+                      <Languages className="h-3.5 w-3.5" aria-hidden="true" />
+                    )}
+                    {translation.isLoading
+                      ? "Translating…"
+                      : translation.translatedFrom
+                        ? "Show original"
+                        : "Translate"}
+                  </button>
+                )}
+                {translation.error && (
+                  <p role="alert" className="mt-0.5 text-destructive">
+                    {translation.error}
+                  </p>
                 )}
               </div>
             )}
