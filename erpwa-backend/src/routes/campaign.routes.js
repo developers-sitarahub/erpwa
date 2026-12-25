@@ -15,6 +15,9 @@ router.post("/image", CampaignController.createImageCampaign);
 // Stop a campaign
 router.post("/:id/stop", CampaignController.stopCampaign);
 
+// Who replied to the campaigns
+router.get("/replies", CampaignController.getReplies);
+
 // List campaigns
 router.get("/", CampaignController.listCampaigns);
 

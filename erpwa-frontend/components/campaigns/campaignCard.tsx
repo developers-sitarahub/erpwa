@@ -1,12 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
 import { toast } from "react-toastify";
 import api from "@/lib/api";
 import { Card } from "@/components/card";
 import { Badge } from "@/components/badge";
-import { Calendar, Users, ImageIcon, IndianRupee, Send, ShoppingBag, Layers, CircleStop } from "lucide-react";
+import { Calendar, Users, ImageIcon, IndianRupee, MessageSquareText, Send, ShoppingBag, Layers, CircleStop } from "lucide-react";
 import { formatMoney } from "@/lib/money";
 
 interface Campaign {
@@ -36,6 +38,7 @@ export default function CampaignCard({
   onStopped?: () => void;
 }) {
   const [stopping, setStopping] = useState(false);
+  const pathname = usePathname();
 
   const statusColors: Record<Campaign["status"], string> = {
     draft: "bg-gray-500/10 text-gray-500 border-gray-500/20",
@@ -200,6 +203,16 @@ export default function CampaignCard({
               </div>
             )}
           </div>
+
+          {sent > 0 && (
+            <Link
+              href={`${pathname}/replies?campaign=${campaign.id}`}
+              className="w-full flex items-center justify-center gap-2 px-4 py-2 rounded-lg border border-border text-sm font-medium text-primary hover:bg-secondary transition-colors"
+            >
+              <MessageSquareText className="w-4 h-4" />
+              Replies
+            </Link>
+          )}
 
           {canStop && (
             <button
