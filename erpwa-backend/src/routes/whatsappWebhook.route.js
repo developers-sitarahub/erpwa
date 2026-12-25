@@ -1,3 +1,4 @@
+import { isForwarded } from "../services/messageForward.service.js";
 import express from "express";
 import cron from "node-cron";
 import prisma from "../prisma.js";
@@ -482,6 +483,7 @@ async function processChange(unit) {
             mimeType: fullMessage.media[0]?.mimeType,
             caption: fullMessage.media[0]?.caption,
             notice: getMessageNotice(fullMessage),
+            isForwarded: isForwarded(fullMessage),
           });
         } catch (socketErr) { }
 

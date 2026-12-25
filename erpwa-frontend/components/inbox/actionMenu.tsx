@@ -1,6 +1,7 @@
 "use client";
 
 import { motion, AnimatePresence } from "framer-motion";
+import { canForward } from "@/lib/forwardMessages";
 import type { Message } from "@/lib/types";
 
 interface ActionMenuState {
@@ -13,6 +14,7 @@ interface Props {
     onClose: () => void;
     onReply: (message: Message) => void;
     onCopy: (message: Message) => void;
+    onForward: (message: Message) => void;
     onDelete?: (message: Message) => void;
 }
 
@@ -21,13 +23,14 @@ export default function ActionMenu({
     onClose,
     onReply,
     onCopy,
+    onForward,
     onDelete,
 }: Props) {
     if (!actionMenu) return null;
 
     const { rect, message } = actionMenu;
 
-    const menuHeight = 160;
+    const menuHeight = 184;
     const menuWidth = 192;
 
     const isNearBottom = rect.bottom + menuHeight > window.innerHeight;
@@ -71,6 +74,15 @@ export default function ActionMenu({
                         label="Copy"
                         onClick={() => {
                             onCopy(message);
+                            onClose();
+                        }}
+                    />
+
+                    <ActionButton
+                        label="Forward"
+                        disabled={!canForward(message)}
+                        onClick={() => {
+                            onForward(message);
                             onClose();
                         }}
                     />

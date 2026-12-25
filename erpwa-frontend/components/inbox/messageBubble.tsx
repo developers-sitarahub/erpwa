@@ -12,6 +12,7 @@ import {
   SquareArrowOutUpRight,
   Phone,
   Reply,
+  Forward,
   Languages,
   Loader2,
 } from "lucide-react";
@@ -342,6 +343,13 @@ export default function MessageBubble({
           }
           rounded-lg max-w-full`}
         >
+          {msg.isForwarded && (
+            <p className="flex items-center gap-1 px-3 pt-1.5 text-xs italic text-muted-foreground">
+              <Forward className="h-3.5 w-3.5" aria-hidden="true" />
+              Forwarded
+            </p>
+          )}
+
           {/* TEMPLATE HEADER (Rich Media) */}
           {msg.template?.header && (
             <div className="relative">

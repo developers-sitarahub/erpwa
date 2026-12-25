@@ -9,6 +9,7 @@ import { requireRoles } from "../middleware/requireRole.middleware.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
 import { decrypt } from "../utils/encryption.js";
 import { getIO } from "../socket.js";
+import { forwardMessages } from "../services/messageForward.service.js";
 
 async function getWhatsappConfig(conversation) {
   if (
@@ -493,6 +494,27 @@ router.post(
     io.to(`vendor:${conversation.vendorId}`).emit("inbox:update");
 
     res.json({ success: true });
+  }),
+);
+
+router.post(
+  "/forward-messages",
+  authenticate,
+  requireRoles(["vendor_owner", "vendor_admin", "sales"]),
+  asyncHandler(async (req, res) => {
+    const { messageIds, conversationIds, text } = req.body;
+    try {
+      const results = await forwardMessages({
+        user: req.user,
+        messageIds,
+        conversationIds,
+        text,
+      });
+      res.json({ results });
+    } catch (err) {
+      if (!err.status) throw err;
+      res.status(err.status).json({ message: err.message });
+    }
   }),
 );
 

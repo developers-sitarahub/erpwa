@@ -2,6 +2,8 @@
 
 import { AnimatePresence } from "framer-motion";
 import type { Message, Conversation } from "@/lib/types";
+import { canForward } from "@/lib/forwardMessages";
+import { SelectBox } from "./forwardDialog";
 import MessageBubble from "./messageBubble";
 
 interface Props {
@@ -12,6 +14,58 @@ interface Props {
   onReply: (message: Message) => void;
   setInputValue: (v: string) => void;
   inputRef: React.RefObject<HTMLInputElement | null>;
+  /** Set while the user is choosing messages to forward. */
+  selectedIds: string[] | null;
+  onToggleSelect: (id: string) => void;
+}
+
+/** While selecting, the whole row acts as one checkbox. */
+function SelectableMessage({
+  isSelecting,
+  isSelected,
+  isDisabled,
+  onToggle,
+  children,
+}: {
+  isSelecting: boolean;
+  isSelected: boolean;
+  isDisabled: boolean;
+  onToggle: () => void;
+  children: React.ReactNode;
+}) {
+  const checkbox = isSelecting && {
+    role: "checkbox",
+    tabIndex: 0,
+    "aria-checked": isSelected,
+    "aria-disabled": isDisabled,
+    onClick: () => !isDisabled && onToggle(),
+    onKeyDown: (e: React.KeyboardEvent) => {
+      if (e.key !== " " && e.key !== "Enter") return;
+      e.preventDefault();
+      if (!isDisabled) onToggle();
+    },
+  };
+
+  return (
+    <div
+      {...checkbox}
+      className={
+        isSelecting
+          ? `-mx-3 flex items-center gap-4 px-3 py-1 sm:-mx-4 sm:px-4 ${
+              isSelected ? "bg-primary/20" : ""
+            } ${isDisabled ? "cursor-not-allowed opacity-50" : "cursor-pointer hover:bg-black/10"}`
+          : undefined
+      }
+    >
+      {isSelecting && <SelectBox isChecked={isSelected} />}
+      <div
+        className={isSelecting ? "pointer-events-none min-w-0 flex-1" : undefined}
+        inert={isSelecting}
+      >
+        {children}
+      </div>
+    </div>
+  );
 }
 
 export default function ChatMessages({
@@ -22,6 +76,8 @@ export default function ChatMessages({
   onReply,
   setInputValue,
   inputRef,
+  selectedIds,
+  onToggleSelect,
 }: Props) {
   const isNewDay = (a: string, b: string) =>
     new Date(a).toDateString() !== new Date(b).toDateString();
@@ -57,15 +113,22 @@ export default function ChatMessages({
                 </div>
               )}
 
-              <MessageBubble
-                message={msg}
-                conversation={conversation}
-                onOpenMenu={onOpenMenu}
-                allMessages={messages}
-                onReply={onReply}
-                setInputValue={setInputValue}
-                inputRef={inputRef}
-              />
+              <SelectableMessage
+                isSelecting={!!selectedIds}
+                isSelected={!!selectedIds?.includes(msg.id)}
+                isDisabled={!canForward(msg)}
+                onToggle={() => onToggleSelect(msg.id)}
+              >
+                <MessageBubble
+                  message={msg}
+                  conversation={conversation}
+                  onOpenMenu={onOpenMenu}
+                  allMessages={messages}
+                  onReply={onReply}
+                  setInputValue={setInputValue}
+                  inputRef={inputRef}
+                />
+              </SelectableMessage>
             </div>
           ))}
         </AnimatePresence>

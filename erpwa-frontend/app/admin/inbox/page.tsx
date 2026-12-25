@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
+import { useCallback, useEffect, useState, useRef } from "react";
 import api from "@/lib/api";
 import { getLeadName } from "@/lib/leadName";
 import { getSocket, connectSocket } from "@/lib/socket";
@@ -47,6 +47,8 @@ import ConversationList from "@/components/inbox/conversationList";
 import ChatHeader from "@/components/inbox/chatHeader";
 import SessionBanner from "@/components/inbox/sessionBanner";
 import ChatFooter from "@/components/inbox/chatFooter";
+import ForwardBar from "@/components/inbox/forwardBar";
+import { MAX_FORWARD_MESSAGES } from "@/lib/forwardMessages";
 import ActionMenu from "@/components/inbox/actionMenu";
 import AttachMenu from "@/components/inbox/attachMenu";
 import MediaModal from "@/components/inbox/media/modal";
@@ -102,6 +104,7 @@ interface ApiMessage {
   outboundPayload?: Record<string, unknown>;
   messageType?: string;
   notice?: Message["notice"];
+  isForwarded?: boolean;
 }
 /* =======================
    CONVERSATION LIST (UI UNCHANGED)
@@ -134,6 +137,7 @@ const getConversationTick = (
 
 function ChatArea({
   conversation,
+  conversations,
   messages,
   setMessages,
   readSentRef,
@@ -145,6 +149,7 @@ function ChatArea({
   onBlockedStatusChange,
 }: {
   conversation: Conversation;
+  conversations: Conversation[];
   messages: Message[];
   setMessages: React.Dispatch<React.SetStateAction<Message[]>>;
   readSentRef: React.MutableRefObject<Set<string>>;
@@ -167,6 +172,29 @@ function ChatArea({
     message: Message;
     rect: DOMRect;
   } | null>(null);
+  // Messages being chosen to forward. Opening another chat ends the selection.
+  const [selection, setSelection] = useState<{
+    conversationId: string;
+    ids: string[];
+  } | null>(null);
+  const selectedIds =
+    selection?.conversationId === conversation.id ? selection.ids : null;
+  const stopSelecting = useCallback(() => setSelection(null), []);
+
+  const toggleSelect = (id: string) => {
+    const ids = selectedIds ?? [];
+    if (!ids.includes(id) && ids.length >= MAX_FORWARD_MESSAGES) {
+      toast.error(
+        `You can forward up to ${MAX_FORWARD_MESSAGES} messages at once.`,
+      );
+      return;
+    }
+    setSelection({
+      conversationId: conversation.id,
+      ids: ids.includes(id) ? ids.filter((i) => i !== id) : [...ids, id],
+    });
+  };
+
   const [remainingTime, setRemainingTime] = useState<string | null>(null);
 
   const [imagePreview, setImagePreview] = useState<{
@@ -656,21 +684,31 @@ function ChatArea({
           onReply={(m) => setReplyTo(m)}
           setInputValue={setInputValue}
           inputRef={inputRef}
+          selectedIds={selectedIds}
+          onToggleSelect={toggleSelect}
         />
       </div>
 
-      <ChatFooter
-        conversation={conversation}
-        inputValue={inputValue}
-        setInputValue={setInputValue}
-        inputRef={inputRef}
-        replyTo={replyTo}
-        onCancelReply={() => setReplyTo(null)}
-        onSend={sendMessage}
-        onToggleAttach={() => setShowAttachMenu((v) => !v)}
-        onSendTemplate={() => setMediaModal({ type: "template" })}
-        isSessionActive={isSessionActive}
-      />
+      {selectedIds ? (
+        <ForwardBar
+          messages={messages.filter((m) => selectedIds.includes(m.id))}
+          conversations={conversations}
+          onClose={stopSelecting}
+        />
+      ) : (
+        <ChatFooter
+          conversation={conversation}
+          inputValue={inputValue}
+          setInputValue={setInputValue}
+          inputRef={inputRef}
+          replyTo={replyTo}
+          onCancelReply={() => setReplyTo(null)}
+          onSend={sendMessage}
+          onToggleAttach={() => setShowAttachMenu((v) => !v)}
+          onSendTemplate={() => setMediaModal({ type: "template" })}
+          isSessionActive={isSessionActive}
+        />
+      )}
 
       <AttachMenu
         open={showAttachMenu}
@@ -750,6 +788,7 @@ function ChatArea({
           setReplyTo(message);
           requestAnimationFrame(() => inputRef.current?.focus());
         }}
+        onForward={(message) => toggleSelect(message.id)}
         onCopy={async (message) => {
           const success = await copyMessage(message);
           if (success) {
@@ -973,6 +1012,7 @@ export default function InboxPage() {
           return withNoticeText({
             id: m.id,
             notice: m.notice,
+            isForwarded: m.isForwarded,
             whatsappMessageId: m.whatsappMessageId,
             replyToMessageId: m.replyToMessageId,
 
@@ -1169,6 +1209,7 @@ export default function InboxPage() {
         {currentConversation ? (
           <ChatArea
             conversation={currentConversation}
+            conversations={conversations}
             messages={messages}
             setMessages={setMessages}
             readSentRef={readSentRef}

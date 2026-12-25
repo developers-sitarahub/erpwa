@@ -119,6 +119,7 @@ export interface MessageNotice {
 export interface Message {
   id: string;
   notice?: MessageNotice | null;
+  isForwarded?: boolean;
   whatsappMessageId?: string;
   replyToMessageId?: string;
 
