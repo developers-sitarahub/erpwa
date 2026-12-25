@@ -3,7 +3,6 @@ import { motion } from "framer-motion";
 import {
   ArrowLeft,
   Phone,
-  Video,
   MoreVertical,
   ChevronDown,
   UserX,
@@ -179,12 +178,14 @@ export default function ChatHeader({
           </div>
         )}
 
-        <motion.button className="hidden sm:flex p-2 rounded-full hover:bg-muted/50">
-          <Video className="w-5 h-5 text-muted-foreground" />
-        </motion.button>
-        <motion.button className="hidden sm:flex p-2 rounded-full hover:bg-muted/50">
-          <Phone className="w-5 h-5 text-muted-foreground" />
-        </motion.button>
+        <a
+          href={`tel:+${conversation.phone.replace(/\D/g, "")}`}
+          aria-label={`Call ${conversation.companyName}`}
+          title="Call"
+          className="flex p-1.5 sm:p-2 rounded-full hover:bg-muted/50"
+        >
+          <Phone className="w-4 h-4 sm:w-5 sm:h-5 text-muted-foreground" />
+        </a>
         
         {onToggleBlock && (
           <div className="relative" ref={menuRef}>

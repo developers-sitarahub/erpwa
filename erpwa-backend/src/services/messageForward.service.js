@@ -59,7 +59,7 @@ function getContent(message) {
       mediaUrl: saved.mediaUrl,
       mimeType: saved.mimeType,
       fileName: saved.fileName,
-      isVoice: !!inbound?.audio?.voice,
+      isVoice: !!(inbound?.audio?.voice || outbound?.voice),
       text: saved.caption || text,
     };
   }
@@ -175,7 +175,11 @@ async function send(item, conversation, user, { accessToken, phoneNumberId }) {
       content: url ? `[${type} message]` : text,
       whatsappMessageId,
       status: "sent",
-      outboundPayload: { ...data, forwarded: !item.isNote },
+      outboundPayload: {
+        ...data,
+        forwarded: !item.isNote,
+        ...(item.isVoice && { voice: true }),
+      },
       ...(url && {
         media: {
           create: {

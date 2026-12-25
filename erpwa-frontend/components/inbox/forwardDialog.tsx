@@ -2,9 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { isAxiosError } from "axios";
 import { Check, Loader2, Search, Send, X } from "lucide-react";
 import { toast } from "react-toastify";
+import { getErrorMessage } from "@/lib/errorMessage";
 import { forwardMessages, MAX_FORWARD_CHATS } from "@/lib/forwardMessages";
 import { getReplyPreview } from "@/lib/replyPreview";
 import type { Conversation, Message } from "@/lib/types";
@@ -100,10 +100,7 @@ export default function ForwardDialog({
       );
       onForwarded();
     } catch (err) {
-      setError(
-        (isAxiosError(err) && err.response?.data?.message) ||
-          "Couldn't forward. Please try again.",
-      );
+      setError(getErrorMessage(err, "Couldn't forward. Please try again."));
       setIsSending(false);
     }
   };

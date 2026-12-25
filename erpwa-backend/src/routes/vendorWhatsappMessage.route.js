@@ -167,14 +167,14 @@ router.post(
 
     if (!whatsappMessageId) {
       return res.status(500).json({
-        message: "WhatsApp did not return message ID",
+        message: "WhatsApp couldn't send this message. Please try again.",
         metaData,
       });
     }
 
     if (!response.ok) {
       return res.status(400).json({
-        message: "Failed to send WhatsApp message",
+        message: "WhatsApp couldn't send this message. Please try again.",
         metaError: metaData,
       });
     }
@@ -252,6 +252,9 @@ router.post(
   asyncHandler(async (req, res) => {
     const { conversationId, replyToMessageId, caption } = req.body;
     const file = req.file;
+    // WhatsApp shows these as a voice note instead of an audio file
+    const isVoice =
+      req.body.isVoice === "true" && file?.mimetype === "audio/ogg";
 
     if (!conversationId || !file) {
       return res
@@ -329,7 +332,11 @@ router.post(
     waForm.append("messaging_product", "whatsapp");
     waForm.append("file", file.buffer, {
       filename: file.originalname,
-      contentType: file.mimetype,
+      // WhatsApp only takes Ogg files when the codec is named
+      contentType:
+        file.mimetype === "audio/ogg"
+          ? "audio/ogg; codecs=opus"
+          : file.mimetype,
     });
 
     const uploadRes = await fetch(
@@ -349,7 +356,7 @@ router.post(
     if (!uploadData.id) {
       return res
         .status(500)
-        .json({ message: "WhatsApp media upload failed", uploadData });
+        .json({ message: "WhatsApp didn't accept this file.", uploadData });
     }
 
     const mediaId = uploadData.id;
@@ -380,6 +387,7 @@ router.post(
           [mediaType]: {
             id: mediaId,
             ...(caption && { caption }),
+            ...(isVoice && { voice: true }),
             ...(mediaType === "document" && {
               filename: file.originalname,
             }),
@@ -395,7 +403,7 @@ router.post(
 
     if (!sendRes.ok || !sendData.messages?.[0]?.id) {
       return res.status(500).json({
-        message: "WhatsApp media send failed",
+        message: "WhatsApp couldn't send this file. Please try again.",
         sendData,
       });
     }
@@ -430,6 +438,7 @@ router.post(
           whatsappMessageId,
           replyToMessageId,
           status: "sent",
+          ...(isVoice && { outboundPayload: { voice: true } }),
         },
       });
 
@@ -477,21 +486,25 @@ router.post(
     /* ===============================
        5️⃣ SOCKET EMIT (REALTIME)
     =============================== */
-    const io = getIO();
+    try {
+      const io = getIO();
 
-    io.to(`conversation:${conversationId}`).emit("message:new", {
-      id: message.id,
-      whatsappMessageId,
-      sender: "executive",
-      timestamp: message.createdAt.toISOString(),
-      status: "sent",
-      replyToMessageId,
-      mediaUrl,
-      mimeType: file.mimetype,
-      caption: caption || undefined, // ✅ ADD THIS
-    });
+      io.to(`conversation:${conversationId}`).emit("message:new", {
+        id: message.id,
+        whatsappMessageId,
+        sender: "executive",
+        timestamp: message.createdAt.toISOString(),
+        status: "sent",
+        replyToMessageId,
+        mediaUrl,
+        mimeType: file.mimetype,
+        caption: caption || undefined, // ✅ ADD THIS
+      });
 
-    io.to(`vendor:${conversation.vendorId}`).emit("inbox:update");
+      io.to(`vendor:${conversation.vendorId}`).emit("inbox:update");
+    } catch {
+      // The file was sent, so this must not look like a failure
+    }
 
     res.json({ success: true });
   }),

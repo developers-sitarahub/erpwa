@@ -1,11 +1,17 @@
 "use client";
 
+import { useCallback, useState } from "react";
+import { flushSync } from "react-dom";
+import dynamic from "next/dynamic";
 import { motion } from "framer-motion";
 import { Smile, Paperclip, Mic, Send } from "lucide-react";
 import type { Message, Conversation } from "@/lib/types";
 import WhatsAppText from "@/components/whatsappText";
 import { getReplyPreview } from "@/lib/replyPreview";
 import { handleFormatShortcut } from "@/lib/whatsappFormat";
+import VoiceRecorder from "./voiceRecorder";
+
+const EmojiPanel = dynamic(() => import("./emojiPanel"), { ssr: false });
 
 interface Props {
   conversation: Conversation;
@@ -15,6 +21,7 @@ interface Props {
   replyTo: Message | null;
   onCancelReply: () => void;
   onSend: () => void;
+  onSendVoice: (file: File) => Promise<void>;
   onToggleAttach: () => void;
   onSendTemplate: () => void;
   isSessionActive: boolean;
@@ -28,10 +35,39 @@ export default function ChatFooter({
   replyTo,
   onCancelReply,
   onSend,
+  onSendVoice,
   onToggleAttach,
   onSendTemplate,
   isSessionActive,
 }: Props) {
+  const [isEmojiOpen, setIsEmojiOpen] = useState(false);
+  const [isRecording, setIsRecording] = useState(false);
+  const closeEmoji = useCallback(() => setIsEmojiOpen(false), []);
+  const stopRecording = useCallback(() => setIsRecording(false), []);
+
+  const startRecording = () => {
+    setIsEmojiOpen(false);
+    setIsRecording(true);
+  };
+
+  const send = () => {
+    setIsEmojiOpen(false);
+    onSend();
+  };
+
+  const insertEmoji = (emoji: string) => {
+    const input = inputRef.current;
+    const start = input?.selectionStart ?? inputValue.length;
+    const end = input?.selectionEnd ?? start;
+    // Update the box now, so the cursor can be put after the emoji
+    flushSync(() =>
+      setInputValue(inputValue.slice(0, start) + emoji + inputValue.slice(end)),
+    );
+    // On phones, focusing the box would open the keyboard over the emoji
+    if (window.matchMedia("(pointer: fine)").matches) input?.focus();
+    input?.setSelectionRange(start + emoji.length, start + emoji.length);
+  };
+
   if (conversation.isBlocked) {
     return (
       <div className="relative z-10 flex-shrink-0 bg-muted/30 border-t border-border px-4 py-4 text-center text-xs sm:text-sm text-muted-foreground font-medium flex items-center justify-center gap-2 select-none">
@@ -41,7 +77,14 @@ export default function ChatFooter({
   }
 
   return (
-    <div className="relative z-10 flex-shrink-0 bg-card border-t border-border">
+    <div
+      data-typing-bar
+      className="relative z-10 flex-shrink-0 bg-card border-t border-border"
+    >
+      {isEmojiOpen && isSessionActive && (
+        <EmojiPanel onSelect={insertEmoji} onClose={closeEmoji} />
+      )}
+
       {/* REPLY PREVIEW */}
       {replyTo && (
         <div className="px-4 py-2 bg-muted/50 border-l-4 border-primary flex items-center justify-between">
@@ -67,83 +110,102 @@ export default function ChatFooter({
 
       {/* INPUT ROW */}
       <div className="px-3 sm:px-4 py-2.5 sm:py-3">
-        <div className="flex items-center gap-2">
-          {/* LEFT ICONS */}
-          <div className="flex items-center gap-0.5 sm:gap-1">
-            <motion.button
-              type="button"
-              whileTap={{ scale: 0.92 }}
-              className="p-1.5 sm:p-2 rounded-full hover:bg-muted"
-            >
-              <Smile className="w-4 h-4 sm:w-5 sm:h-5 text-muted-foreground" />
-            </motion.button>
+        {isRecording ? (
+          <VoiceRecorder onSend={onSendVoice} onClose={stopRecording} />
+        ) : (
+          <div className="flex items-center gap-2">
+            {/* LEFT ICONS */}
+            <div className="flex items-center gap-0.5 sm:gap-1">
+              <motion.button
+                type="button"
+                whileTap={{ scale: 0.92 }}
+                onClick={() => setIsEmojiOpen((open) => !open)}
+                disabled={!isSessionActive}
+                aria-label="Emoji"
+                aria-expanded={isEmojiOpen}
+                title="Emoji"
+                className="p-1.5 sm:p-2 rounded-full hover:bg-muted disabled:opacity-40"
+              >
+                <Smile className="w-4 h-4 sm:w-5 sm:h-5 text-muted-foreground" />
+              </motion.button>
 
-            <motion.button
-              type="button"
-              whileTap={{ scale: 0.92 }}
-              onClick={onToggleAttach}
-              className="p-1.5 sm:p-2 rounded-full hover:bg-muted"
-            >
-              <Paperclip className="w-4 h-4 sm:w-5 sm:h-5 text-muted-foreground" />
-            </motion.button>
-          </div>
+              <motion.button
+                type="button"
+                whileTap={{ scale: 0.92 }}
+                onClick={() => {
+                  setIsEmojiOpen(false);
+                  onToggleAttach();
+                }}
+                disabled={!isSessionActive}
+                aria-label="Attach"
+                title="Attach"
+                className="p-1.5 sm:p-2 rounded-full hover:bg-muted disabled:opacity-40"
+              >
+                <Paperclip className="w-4 h-4 sm:w-5 sm:h-5 text-muted-foreground" />
+              </motion.button>
+            </div>
 
-          {/* TEXT INPUT */}
-          <div className="flex-1 bg-muted/50 rounded-lg px-3 sm:px-4 py-2 sm:py-2.5">
-            <input
-              ref={inputRef}
-              type="text"
-              disabled={!isSessionActive}
-              placeholder={
-                isSessionActive ? "Type a message" : "Template message required"
-              }
-              value={inputValue}
-              onChange={(e) => setInputValue(e.target.value)}
-              onKeyDown={(e) => {
-                handleFormatShortcut(e);
-                if (
-                  e.key === "Enter" &&
-                  !e.nativeEvent.isComposing &&
-                  isSessionActive
-                ) {
-                  e.preventDefault();
-                  onSend();
+            {/* TEXT INPUT */}
+            <div className="flex-1 bg-muted/50 rounded-lg px-3 sm:px-4 py-2 sm:py-2.5">
+              <input
+                ref={inputRef}
+                type="text"
+                disabled={!isSessionActive}
+                placeholder={
+                  isSessionActive ? "Type a message" : "Template message required"
                 }
-              }}
-              className="bg-transparent text-sm outline-none w-full placeholder:text-muted-foreground"
-            />
-          </div>
+                value={inputValue}
+                onChange={(e) => setInputValue(e.target.value)}
+                onKeyDown={(e) => {
+                  handleFormatShortcut(e);
+                  if (
+                    e.key === "Enter" &&
+                    !e.nativeEvent.isComposing &&
+                    isSessionActive
+                  ) {
+                    e.preventDefault();
+                    send();
+                  }
+                }}
+                className="bg-transparent text-sm outline-none w-full placeholder:text-muted-foreground"
+              />
+            </div>
 
-          {/* RIGHT ACTION */}
-          {!isSessionActive ? (
-            <motion.button
-              type="button"
-              whileTap={{ scale: 0.96 }}
-              onClick={onSendTemplate}
-              className="bg-primary text-white px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg font-medium text-xs sm:text-sm whitespace-nowrap"
-            >
-              <span className="hidden sm:inline">Send Template</span>
-              <span className="sm:hidden">Template</span>
-            </motion.button>
-          ) : inputValue.trim() ? (
-            <motion.button
-              type="button"
-              whileTap={{ scale: 0.92 }}
-              onClick={onSend}
-              className="bg-primary text-white p-2 sm:p-2.5 rounded-full"
-            >
-              <Send className="w-4 h-4 sm:w-5 sm:h-5" />
-            </motion.button>
-          ) : (
-            <motion.button
-              type="button"
-              whileTap={{ scale: 0.92 }}
-              className="p-1.5 sm:p-2 rounded-full hover:bg-muted"
-            >
-              <Mic className="w-4 h-4 sm:w-5 sm:h-5 text-muted-foreground" />
-            </motion.button>
-          )}
-        </div>
+            {/* RIGHT ACTION */}
+            {!isSessionActive ? (
+              <motion.button
+                type="button"
+                whileTap={{ scale: 0.96 }}
+                onClick={onSendTemplate}
+                className="bg-primary text-white px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg font-medium text-xs sm:text-sm whitespace-nowrap"
+              >
+                <span className="hidden sm:inline">Send Template</span>
+                <span className="sm:hidden">Template</span>
+              </motion.button>
+            ) : inputValue.trim() ? (
+              <motion.button
+                type="button"
+                whileTap={{ scale: 0.92 }}
+                onClick={send}
+                aria-label="Send"
+                className="bg-primary text-white p-2 sm:p-2.5 rounded-full"
+              >
+                <Send className="w-4 h-4 sm:w-5 sm:h-5" />
+              </motion.button>
+            ) : (
+              <motion.button
+                type="button"
+                whileTap={{ scale: 0.92 }}
+                onClick={startRecording}
+                aria-label="Record a voice note"
+                title="Record a voice note"
+                className="p-1.5 sm:p-2 rounded-full hover:bg-muted"
+              >
+                <Mic className="w-4 h-4 sm:w-5 sm:h-5 text-muted-foreground" />
+              </motion.button>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

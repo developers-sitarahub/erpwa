@@ -27,6 +27,8 @@ import ConversationList from "@/components/inbox/conversationList";
 import ChatHeader from "@/components/inbox/chatHeader";
 import SessionBanner from "@/components/inbox/sessionBanner";
 import ChatFooter from "@/components/inbox/chatFooter";
+import { getErrorMessage } from "@/lib/errorMessage";
+import { useDraft } from "@/hooks/useDraft";
 import ForwardBar from "@/components/inbox/forwardBar";
 import { MAX_FORWARD_MESSAGES } from "@/lib/forwardMessages";
 import ActionMenu from "@/components/inbox/actionMenu";
@@ -143,7 +145,11 @@ function ChatArea({
   onToggleBlock?: (conversationId: string, isBlocked: boolean) => Promise<void>;
   onBlockedStatusChange?: (isBlocked: boolean) => void;
 }) {
-  const [inputValue, setInputValue] = useState("");
+  const {
+    draft: inputValue,
+    setDraft: setInputValue,
+    restoreDraft,
+  } = useDraft(conversation.id);
   const [sending, setSending] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const [replyTo, setReplyTo] = useState<Message | null>(null);
@@ -507,7 +513,7 @@ function ChatArea({
       setImagePreview(null);
     } catch (err) {
       console.error("Image send failed", err);
-      toast.error("Failed to send image");
+      toast.error(getErrorMessage(err, "Failed to send image"));
     } finally {
       setSendingPreview(false);
     }
@@ -566,6 +572,7 @@ function ChatArea({
 
     const text = inputValue.trim();
     // 1️⃣ Capture values needed for API
+    const currentReplyTo = replyTo;
     const currentReplyToId = replyTo?.whatsappMessageId;
 
     // 2️⃣ Reset ALL UI state immediately
@@ -586,9 +593,26 @@ function ChatArea({
       requestAnimationFrame(() => inputRef.current?.focus());
     } catch (err) {
       console.error("Failed to send message", err);
+      toast.error(
+        getErrorMessage(err, "Couldn't send the message. Please try again."),
+      );
+      restoreDraft(text);
+      setReplyTo(currentReplyTo);
     } finally {
       setSending(false);
     }
+  };
+
+  const sendVoice = async (file: File) => {
+    const form = new FormData();
+    form.append("conversationId", conversation.id);
+    form.append("file", file);
+    form.append("isVoice", String(file.type === "audio/ogg"));
+    if (replyTo?.whatsappMessageId) {
+      form.append("replyToMessageId", replyTo.whatsappMessageId);
+    }
+    await api.post("/vendor/whatsapp/send-media", form);
+    setReplyTo(null);
   };
 
   const getDateLabel = (iso: string) => {
@@ -683,6 +707,7 @@ function ChatArea({
           replyTo={replyTo}
           onCancelReply={() => setReplyTo(null)}
           onSend={sendMessage}
+          onSendVoice={sendVoice}
           onToggleAttach={() => setShowAttachMenu((v) => !v)}
           onSendTemplate={() => setMediaModal({ type: "template" })}
           isSessionActive={isSessionActive}
@@ -724,7 +749,12 @@ function ChatArea({
             setMediaModal(null);
             genericInputRef.current && (genericInputRef.current.value = "");
           } catch (err) {
-            toast.error("Failed to send media");
+            toast.error(
+              getErrorMessage(
+                err,
+                err instanceof Error ? err.message : "Failed to send media",
+              ),
+            );
           }
         }}
         /* GALLERY */
@@ -1146,6 +1176,7 @@ export default function InboxPage() {
       >
         {currentConversation ? (
           <ChatArea
+            key={currentConversation.id}
             conversation={currentConversation}
             conversations={conversations}
             messages={messages}
