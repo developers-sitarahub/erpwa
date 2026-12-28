@@ -631,10 +631,12 @@ async function processChange(unit) {
         }
 
         // 🔒 Only update messages that are already SENT or DELIVERED
-        const messageToUpdate = await prisma.message.findFirst({
-          where: { whatsappMessageId },
-          select: { id: true, conversationId: true, messageType: true },
-        });
+        const findMessage = () =>
+          prisma.message.findFirst({
+            where: { whatsappMessageId },
+            select: { id: true, conversationId: true, messageType: true },
+          });
+        let messageToUpdate = await findMessage();
 
         if (!messageToUpdate) {
           // Even if we don't find it in DB, we log the status update for visibility, using WAMID
@@ -656,7 +658,9 @@ async function processChange(unit) {
             whatsappPhoneNumberId:
               phoneNumberId || vendor.whatsappPhoneNumberId,
           });
-          continue;
+          // The message may have been saved while this was being logged
+          messageToUpdate = await findMessage();
+          if (!messageToUpdate) continue;
         }
 
         const updated = await prisma.message.updateMany({

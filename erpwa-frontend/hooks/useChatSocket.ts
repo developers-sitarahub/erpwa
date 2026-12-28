@@ -8,6 +8,7 @@ import type { Message } from "@/lib/types";
 
 const STATUS_PRIORITY: Record<NonNullable<Message["status"]>, number> = {
   failed: 0,
+  unknown: 0,
   sent: 1,
   delivered: 2,
   received: 2,

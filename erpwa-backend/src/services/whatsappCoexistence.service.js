@@ -32,6 +32,9 @@ const HISTORY_STATUS = {
   ERROR: "failed",
 };
 
+// WhatsApp's automatic replies come sooner, and don't mean someone read the chat
+const AUTO_REPLY_MS = 5000;
+
 const digits = (value) => String(value ?? "").replace(/\D/g, "");
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -208,6 +211,58 @@ function emitInboxUpdate(vendorId, conversationId) {
   } catch {
     // Realtime updates are best effort
   }
+}
+
+/**
+ * The status to show. Meta rarely says whether a message sent from the phone
+ * app was delivered, and a single tick would claim that it wasn't.
+ */
+export function getDisplayStatus(message) {
+  const payload = message.outboundPayload;
+  const isFromPhone =
+    message.direction === "outbound" &&
+    !!payload?.id &&
+    payload.id === message.whatsappMessageId &&
+    !payload.history_context; // Imported messages came with their status
+  return isFromPhone && message.status === "sent" ? "unknown" : message.status;
+}
+
+/** Whoever replies from the phone has read the chat there. */
+async function markReadBefore(conversationId, repliedAt) {
+  await prisma.message.updateMany({
+    where: {
+      conversationId,
+      direction: "inbound",
+      status: { not: "read" },
+      createdAt: { lte: new Date(repliedAt.getTime() - AUTO_REPLY_MS) },
+    },
+    data: { status: "read" },
+  });
+}
+
+/** Use a delivery update that came before its message was saved. */
+async function applyEarlyStatus(message) {
+  const log = await prisma.activityLog.findFirst({
+    where: {
+      vendorId: message.vendorId,
+      messageId: message.whatsappMessageId,
+      direction: "outbound_status",
+      status: { in: ["delivered", "read", "failed"] },
+    },
+    select: { status: true, payload: true },
+  });
+  if (!log) return message;
+
+  const data = {
+    status: log.status,
+    errorCode: log.payload?.errors?.[0]?.code?.toString() || null,
+  };
+  // Only from "sent", in case a newer update was saved in the meantime
+  const { count } = await prisma.message.updateMany({
+    where: { id: message.id, status: "sent" },
+    data,
+  });
+  return count ? { ...message, ...data } : message;
 }
 
 /** Refresh a message that is already open in someone's chat. */
@@ -444,14 +499,16 @@ async function handleEchoes(vendor, value) {
         toDate(msg.timestamp),
         "vendor",
       );
-      const stored = await storeMessage({
+      const saved = await storeMessage({
         vendor,
         conversation,
         msg,
         direction: "outbound",
         status: "sent",
       });
-      if (!stored) continue;
+      if (!saved) continue;
+      const stored = await applyEarlyStatus(saved);
+      await markReadBefore(conversation.id, stored.createdAt);
 
       const media = await prisma.messageMedia.findFirst({
         where: { messageId: stored.id },
@@ -464,7 +521,7 @@ async function handleEchoes(vendor, value) {
             whatsappMessageId: stored.whatsappMessageId,
             sender: "executive",
             timestamp: stored.createdAt.toISOString(),
-            status: "sent",
+            status: getDisplayStatus(stored),
             replyToMessageId: stored.replyToMessageId,
             text: media ? undefined : stored.content,
             messageType: stored.messageType,

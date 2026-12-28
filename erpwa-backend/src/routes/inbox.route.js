@@ -10,7 +10,10 @@ import { addTemplateDetails } from "../services/templateMessage.service.js";
 import { getMessageNotice } from "../services/messageNotice.service.js";
 import { isForwarded } from "../services/messageForward.service.js";
 import { translateText } from "../services/translation.service.js";
-import { getDisplayContent } from "../services/whatsappCoexistence.service.js";
+import {
+  getDisplayContent,
+  getDisplayStatus,
+} from "../services/whatsappCoexistence.service.js";
 
 const router = express.Router();
 
@@ -109,6 +112,7 @@ router.get(
       messages: conv.messages.map((m) => ({
         ...m,
         content: getDisplayContent(m),
+        status: getDisplayStatus(m),
         notice: getMessageNotice(m),
       })),
       unreadCount: unreadMap.get(conv.id) || 0,
@@ -246,6 +250,7 @@ router.get(
       messages: finalMessages.map((m) => ({
         ...m,
         content: getDisplayContent(m),
+        status: getDisplayStatus(m),
         notice: getMessageNotice(m),
         isForwarded: isForwarded(m),
       })),

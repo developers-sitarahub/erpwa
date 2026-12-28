@@ -99,7 +99,7 @@ export interface Conversation {
   lastActivity: string;
 
   lastMessageDirection?: "inbound" | "outbound";
-  lastMessageStatus?: "sent" | "delivered" | "read" | "received" | "failed";
+  lastMessageStatus?: MessageStatus;
   unreadCount?: number;
   hasUnread?: boolean;
 
@@ -109,6 +109,14 @@ export interface Conversation {
   templateRequired?: boolean;
   isBlocked?: boolean;
 }
+
+export type MessageStatus =
+  | "sent"
+  | "delivered"
+  | "read"
+  | "failed"
+  | "received"
+  | "unknown"; // Sent from the phone app, and Meta gave no update: no tick
 
 export interface MessageNotice {
   kind: "hidden" | "failed"; // hidden = content unavailable, failed = not delivered
@@ -138,7 +146,7 @@ export interface Message {
 
   sender: "customer" | "executive";
   timestamp: string;
-  status?: "sent" | "delivered" | "read" | "failed" | "received";
+  status?: MessageStatus;
 
   template?: {
     templateType?: "standard" | "catalog" | "carousel";

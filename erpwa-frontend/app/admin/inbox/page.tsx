@@ -38,6 +38,7 @@ import type {
   Category,
   GalleryImage,
   Message,
+  MessageStatus,
   Template,
   Conversation,
   Lead,
@@ -78,7 +79,7 @@ interface ApiConversation {
   messages: {
     content: string;
     direction: "inbound" | "outbound";
-    status?: "sent" | "delivered" | "read" | "failed" | "received";
+    status?: MessageStatus;
     createdAt: string;
     messageType?: string;
     outboundPayload?: Record<string, unknown>;
@@ -97,7 +98,7 @@ interface ApiMessage {
   replyToMessageId?: string;
   content: string;
   direction: "inbound" | "outbound";
-  status?: "sent" | "delivered" | "read" | "failed" | "received";
+  status?: MessageStatus;
   createdAt: string;
   media?: Array<{
     mediaUrl: string;
@@ -115,7 +116,7 @@ interface ApiMessage {
 
 const getConversationTick = (
   direction?: "inbound" | "outbound",
-  status?: "sent" | "delivered" | "read" | "failed" | "received",
+  status?: MessageStatus,
 ) => {
   // 🔒 HARD RULE: ticks ONLY for outbound
   if (direction !== "outbound") return null;

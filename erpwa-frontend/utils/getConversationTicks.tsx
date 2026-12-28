@@ -1,8 +1,9 @@
+import type { MessageStatus } from "@/lib/types";
 import { Check, CheckCheck, AlertCircle } from "lucide-react";
 
 export const getConversationTick = (
     direction?: "inbound" | "outbound",
-    status?: "sent" | "delivered" | "read" | "failed" | "received"
+    status?: MessageStatus
 ) => {
     if (direction !== "outbound") return null;
 
