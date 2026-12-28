@@ -285,7 +285,7 @@ export default function MessageBubble({
         className={`text-[10px] lowercase leading-none ${
           isOverlay
             ? "text-white drop-shadow-sm font-medium"
-            : "text-muted-foreground/60"
+            : "text-wa-date"
         }`}
       >
         {formattedTime}
@@ -297,7 +297,7 @@ export default function MessageBubble({
               ? "text-blue-500"
               : isOverlay
                 ? "text-white drop-shadow-sm"
-                : "text-muted-foreground/60"
+                : "text-wa-date"
           }
         >
           {getMessageStatusIcon(msg.status)}
@@ -383,7 +383,7 @@ export default function MessageBubble({
               {msg.template.header.type === "DOCUMENT" &&
                 msg.template.header.mediaUrl && (
                   <div className="flex items-center gap-2 p-3 bg-muted/20 border-b border-border/10">
-                    <div className="p-2 bg-red-100 rounded text-red-600">
+                    <div className="p-2 bg-red-100 rounded text-red-800 dark:text-red-400">
                       <svg
                         width="20"
                         height="20"
@@ -569,7 +569,7 @@ export default function MessageBubble({
                       ? "You"
                       : conversation.companyName}
                   </span>
-                  <span className="text-xs text-muted-foreground line-clamp-2 break-words">
+                  <span className="text-xs text-wa-date line-clamp-2 break-words">
                     <WhatsAppText text={replyPreview.text} singleLine />
                   </span>
                 </span>
@@ -619,7 +619,7 @@ export default function MessageBubble({
                     type="button"
                     onClick={translation.toggle}
                     disabled={translation.isLoading}
-                    className="flex items-center gap-1 font-medium text-[#00a884] hover:underline disabled:opacity-60 dark:text-[#53bdeb]"
+                    className="flex items-center gap-1 font-medium text-primary hover:underline disabled:opacity-60 dark:text-[#53bdeb]"
                   >
                     {translation.isLoading ? (
                       <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
@@ -689,7 +689,7 @@ export default function MessageBubble({
               {msg.template.buttons.map((btn, idx) => (
                 <button
                   key={idx}
-                  className={`flex-1 w-full hover:brightness-95 shadow-sm rounded-lg py-2 px-3 text-[#00a884] dark:text-[#53bdeb] font-semibold text-center text-sm transition-all active:scale-[0.98] border border-black/5 dark:border-white/5 flex items-center justify-center gap-2 ${
+                  className={`flex-1 w-full hover:brightness-95 shadow-sm rounded-lg py-2 px-3 text-primary dark:text-[#53bdeb] font-semibold text-center text-sm transition-all active:scale-[0.98] border border-black/5 dark:border-white/5 flex items-center justify-center gap-2 ${
                     msg.sender === "executive"
                       ? "bg-wa-outbound"
                       : "bg-wa-inbound"
@@ -778,7 +778,7 @@ export default function MessageBubble({
                         {/* Card Image with padding (green border effect) */}
                         {(card.mediaUrl || card.s3Url) && (
                           <div className="p-0.5">
-                            <div className="relative w-full aspect-square rounded-md overflow-hidden bg-gray-100 dark:bg-gray-800">
+                            <div className="relative w-full aspect-square rounded-md overflow-hidden bg-gray-100 dark:bg-card">
                               {card.mimeType?.startsWith("video") ? (
                                 <video
                                   src={card.mediaUrl || card.s3Url}
@@ -817,7 +817,7 @@ export default function MessageBubble({
 
                       {/* Reply Button - Separate from bubble */}
                       <button
-                        className="w-full py-2 text-[12px] text-[#00a884] dark:text-[#53bdeb] font-medium bg-wa-outbound rounded-lg hover:bg-wa-outbound/90 transition-colors"
+                        className="w-full py-2 text-[12px] text-primary dark:text-[#53bdeb] font-medium bg-wa-outbound rounded-lg hover:bg-wa-outbound/90 transition-colors"
                         onClick={() => {
                           if (card.buttonType === "URL" && card.buttonValue) {
                             window.open(card.buttonValue, "_blank");
@@ -879,7 +879,7 @@ export default function MessageBubble({
           msg.outboundPayload.interactive.type === "list" && (
             <div className="w-full">
               <button
-                className={`w-full hover:brightness-95 shadow-sm rounded-lg py-2 px-3 text-[#00a884] dark:text-[#53bdeb] font-semibold text-center text-sm transition-all active:scale-[0.98] border border-black/5 dark:border-white/5 flex items-center justify-center gap-2 ${
+                className={`w-full hover:brightness-95 shadow-sm rounded-lg py-2 px-3 text-primary dark:text-[#53bdeb] font-semibold text-center text-sm transition-all active:scale-[0.98] border border-black/5 dark:border-white/5 flex items-center justify-center gap-2 ${
                   msg.sender === "executive"
                     ? "bg-wa-outbound"
                     : "bg-wa-inbound"
@@ -922,7 +922,7 @@ export default function MessageBubble({
                   ) => (
                     <button
                       key={idx}
-                      className={`flex-1 w-full hover:brightness-95 shadow-sm rounded-lg py-2 px-3 text-[#00a884] dark:text-[#53bdeb] font-semibold text-center text-sm transition-all active:scale-[0.98] border border-black/5 dark:border-white/5 flex items-center justify-center gap-2 ${
+                      className={`flex-1 w-full hover:brightness-95 shadow-sm rounded-lg py-2 px-3 text-primary dark:text-[#53bdeb] font-semibold text-center text-sm transition-all active:scale-[0.98] border border-black/5 dark:border-white/5 flex items-center justify-center gap-2 ${
                         msg.sender === "executive"
                           ? "bg-wa-outbound"
                           : "bg-wa-inbound"
@@ -942,7 +942,7 @@ export default function MessageBubble({
           msg.outboundPayload.interactive.type === "cta_url" && (
             <div className="w-full">
               <button
-                className={`w-full hover:brightness-95 shadow-sm rounded-lg py-2 px-3 text-[#00a884] dark:text-[#53bdeb] font-semibold text-center text-sm transition-all active:scale-[0.98] flex items-center justify-center gap-2 border border-black/5 dark:border-white/5 ${
+                className={`w-full hover:brightness-95 shadow-sm rounded-lg py-2 px-3 text-primary dark:text-[#53bdeb] font-semibold text-center text-sm transition-all active:scale-[0.98] flex items-center justify-center gap-2 border border-black/5 dark:border-white/5 ${
                   msg.sender === "executive"
                     ? "bg-wa-outbound"
                     : "bg-wa-inbound"

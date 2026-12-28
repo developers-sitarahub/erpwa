@@ -2,6 +2,7 @@
 
 import type React from "react"
 import { motion, type HTMLMotionProps } from "framer-motion"
+import { cn } from "@/lib/utils"
 
 interface ButtonProps extends HTMLMotionProps<"button"> {
   variant?: "primary" | "secondary" | "outline" | "ghost" | "danger" | "link"
@@ -16,7 +17,7 @@ export function Button({
   ...props
 }: ButtonProps) {
   const baseStyles =
-    "font-medium rounded-lg transition-colors duration-200 flex items-center justify-center gap-2 cursor-pointer"
+    "font-medium rounded-lg transition-colors duration-200 flex items-center justify-center gap-2 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
 
   const variants = {
     primary: "bg-primary text-primary-foreground hover:bg-primary/90 active:bg-primary/80",
@@ -38,7 +39,7 @@ export function Button({
     <motion.button
       whileHover={{ scale: 1.02 }}
       whileTap={{ scale: 0.98 }}
-      className={`${baseStyles} ${variants[variant]} ${sizes[size]} ${className}`}
+      className={cn(baseStyles, variants[variant], sizes[size], className)}
       {...props}
     >
       {children}

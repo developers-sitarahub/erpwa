@@ -31,14 +31,14 @@ import { Select, SelectOption } from "@/components/select";
 
 function StatusBadge({ status }: { status: Lead["status"] }) {
   const styles: Record<Lead["status"], string> = {
-    new: "bg-blue-500/20 text-blue-700 dark:text-blue-400 border-blue-500/30",
+    new: "bg-blue-500/20 text-blue-800 dark:text-blue-400 border-blue-500/30",
     contacted:
-      "bg-yellow-500/20 text-yellow-700 dark:text-yellow-400 border-yellow-500/30",
+      "bg-yellow-500/20 text-yellow-800 dark:text-yellow-400 border-yellow-500/30",
     qualified:
-      "bg-green-500/20 text-green-700 dark:text-green-400 border-green-500/30",
+      "bg-green-500/20 text-green-800 dark:text-green-400 border-green-500/30",
     converted:
-      "bg-purple-500/20 text-purple-700 dark:text-purple-400 border-purple-500/30",
-    lost: "bg-red-500/20 text-red-700 dark:text-red-400 border-red-500/30",
+      "bg-purple-500/20 text-purple-800 dark:text-purple-400 border-purple-500/30",
+    lost: "bg-red-500/20 text-red-800 dark:text-red-400 border-red-500/30",
   };
 
   const labels: Record<Lead["status"], string> = {
@@ -1101,7 +1101,7 @@ function UploadFileComponent({
                     toast.error(errorMsg);
                   }
                 }}
-                className="bg-green-600 hover:bg-green-700"
+                className="bg-primary hover:bg-primary/90"
               >
                 <Check className="w-4 h-4 mr-2" />
                 Import {previewTotal} Leads
@@ -1422,7 +1422,7 @@ export default function LeadsPage() {
             onClick={() => setCurrentMode("manual")}
             className={`px-6 py-2 rounded-lg font-medium transition-colors ${
               currentMode === "manual"
-                ? "bg-primary hover:bg-primary/90 text-white"
+                ? "bg-primary hover:bg-primary/90 text-primary-foreground"
                 : "bg-secondary border border-border !text-foreground hover:bg-muted"
             }`}
           >
@@ -1433,7 +1433,7 @@ export default function LeadsPage() {
             onClick={() => setCurrentMode("upload")}
             className={`px-6 py-2 rounded-lg font-medium transition-colors ${
               currentMode === "upload"
-                ? "bg-primary hover:bg-primary/90 text-white"
+                ? "bg-primary hover:bg-primary/90 text-primary-foreground"
                 : "bg-secondary border border-border !text-foreground hover:bg-muted"
             }`}
           >
@@ -1758,7 +1758,7 @@ export default function LeadsPage() {
                                 toast.error("Failed to update leads");
                               }
                             }}
-                            className="bg-green-600 hover:bg-green-700"
+                            className="bg-primary hover:bg-primary/90"
                           >
                             <Check className="w-4 h-4" />
                           </Button>
@@ -1807,7 +1807,7 @@ export default function LeadsPage() {
                                 toast.error("Failed to update leads");
                               }
                             }}
-                            className="bg-green-600 hover:bg-green-700"
+                            className="bg-primary hover:bg-primary/90"
                           >
                             <Check className="w-4 h-4" />
                           </Button>
@@ -2207,7 +2207,7 @@ export default function LeadsPage() {
                                     }}
                                     title="Save"
                                   >
-                                    <Save className="w-4 h-4 text-green-500" />
+                                    <Save className="w-4 h-4 text-green-700 dark:text-green-400" />
                                   </button>
                                   <button
                                     className="p-1 hover:bg-secondary rounded transition-colors"
@@ -2382,7 +2382,7 @@ export default function LeadsPage() {
                               }
                               className={`transition-all duration-200 font-semibold min-w-10 ${
                                 page === currentPageNum
-                                  ? "bg-primary hover:bg-primary/90 text-white shadow-lg"
+                                  ? "bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg"
                                   : "bg-secondary border-border text-foreground hover:bg-muted/70"
                               }`}
                             >

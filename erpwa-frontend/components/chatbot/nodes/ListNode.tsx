@@ -99,7 +99,7 @@ const ListNode = ({ id, data, selected }: NodeProps) => {
   return (
     <>
       <div
-        className={`relative shadow-xl rounded-xl bg-white dark:bg-slate-800 transition-all duration-200 min-w-[240px]`}
+        className={`relative shadow-xl rounded-xl bg-white dark:bg-card transition-all duration-200 min-w-[240px]`}
       >
         <div
           className={`absolute inset-0 rounded-xl border-2 transition-all duration-300 pointer-events-none z-10 ${
@@ -110,12 +110,12 @@ const ListNode = ({ id, data, selected }: NodeProps) => {
         />
         {/* Node Header */}
         {/* Node Header */}
-        <div className="bg-gray-50/80 dark:bg-slate-900/80 px-3 py-2 border-b border-gray-100 dark:border-slate-700 flex items-center justify-between rounded-t-xl">
+        <div className="bg-gray-50/80 dark:bg-background/80 px-3 py-2 border-b border-gray-100 dark:border-border flex items-center justify-between rounded-t-xl">
           <div className="flex items-center gap-2">
-            <div className="w-6 h-6 rounded-lg bg-blue-500 flex items-center justify-center text-white">
+            <div className="w-6 h-6 rounded-lg bg-blue-600 flex items-center justify-center text-white">
               <List size={12} />
             </div>
-            <span className="text-[10px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+            <span className="text-[10px] font-bold text-gray-500 dark:text-muted-foreground uppercase tracking-wider">
               List Menu
             </span>
           </div>
@@ -129,7 +129,7 @@ const ListNode = ({ id, data, selected }: NodeProps) => {
             </button>
             <button
               onClick={handleDeleteClick}
-              className="p-1 px-2 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-md transition-colors"
+              className="p-1 px-2 hover:text-red-700 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-md transition-colors"
               title="Delete Node"
             >
               <Trash2 size={14} />
@@ -146,7 +146,7 @@ const ListNode = ({ id, data, selected }: NodeProps) => {
                 </label>
                 <input
                   type="text"
-                  className="w-full text-xs font-bold border-none bg-gray-50 dark:bg-slate-900 dark:text-gray-200 p-2 rounded-md focus:ring-1 focus:ring-blue-500 outline-none"
+                  className="w-full text-xs font-bold border-none bg-gray-50 dark:bg-background dark:text-gray-200 p-2 rounded-md focus:ring-1 focus:ring-blue-500 outline-none"
                   value={localData.label}
                   onChange={(e) =>
                     setLocalData({ ...localData, label: e.target.value })
@@ -162,7 +162,7 @@ const ListNode = ({ id, data, selected }: NodeProps) => {
                 <div className="max-h-[200px] overflow-y-auto space-y-1.5 pr-1">
                   {localData.items.map((item: any, idx: number) => (
                     <div key={idx} className="flex items-center gap-1">
-                      <div className="flex-1 bg-gray-50 dark:bg-slate-900 border border-gray-100 dark:border-slate-700 rounded-md flex items-center px-2">
+                      <div className="flex-1 bg-gray-50 dark:bg-background border border-gray-100 dark:border-border rounded-md flex items-center px-2">
                         <GripVertical
                           size={10}
                           className="text-gray-300 mr-1"
@@ -176,7 +176,7 @@ const ListNode = ({ id, data, selected }: NodeProps) => {
                       </div>
                       <button
                         onClick={() => removeItem(idx)}
-                        className="p-1.5 text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded"
+                        className="p-1.5 text-gray-400 hover:text-red-700 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-red-900/20 rounded"
                       >
                         <Trash2 size={12} />
                       </button>
@@ -187,7 +187,7 @@ const ListNode = ({ id, data, selected }: NodeProps) => {
                 {localData.items.length < 10 && (
                   <button
                     onClick={addItem}
-                    className="w-full py-1.5 border border-dashed border-gray-300 dark:border-slate-600 text-gray-400 dark:text-slate-500 text-[10px] font-bold rounded-md flex items-center justify-center gap-1 hover:border-blue-500 hover:text-blue-500 hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-all"
+                    className="w-full py-1.5 border border-dashed border-gray-300 dark:border-border text-gray-400 dark:text-muted-foreground text-[10px] font-bold rounded-md flex items-center justify-center gap-1 hover:border-blue-500 hover:text-blue-500 hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-all"
                   >
                     <Plus size={12} /> ADD ITEM
                   </button>
@@ -196,7 +196,7 @@ const ListNode = ({ id, data, selected }: NodeProps) => {
 
               <button
                 onClick={handleSave}
-                className="w-full py-1.5 bg-blue-500 text-white text-[10px] font-bold rounded-md flex items-center justify-center gap-1 hover:bg-blue-600 transition-all active:scale-95"
+                className="w-full py-1.5 bg-blue-600 text-white text-[10px] font-bold rounded-md flex items-center justify-center gap-1 hover:bg-blue-700 transition-all active:scale-95"
               >
                 <Check size={12} /> SAVE CHANGES
               </button>
@@ -214,7 +214,7 @@ const ListNode = ({ id, data, selected }: NodeProps) => {
                 {data.items?.map((item: any, idx: number) => (
                   <div
                     key={idx}
-                    className="bg-white dark:bg-slate-800 dark:text-gray-300 border dark:border-slate-600 text-xs py-2 px-3 rounded-md shadow-sm text-gray-600 font-medium relative group/item hover:border-blue-200 transition-colors flex justify-between items-center"
+                    className="bg-white dark:bg-card dark:text-gray-300 border dark:border-border text-xs py-2 px-3 rounded-md shadow-sm text-gray-600 font-medium relative group/item hover:border-blue-200 transition-colors flex justify-between items-center"
                   >
                     <span className="truncate max-w-[140px]">{item.title}</span>
                     <Handle
@@ -226,7 +226,7 @@ const ListNode = ({ id, data, selected }: NodeProps) => {
                         right: "-5px",
                         transform: "translateY(-50%)",
                       }}
-                      className="w-2.5 h-2.5 bg-blue-500 border-2 border-white dark:border-slate-800 shadow-sm transition-transform group-hover/item:scale-125 z-20"
+                      className="w-2.5 h-2.5 bg-blue-500 border-2 border-white dark:border-border shadow-sm transition-transform group-hover/item:scale-125 z-20"
                     />
                   </div>
                 ))}
@@ -243,13 +243,13 @@ const ListNode = ({ id, data, selected }: NodeProps) => {
         <Handle
           type="target"
           position={Position.Top}
-          className="w-3 h-3 bg-gray-400 border-2 border-white dark:border-slate-900 shadow-sm z-20"
+          className="w-3 h-3 bg-gray-400 border-2 border-white dark:border-border shadow-sm z-20"
         />
         {(!data.items || data.items.length === 0) && (
           <Handle
             type="source"
             position={Position.Bottom}
-            className="w-3 h-3 bg-blue-500 border-2 border-white dark:border-slate-900 shadow-sm z-20"
+            className="w-3 h-3 bg-blue-500 border-2 border-white dark:border-border shadow-sm z-20"
           />
         )}
       </div>
@@ -257,9 +257,9 @@ const ListNode = ({ id, data, selected }: NodeProps) => {
       {showDeleteModal &&
         createPortal(
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-            <Card className="w-full max-w-md bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 shadow-xl">
+            <Card className="w-full max-w-md bg-white dark:bg-card border-gray-200 dark:border-border shadow-xl">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4">
-                <div className="flex items-center gap-2 text-red-500">
+                <div className="flex items-center gap-2 text-red-700 dark:text-red-400">
                   <AlertTriangle className="w-5 h-5" />
                   <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
                     Confirm Deletion

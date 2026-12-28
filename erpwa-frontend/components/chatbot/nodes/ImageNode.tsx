@@ -74,19 +74,19 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
     <>
       <div className="relative w-[200px]">
         <div
-          className={`shadow-xl rounded-xl overflow-hidden bg-white dark:bg-slate-800 border-2 transition-all duration-300 ${
+          className={`shadow-xl rounded-xl overflow-hidden bg-white dark:bg-card border-2 transition-all duration-300 ${
             selected
               ? "border-pink-500 shadow-[0_0_20px_rgba(236,72,153,0.5)] bg-pink-500/5"
               : "border-pink-500/30 shadow-[0_0_5px_rgba(236,72,153,0.1)] hover:border-pink-500/60 hover:shadow-[0_0_10px_rgba(236,72,153,0.2)]"
           }`}
         >
           {/* Node Header */}
-          <div className="bg-gray-50/80 dark:bg-slate-900/80 px-3 py-2 border-b border-gray-100 dark:border-slate-700 flex items-center justify-between rounded-t-xl">
+          <div className="bg-gray-50/80 dark:bg-background/80 px-3 py-2 border-b border-gray-100 dark:border-border flex items-center justify-between rounded-t-xl">
             <div className="flex items-center gap-2">
-              <div className="w-6 h-6 rounded-lg bg-pink-500 flex items-center justify-center text-white">
+              <div className="w-6 h-6 rounded-lg bg-pink-600 flex items-center justify-center text-white">
                 <ImageIcon size={12} />
               </div>
-              <span className="text-[10px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+              <span className="text-[10px] font-bold text-gray-500 dark:text-muted-foreground uppercase tracking-wider">
                 Image
               </span>
             </div>
@@ -100,7 +100,7 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
               </button>
               <button
                 onClick={handleDeleteClick}
-                className="p-1 px-2 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-md transition-colors"
+                className="p-1 px-2 hover:text-red-700 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-md transition-colors"
                 title="Delete Node"
               >
                 <Trash2 size={14} />
@@ -108,12 +108,12 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
             </div>
           </div>
 
-          <div className="p-3 bg-white dark:bg-slate-800 space-y-3">
+          <div className="p-3 bg-white dark:bg-card space-y-3">
             {isEditing ? (
               <div className="space-y-3 nodrag">
                 <input
                   type="text"
-                  className="w-full text-xs font-bold border-none bg-gray-50 dark:bg-slate-900 dark:text-gray-200 p-2 rounded-md focus:ring-1 focus:ring-pink-500 outline-none"
+                  className="w-full text-xs font-bold border-none bg-gray-50 dark:bg-background dark:text-gray-200 p-2 rounded-md focus:ring-1 focus:ring-pink-500 outline-none"
                   value={localData.label}
                   onChange={(e) =>
                     setLocalData({ ...localData, label: e.target.value })
@@ -123,7 +123,7 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
 
                 <div
                   onClick={() => setIsGalleryOpen(true)}
-                  className="relative aspect-video w-full rounded-md overflow-hidden bg-gray-100 dark:bg-slate-900 border-2 border-dashed border-gray-200 dark:border-slate-700 flex flex-col items-center justify-center cursor-pointer hover:border-primary/50 transition-colors group"
+                  className="relative aspect-video w-full rounded-md overflow-hidden bg-gray-100 dark:bg-background border-2 border-dashed border-gray-200 dark:border-border flex flex-col items-center justify-center cursor-pointer hover:border-primary/50 transition-colors group"
                 >
                   {localData.imageUrl ? (
                     <>
@@ -147,7 +147,7 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
                 </div>
 
                 <FormattedTextarea
-                  className="w-full text-xs border-none bg-gray-50 dark:bg-slate-900 dark:text-gray-200 p-2 rounded-md focus:ring-1 focus:ring-pink-500 outline-none min-h-[40px] resize-none"
+                  className="w-full text-xs border-none bg-gray-50 dark:bg-background dark:text-gray-200 p-2 rounded-md focus:ring-1 focus:ring-pink-500 outline-none min-h-[40px] resize-none"
                   value={localData.content}
                   onChange={(e) =>
                     setLocalData({ ...localData, content: e.target.value })
@@ -157,7 +157,7 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
 
                 <button
                   onClick={handleSave}
-                  className="w-full py-1.5 bg-primary text-white text-[10px] font-bold rounded-md flex items-center justify-center gap-1 hover:bg-primary/90 transition-all active:scale-95"
+                  className="w-full py-1.5 bg-primary text-primary-foreground text-[10px] font-bold rounded-md flex items-center justify-center gap-1 hover:bg-primary/90 transition-all active:scale-95"
                 >
                   <Check size={12} /> SAVE CHANGES
                 </button>
@@ -172,7 +172,7 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
                 </div>
 
                 {data.imageUrl ? (
-                  <div className="relative aspect-video w-full rounded-md overflow-hidden bg-gray-100 dark:bg-slate-900 border border-gray-100 dark:border-slate-700">
+                  <div className="relative aspect-video w-full rounded-md overflow-hidden bg-gray-100 dark:bg-background border border-gray-100 dark:border-border">
                     <img
                       src={data.imageUrl}
                       className="w-full h-full object-cover"
@@ -180,13 +180,13 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
                     />
                   </div>
                 ) : (
-                  <div className="aspect-video w-full rounded-md border-2 border-dashed border-gray-200 dark:border-slate-700 flex items-center justify-center bg-gray-50 dark:bg-slate-900 text-[10px] text-gray-400 italic">
+                  <div className="aspect-video w-full rounded-md border-2 border-dashed border-gray-200 dark:border-border flex items-center justify-center bg-gray-50 dark:bg-background text-[10px] text-gray-400 italic">
                     No image selected
                   </div>
                 )}
 
                 {data.content && (
-                  <div className="mt-2 text-[10px] text-gray-500 dark:text-gray-400 leading-snug italic line-clamp-2">
+                  <div className="mt-2 text-[10px] text-gray-500 dark:text-muted-foreground leading-snug italic line-clamp-2">
                     &quot;{data.content}&quot;
                   </div>
                 )}
@@ -203,21 +203,21 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
         <Handle
           type="target"
           position={Position.Top}
-          className="w-3 h-3 bg-gray-400 border-2 border-white dark:border-slate-900 shadow-sm"
+          className="w-3 h-3 bg-gray-400 border-2 border-white dark:border-border shadow-sm"
         />
         <Handle
           type="source"
           position={Position.Bottom}
-          className="w-3 h-3 bg-pink-500 border-2 border-white dark:border-slate-900 shadow-sm"
+          className="w-3 h-3 bg-pink-500 border-2 border-white dark:border-border shadow-sm"
         />
       </div>
 
       {showDeleteModal &&
         createPortal(
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-            <Card className="w-full max-w-md bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 shadow-xl">
+            <Card className="w-full max-w-md bg-white dark:bg-card border-gray-200 dark:border-border shadow-xl">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4">
-                <div className="flex items-center gap-2 text-red-500">
+                <div className="flex items-center gap-2 text-red-700 dark:text-red-400">
                   <AlertTriangle className="w-5 h-5" />
                   <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
                     Confirm Deletion

@@ -228,7 +228,7 @@ export default function ChatFooter({
                 type="button"
                 whileTap={{ scale: 0.96 }}
                 onClick={onSendTemplate}
-                className="bg-primary text-white px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg font-medium text-xs sm:text-sm whitespace-nowrap"
+                className="bg-primary text-primary-foreground px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg font-medium text-xs sm:text-sm whitespace-nowrap"
               >
                 <span className="hidden sm:inline">Send Template</span>
                 <span className="sm:hidden">Template</span>
@@ -239,7 +239,7 @@ export default function ChatFooter({
                 whileTap={{ scale: 0.92 }}
                 onClick={send}
                 aria-label="Send"
-                className="bg-primary text-white p-2 sm:p-2.5 rounded-full"
+                className="bg-primary text-primary-foreground p-2 sm:p-2.5 rounded-full"
               >
                 <Send className="w-4 h-4 sm:w-5 sm:h-5" />
               </motion.button>

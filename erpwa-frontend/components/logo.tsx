@@ -57,6 +57,11 @@ const LogoStyles = () => (
                 fill: #e0d1d1ff;
               }
 
+              /* On white paper, such as a receipt, keep the light mode logo */
+              html.dark .force-light .navy { fill: #23284e; }
+              html.dark .force-light .logo-stroke { stroke: white; }
+              html.dark .force-light .text-erp { fill: #000000; }
+
               .text-ps-dark {
                 font-family: "Montserrat", sans-serif;
                 font-weight: 600;

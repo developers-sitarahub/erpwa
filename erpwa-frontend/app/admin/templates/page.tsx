@@ -910,20 +910,20 @@ export default function TemplatesPage() {
       case "approved":
       case "published":
         return (
-          <Badge className="bg-green-500/10 text-green-600 border-green-200/50 px-2 py-0.5 text-[10px] uppercase tracking-wider backdrop-blur-sm">
+          <Badge className="bg-green-500/10 text-green-800 dark:text-green-400 border-green-200/50 px-2 py-0.5 text-[10px] uppercase tracking-wider backdrop-blur-sm">
             {s === "published" ? "Published" : "Approved"}
           </Badge>
         );
       case "rejected":
       case "deprecated":
         return (
-          <Badge className="bg-red-500/10 text-red-600 border-red-200/50 px-2 py-0.5 text-[10px] uppercase tracking-wider backdrop-blur-sm">
+          <Badge className="bg-red-500/10 text-red-800 dark:text-red-400 border-red-200/50 px-2 py-0.5 text-[10px] uppercase tracking-wider backdrop-blur-sm">
             {s === "deprecated" ? "Deprecated" : "Rejected"}
           </Badge>
         );
       case "pending":
         return (
-          <Badge className="bg-yellow-500/10 text-yellow-600 border-yellow-200/50 px-2 py-0.5 text-[10px] uppercase tracking-wider backdrop-blur-sm">
+          <Badge className="bg-yellow-500/10 text-yellow-800 dark:text-yellow-400 border-yellow-200/50 px-2 py-0.5 text-[10px] uppercase tracking-wider backdrop-blur-sm">
             Pending
           </Badge>
         );
@@ -978,7 +978,7 @@ export default function TemplatesPage() {
               Message Templates
             </h1>
             <div className="flex items-center gap-3 mt-2">
-              <p className="text-sm text-muted-foreground/80 max-w-lg leading-relaxed">
+              <p className="text-sm text-muted-foreground max-w-lg leading-relaxed">
                 Create and manage your WhatsApp templates. Approved templates can
                 be used for bulk marketing and utility messaging.
               </p>
@@ -997,7 +997,7 @@ export default function TemplatesPage() {
           <div className="flex gap-3">
             <Button
               onClick={openCreateModal}
-              className="shadow-lg shadow-green-500/20 bg-green-600 hover:bg-green-700 text-white transition-all hover:scale-105 active:scale-95"
+              className="whitespace-nowrap shadow-lg bg-primary hover:bg-primary/90 text-primary-foreground transition-all hover:scale-105 active:scale-95"
             >
               <Plus className="w-4 h-4 mr-2" /> Standard Template
             </Button>
@@ -1006,7 +1006,7 @@ export default function TemplatesPage() {
                 setSelectedTemplate(null);
                 setShowCatalogModal(true);
               }}
-              className="shadow-lg shadow-blue-500/20 bg-blue-600 hover:bg-blue-700 text-white transition-all hover:scale-105 active:scale-95"
+              className="shadow-lg bg-primary hover:bg-primary/90 text-primary-foreground transition-all hover:scale-105 active:scale-95"
             >
               <ShoppingBag className="w-4 h-4 mr-2" /> Catalog Template
             </Button>
@@ -1170,7 +1170,7 @@ export default function TemplatesPage() {
                             {t.isMetaOnly ? (
                               <Badge
                                 variant="outline"
-                                className="border-blue-200 bg-blue-50 text-blue-700 text-[10px]"
+                                className="border-blue-200 bg-blue-50 text-blue-800 text-[10px]"
                               >
                                 Meta
                               </Badge>
@@ -1192,10 +1192,10 @@ export default function TemplatesPage() {
                           >
                             {t.category}
                           </Badge>
-                          <span className="text-[10px] text-muted-foreground/60">
+                          <span className="text-[10px] text-muted-foreground">
                             •
                           </span>
-                          <span className="text-[10px] text-muted-foreground/60">
+                          <span className="text-[10px] text-muted-foreground">
                             {t.languages[0]?.language}
                           </span>
                         </div>
@@ -1269,9 +1269,9 @@ export default function TemplatesPage() {
                             className={cn(
                               "flex-1 h-8 text-xs font-bold transition-all",
                               t.status === "draft"
-                                ? "text-blue-600 bg-blue-500/5 hover:bg-blue-500/10"
+                                ? "text-blue-800 dark:text-blue-400 bg-blue-500/5 hover:bg-blue-500/10"
                                 : t.status === "approved"
-                                  ? "text-green-600 bg-green-500/5 hover:bg-green-500/10"
+                                  ? "text-green-800 dark:text-green-400 bg-green-500/5 hover:bg-green-500/10"
                                   : "text-muted-foreground bg-muted/30 hover:bg-muted/50",
                             )}
                             onClick={(e) => {
@@ -1319,7 +1319,7 @@ export default function TemplatesPage() {
                           <Button
                             variant="ghost"
                             size="sm"
-                            className="flex-1 h-8 text-xs font-bold text-red-500/80 bg-red-500/5 hover:text-red-600 hover:bg-red-500/10 transition-all font-bold"
+                            className="flex-1 h-8 text-xs font-bold text-red-800 dark:text-red-400 bg-red-500/5 hover:text-red-700 dark:hover:text-red-300 hover:bg-red-500/10 transition-all font-bold"
                             onClick={(e) => handleDelete(t, e)}
                             disabled={!!deleting}
                           >
@@ -1467,7 +1467,7 @@ export default function TemplatesPage() {
               <div className="p-5 border-b border-border/50 flex justify-between items-center bg-muted/10">
                 <div>
                   <h2 className="text-lg font-bold flex items-center gap-2">
-                    <Send className="w-4 h-4 text-green-600" />
+                    <Send className="w-4 h-4 text-green-700 dark:text-green-400" />
                     Send Message
                   </h2>
                   <p className="text-xs text-muted-foreground">
@@ -1863,7 +1863,7 @@ export default function TemplatesPage() {
                   Cancel
                 </Button>
                 <Button
-                  className="bg-green-600 hover:bg-green-700 text-white min-w-[150px] shadow-lg shadow-green-500/20"
+                  className="bg-primary hover:bg-primary/90 text-primary-foreground min-w-[150px] shadow-lg"
                   onClick={handleSend}
                   disabled={sending}
                 >
@@ -1899,7 +1899,7 @@ export default function TemplatesPage() {
                   <h2 className="text-lg font-bold">
                     {editId ? "Edit Template" : "New Template"}
                   </h2>
-                  <p className="text-xs text-muted-foreground/80">
+                  <p className="text-xs text-muted-foreground">
                     Design your WhatsApp message layout
                   </p>
                 </div>
@@ -1940,7 +1940,7 @@ export default function TemplatesPage() {
                         <div className="space-y-1.5">
                           <label className="text-xs font-medium">
                             Template Name{" "}
-                            <span className="text-red-500">*</span>
+                            <span className="text-red-700 dark:text-red-400">*</span>
                           </label>
                           <Input
                             placeholder="e.g. welcome_discount"
@@ -2121,7 +2121,7 @@ export default function TemplatesPage() {
                                     <Button
                                       variant="ghost"
                                       size="icon"
-                                      className="w-4 h-4 rounded-full ml-1 text-muted-foreground hover:text-red-500"
+                                      className="w-4 h-4 rounded-full ml-1 text-muted-foreground hover:text-red-700 dark:hover:text-red-300"
                                       onClick={(e) => {
                                         e.stopPropagation();
                                         setHeaderFile(null);
@@ -2152,7 +2152,7 @@ export default function TemplatesPage() {
                           <div className="flex justify-between items-center">
                             <label className="text-xs font-medium">
                               Body Message{" "}
-                              <span className="text-red-500">*</span>
+                              <span className="text-red-700 dark:text-red-400">*</span>
                             </label>
                             <div className="flex gap-1">
                               {(
@@ -2256,7 +2256,7 @@ export default function TemplatesPage() {
 
                       <div className="pl-8 space-y-3">
                         {buttons.length === 0 && (
-                          <div className="text-center py-6 text-xs text-muted-foreground/60 border border-dashed border-border/60 rounded-lg bg-muted/5">
+                          <div className="text-center py-6 text-xs text-muted-foreground border border-dashed border-border/60 rounded-lg bg-muted/5">
                             No buttons added yet. Add up to 3 buttons.
                           </div>
                         )}
@@ -2312,7 +2312,7 @@ export default function TemplatesPage() {
                               variant="ghost"
                               size="icon"
                               onClick={() => removeButton(idx)}
-                              className="text-muted-foreground hover:text-red-500 h-6 w-6 rounded hover:bg-red-50"
+                              className="text-muted-foreground hover:text-red-700 dark:hover:text-red-300 h-6 w-6 rounded hover:bg-red-50"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </Button>
@@ -2460,7 +2460,7 @@ export default function TemplatesPage() {
                   Cancel
                 </Button>
                 <Button
-                  className="bg-green-600 hover:bg-green-700 text-white min-w-[150px] shadow-lg shadow-green-500/20"
+                  className="bg-primary hover:bg-primary/90 text-primary-foreground min-w-[150px] shadow-lg"
                   onClick={handleCreateSubmit}
                   disabled={isCreating}
                 >

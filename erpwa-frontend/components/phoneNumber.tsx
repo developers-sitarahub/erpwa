@@ -47,7 +47,7 @@ export function CountryFlag({
           <span
             role="tooltip"
             style={tooltip}
-            className="pointer-events-none fixed z-[200] rounded-md bg-black/90 px-2.5 py-1.5 text-xs font-medium text-white shadow-xl dark:border dark:border-slate-700 dark:bg-slate-800"
+            className="pointer-events-none fixed z-[200] rounded-md bg-black/90 px-2.5 py-1.5 text-xs font-medium text-white shadow-xl dark:border dark:border-border dark:bg-card"
           >
             {countryName}
           </span>,

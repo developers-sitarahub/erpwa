@@ -209,7 +209,7 @@ export default function GalleryModal({
           </h2>
           <button
             onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 dark:text-muted-foreground dark:hover:text-foreground p-1 hover:bg-gray-100 dark:hover:bg-muted/50 rounded-full transition"
+            className="text-gray-500 hover:text-gray-600 dark:text-muted-foreground dark:hover:text-foreground p-1 hover:bg-gray-100 dark:hover:bg-muted/50 rounded-full transition"
           >
             <X size={24} />
           </button>

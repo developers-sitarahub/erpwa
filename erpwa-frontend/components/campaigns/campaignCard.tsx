@@ -41,14 +41,14 @@ export default function CampaignCard({
   const pathname = usePathname();
 
   const statusColors: Record<Campaign["status"], string> = {
-    draft: "bg-gray-500/10 text-gray-500 border-gray-500/20",
-    active: "bg-green-500/10 text-green-500 border-green-500/20",
-    completed: "bg-blue-500/10 text-blue-500 border-blue-500/20",
-    paused: "bg-yellow-500/10 text-yellow-500 border-yellow-500/20",
-    scheduled: "bg-purple-500/10 text-purple-500 border-purple-500/20",
-    pending: "bg-orange-500/10 text-orange-500 border-orange-500/20",
-    failed: "bg-red-500/10 text-red-500 border-red-500/20",
-    stopped: "bg-gray-500/10 text-gray-500 border-gray-500/20",
+    draft: "bg-gray-500/10 text-muted-foreground border-gray-500/20",
+    active: "bg-green-500/10 text-green-800 dark:text-green-400 border-green-500/20",
+    completed: "bg-blue-500/10 text-blue-800 dark:text-blue-400 border-blue-500/20",
+    paused: "bg-yellow-500/10 text-yellow-800 dark:text-yellow-400 border-yellow-500/20",
+    scheduled: "bg-purple-500/10 text-purple-800 dark:text-purple-400 border-purple-500/20",
+    pending: "bg-orange-500/10 text-orange-800 dark:text-orange-400 border-orange-500/20",
+    failed: "bg-red-500/10 text-red-800 dark:text-red-400 border-red-500/20",
+    stopped: "bg-gray-500/10 text-muted-foreground border-gray-500/20",
   };
 
   let Icon = ImageIcon;
@@ -161,15 +161,15 @@ export default function CampaignCard({
                 <div className="flex gap-3 text-xs">
                   {campaign.status === "pending" ? (
                     <>
-                      <span className="text-orange-500 flex items-center gap-1">
+                      <span className="text-orange-700 dark:text-orange-400 flex items-center gap-1">
                         <span className="inline-block animate-bounce">⏳</span> In Queue
                       </span>
                       <span className="text-muted-foreground">0 sent / {total} total</span>
                     </>
                   ) : (
                     <>
-                      <span className="text-green-500">✓ {sent} sent</span>
-                      {failed > 0 && <span className="text-red-500">✗ {failed} failed</span>}
+                      <span className="text-green-700 dark:text-green-400">✓ {sent} sent</span>
+                      {failed > 0 && <span className="text-red-700 dark:text-red-400">✗ {failed} failed</span>}
                       {cancelled > 0 && (
                         <span className="text-muted-foreground">{cancelled} not sent</span>
                       )}
@@ -180,7 +180,7 @@ export default function CampaignCard({
               </div>
             ) : (
               <div className="w-full h-full flex items-center justify-center">
-                <p className="text-xs text-muted-foreground/50 italic">
+                <p className="text-xs text-muted-foreground italic">
                   {campaign.status === "draft" ? "Not started" : "Preparing..."}
                 </p>
               </div>
@@ -219,7 +219,7 @@ export default function CampaignCard({
               type="button"
               onClick={handleStop}
               disabled={stopping}
-              className="w-full flex items-center justify-center gap-2 px-4 py-2 rounded-lg border border-red-500/30 text-sm font-medium text-red-600 hover:bg-red-500/10 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              className="w-full flex items-center justify-center gap-2 px-4 py-2 rounded-lg border border-red-500/30 text-sm font-medium text-red-700 dark:text-red-400 hover:bg-red-500/10 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
               <CircleStop className="w-4 h-4" />
               {stopping ? "Stopping..." : "Stop campaign"}

@@ -46,7 +46,7 @@ function UsageBar({ current, limit, label, icon }: { current: number; limit: num
           {icon}
           {label}
         </span>
-        <span className={`font-semibold tabular-nums ${isFull ? "text-destructive" : isWarning ? "text-amber-500" : "text-foreground"}`}>
+        <span className={`font-semibold tabular-nums ${isFull ? "text-destructive" : isWarning ? "text-amber-700 dark:text-amber-400" : "text-foreground"}`}>
           {current.toLocaleString()} / {formatLimit(limit)}
         </span>
       </div>
@@ -81,11 +81,11 @@ export default function AdminSettings() {
 
   const planColorMap: Record<string, string> = {
     Free: "from-slate-500 to-slate-700",
-    Basic: "from-blue-500 to-blue-700",
+    Basic: "from-emerald-700 to-emerald-900",
     Unlimited: "from-amber-500 to-orange-600",
     Custom: "from-amber-500 to-orange-600",
   };
-  const planColor = plan ? (planColorMap[plan.name] || "from-primary to-primary/70") : "from-slate-500 to-slate-700";
+  const planColor = plan ? (planColorMap[plan.name] || "from-emerald-700 to-emerald-900") : "from-slate-500 to-slate-700";
 
   return (
     <div className="p-8 space-y-8 max-w-3xl">
@@ -193,7 +193,7 @@ export default function AdminSettings() {
                   { label: `${formatLimit(plan.formLimit)} Forms`, icon: <BarChart3 className="w-3 h-3" /> },
                 ].map((f, i) => (
                   <div key={i} className="flex items-center gap-2 text-xs text-muted-foreground">
-                    <CheckCircle className="w-3.5 h-3.5 text-green-500 shrink-0" />
+                    <CheckCircle className="w-3.5 h-3.5 text-green-700 dark:text-green-400 shrink-0" />
                     <span>{f.label}</span>
                   </div>
                 ))}

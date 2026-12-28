@@ -45,7 +45,7 @@ export default function ImagePicker({
                                 setSelectedGalleryImages([]); // reset DB gallery selection
                             }}
                             className={`flex-1 py-2 rounded-lg text-sm ${imageMode === "single"
-                                ? "bg-primary text-white"
+                                ? "bg-primary text-primary-foreground"
                                 : "bg-muted"
                                 }`}
                         >
@@ -58,7 +58,7 @@ export default function ImagePicker({
                                 setSelectedGalleryImages([]); // reset DB gallery selection
                             }}
                             className={`flex-1 py-2 rounded-lg text-sm ${imageMode === "bulk"
-                                ? "bg-primary text-white"
+                                ? "bg-primary text-primary-foreground"
                                 : "bg-muted"
                                 }`}
                         >

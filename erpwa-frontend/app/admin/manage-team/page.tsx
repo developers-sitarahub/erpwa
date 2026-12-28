@@ -218,7 +218,7 @@ export default function ManageTeam() {
       <div className="flex flex-col gap-4 p-2">
         <div className="flex items-start gap-3">
           <div className="flex-shrink-0">
-            <svg className="w-10 h-10 text-red-600 dark:text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <svg className="w-10 h-10 text-red-700 dark:text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
             </svg>
           </div>
@@ -396,11 +396,11 @@ export default function ManageTeam() {
                         </td>
                         <td className="py-4 px-4 md:px-6">
                           {member.activatedAt ? (
-                            <Badge className="bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 border-green-200 dark:border-green-800">
+                            <Badge className="bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 border-green-200 dark:border-green-800">
                               ✅ Activated
                             </Badge>
                           ) : (
-                            <Badge variant="outline" className="text-amber-600 dark:text-amber-400 border-amber-300 dark:border-amber-700">
+                            <Badge variant="outline" className="text-amber-700 dark:text-amber-400 border-amber-300 dark:border-amber-700">
                               ⏳ Pending Setup
                             </Badge>
                           )}
@@ -422,7 +422,7 @@ export default function ManageTeam() {
                                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
                                   <span className="relative inline-flex rounded-full h-3 w-3 bg-green-500"></span>
                                 </span>
-                                <span className="text-green-600 font-medium text-sm">Online</span>
+                                <span className="text-green-700 dark:text-green-400 font-medium text-sm">Online</span>
                               </>
                             ) : (
                               <>
@@ -500,7 +500,7 @@ export default function ManageTeam() {
                             onClick={() => setCurrentPage(page)}
                             variant={page === currentPage ? "primary" : "outline"}
                             className={`transition-all duration-200 font-semibold min-w-10 ${page === currentPage
-                              ? "bg-primary hover:bg-primary/90 text-white shadow-lg"
+                              ? "bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg"
                               : "bg-secondary border-border text-foreground hover:bg-muted/70"
                               }`}
                           >

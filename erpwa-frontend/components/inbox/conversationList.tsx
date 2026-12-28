@@ -51,7 +51,7 @@ const ConversationRow = memo(function ConversationRow({
     >
       <div className="flex items-start gap-3">
         <div className="relative flex-shrink-0">
-          <div className="w-12 h-12 rounded-full bg-gradient-to-br from-primary to-primary/70 flex items-center justify-center text-white font-semibold text-lg">
+          <div className="w-12 h-12 rounded-full bg-accent flex items-center justify-center text-accent-foreground font-semibold text-lg">
             {conv.companyName?.replace(/^\+/, "").charAt(0)?.toUpperCase() || "?"}
           </div>
         </div>
@@ -87,7 +87,7 @@ const ConversationRow = memo(function ConversationRow({
             </div>
 
             {isUnread(conv) && (
-              <span className="ml-2 min-w-[20px] h-5 px-2 rounded-full bg-primary text-white text-xs flex items-center justify-center">
+              <span className="ml-2 min-w-[20px] h-5 px-2 rounded-full bg-primary text-primary-foreground text-xs flex items-center justify-center">
                 {conv.unreadCount}
               </span>
             )}
@@ -389,7 +389,7 @@ export default function ConversationList({
                     whileTap={{ scale: isCreating ? 1 : 0.95 }}
                     onClick={handleStartChat}
                     disabled={isCreating}
-                    className="flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-lg text-sm font-medium hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-lg text-sm font-medium hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {isCreating ? (
                       <>

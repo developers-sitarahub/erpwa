@@ -453,13 +453,13 @@ export default function RegisterPage() {
 
               <div className="w-full bg-muted/50 border border-border rounded-lg p-4 space-y-3 text-left">
                 <div className="flex items-center gap-3">
-                  <CheckCircle2 className="w-5 h-5 text-green-500 shrink-0" />
+                  <CheckCircle2 className="w-5 h-5 text-green-700 dark:text-green-400 shrink-0" />
                   <span className="text-sm text-foreground">
                     Identity verified
                   </span>
                 </div>
                 <div className="flex items-center gap-3">
-                  <CheckCircle2 className="w-5 h-5 text-green-500 shrink-0" />
+                  <CheckCircle2 className="w-5 h-5 text-green-700 dark:text-green-400 shrink-0" />
                   <span className="text-sm text-foreground">
                     Business information saved
                   </span>

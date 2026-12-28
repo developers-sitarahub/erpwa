@@ -163,7 +163,7 @@ export default function RequestedVendorsPage() {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-full bg-amber-500/15 flex items-center justify-center">
-            <Clock className="h-5 w-5 text-amber-500" />
+            <Clock className="h-5 w-5 text-amber-700 dark:text-amber-400" />
           </div>
           <div>
             <h1 className="text-2xl font-bold text-foreground">
@@ -238,7 +238,7 @@ export default function RequestedVendorsPage() {
                   <td className="px-5 py-4">
                     <div className="flex items-center gap-3">
                       <div className="w-8 h-8 rounded-full bg-amber-500/10 flex items-center justify-center shrink-0">
-                        <Store className="h-4 w-4 text-amber-500" />
+                        <Store className="h-4 w-4 text-amber-700 dark:text-amber-400" />
                       </div>
                       <span className="font-semibold text-foreground">
                         {v.name}
@@ -290,7 +290,7 @@ export default function RequestedVendorsPage() {
                     </span>
                   </td>
                   <td className="px-5 py-4">
-                    <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium bg-amber-500/10 text-amber-500">
+                    <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium bg-amber-500/10 text-amber-800 dark:text-amber-400">
                       <Clock className="h-3 w-3" />
                       {STATUS_LABELS[v.owner?.onboardingStatus ?? "pending"] ??
                         "Pending"}
@@ -334,7 +334,7 @@ export default function RequestedVendorsPage() {
             <div className="flex items-center justify-between px-6 py-4 border-b border-border bg-muted/10">
               <div className="flex items-center gap-3">
                 <div className="w-9 h-9 rounded-full bg-amber-500/15 flex items-center justify-center">
-                  <Store className="h-4 w-4 text-amber-500" />
+                  <Store className="h-4 w-4 text-amber-700 dark:text-amber-400" />
                 </div>
                 <div>
                   <h2 className="font-bold text-foreground text-base">
@@ -368,7 +368,7 @@ export default function RequestedVendorsPage() {
               ) : regData ? (
                 <>
                   {regData._fallback && (
-                    <div className="flex items-center gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-500">
+                    <div className="flex items-center gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-800 dark:text-amber-400">
                       <AlertCircle className="h-3.5 w-3.5 shrink-0" />
                       This vendor registered before the new system — showing
                       data from profile records.
@@ -426,7 +426,7 @@ export default function RequestedVendorsPage() {
                   {/* Onboarding Status */}
                   <Section number="✓" title="Onboarding Status">
                     <div className="px-4 py-3 flex items-center gap-3">
-                      <span className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold bg-amber-500/10 text-amber-500 border border-amber-500/20">
+                      <span className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold bg-amber-500/10 text-amber-800 dark:text-amber-400 border border-amber-500/20">
                         <Clock className="h-3.5 w-3.5" />
                         {STATUS_LABELS[
                           selectedVendor.owner?.onboardingStatus ?? "pending"
@@ -444,7 +444,7 @@ export default function RequestedVendorsPage() {
                       <span
                         className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
                           selectedVendor.whatsappStatus === "connected"
-                            ? "bg-green-500/10 text-green-500 border border-green-500/20"
+                            ? "bg-green-500/10 text-green-800 dark:text-green-400 border border-green-500/20"
                             : "bg-muted text-muted-foreground border border-border"
                         }`}
                       >
@@ -467,7 +467,7 @@ export default function RequestedVendorsPage() {
               <button
                 onClick={() => handleActivate(selectedVendor)}
                 disabled={activatingId === selectedVendor.id || regLoading}
-                className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-green-600 hover:bg-green-500 text-white font-semibold text-sm transition disabled:opacity-60 disabled:cursor-not-allowed shadow-lg shadow-green-900/20"
+                className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-sm transition disabled:opacity-60 disabled:cursor-not-allowed shadow-lg shadow-green-900/20"
               >
                 {activatingId === selectedVendor.id ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -503,7 +503,7 @@ function Section({
   return (
     <section>
       <div className="flex items-center gap-2 mb-3">
-        <div className="w-5 h-5 rounded-full bg-primary/20 flex items-center justify-center text-[10px] font-bold text-primary">
+        <div className="w-5 h-5 rounded-full bg-accent flex items-center justify-center text-[10px] font-bold text-accent-foreground">
           {number}
         </div>
         <h3 className="text-sm font-semibold text-foreground uppercase tracking-wider">

@@ -2,140 +2,109 @@
 @import "tw-animate-css";
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Light Mode - "Google / Gmail" Theme - Clean, Soft & Familiar */
+/* Light mode. The same green is the main colour in both modes. */
 :root {
-  --background: #f6f8fc;
-  /* Gmail's soft blue-gray background */
-  --foreground: #1f1f1f;
-  /* Almost black text - Google Standard */
-
+  color-scheme: light;
+  --background: #f4f6f9;
+  --foreground: #17202e;
   --card: #ffffff;
-  /* Pure White Surface */
-  --card-foreground: #1f1f1f;
-
+  --card-foreground: #17202e;
   --popover: #ffffff;
-  --popover-foreground: #1f1f1f;
-
-  /* Primary - Google Blue */
-  --primary: #0b57d0;
-  /* Verified Google Primary Blue */
+  --popover-foreground: #17202e;
+  --primary: #0a7254;
   --primary-foreground: #ffffff;
-
-  /* Secondary - Surface Variant */
-  --secondary: #e8f0fe;
-  /* Very light blue background used in Gmail selection */
-  --secondary-foreground: #0b57d0;
-  /* Blue text on secondary */
-
-  /* Muted */
-  --muted: #f0f2f5;
-  --muted-foreground: #444746;
-  /* Google Gray 700 */
-
-  /* Accent - Selection */
-  --accent: #d3e3fd;
-  /* Google Blue 100 */
-  --accent-foreground: #041e49;
-  /* Google Blue 900 */
-
+  --secondary: #e9edf3;
+  --secondary-foreground: #17202e;
+  --muted: #eef1f6;
+  --muted-foreground: #566174;
+  --accent: #e0f4ec;
+  --accent-foreground: #0a6249;
   --destructive: #b3261e;
-  /* Material Design Error Red */
   --destructive-foreground: #ffffff;
-
-  --border: #e5e7eb;
-  /* Gray 200 - Faint but defined */
+  --border: #dfe4ec;
   --input: #ffffff;
-  /* Pure White inputs */
-  --ring: #0b57d0;
-
-  /* Google Brand Colors for Charts */
-  --chart-1: #4285f4;
-  /* Google Blue */
-  --chart-2: #ea4335;
-  /* Google Red */
-  --chart-3: #fbbc04;
-  /* Google Yellow */
-  --chart-4: #34a853;
-  /* Google Green */
-  --chart-5: #a8c7fa;
-  /* Light Blue */
-
+  --ring: #0a7254;
+  --chart-1: #0a7254;
+  --chart-2: #3b6fd4;
+  --chart-3: #c77d0a;
+  --chart-4: #8a4fc2;
+  --chart-5: #cf4450;
   --radius: 0.75rem;
-  /* Slightly more rounded like Material 3 */
-
-  /* Sidebar - Light Surface */
-  --sidebar: #f6f8fc;
-  /* Matches background */
-  --sidebar-foreground: #444746;
-  /* Gray text */
-  --sidebar-primary: #c2e7ff;
-  /* Active item background - Light Blue */
-  --sidebar-primary-foreground: #001d35;
-  /* Active item text - Deep Blue */
-  --sidebar-accent: #e1e3e1;
-  /* Hover state */
-  --sidebar-accent-foreground: #1f1f1f;
-  --sidebar-border: #727d8c;
-  /* Slate 500 - Clearly visible separator */
-  --sidebar-ring: #0b57d0;
-
-  /* WhatsApp Colors */
+  --sidebar: #ffffff;
+  --sidebar-foreground: #566174;
+  --sidebar-primary: #e0f4ec;
+  --sidebar-primary-foreground: #0a6249;
+  --sidebar-accent: #eef1f6;
+  --sidebar-accent-foreground: #17202e;
+  --sidebar-border: #dfe4ec;
+  --sidebar-ring: #0a7254;
   --wa-chat-bg: #efeae2;
   --wa-inbound: #ffffff;
   --wa-outbound: #d9fdd3;
-  --wa-date: #667781;
-
-  /* Page Accents - Clean Google Palette */
-  --page-leads: #34a853;
-  /* Green */
-  --page-categories: #fbbc04;
-  /* Yellow */
-  --page-gallery: #ea4335;
-  /* Red */
-  --page-templates: #4285f4;
-  /* Blue */
-  --page-settings: #5f6368;
-  /* Gray */
+  --wa-date: #566174;
+  --notice: #fff3d1;
+  --notice-foreground: #734700;
+  --notice-closed: #fde4e1;
+  --notice-closed-foreground: #8c1d18;
+  --scrollbar: #c3cad6;
+  --scrollbar-hover: #97a2b4;
+  --page-leads: #0a7254;
+  --page-categories: #c77d0a;
+  --page-gallery: #cf4450;
+  --page-templates: #3b6fd4;
+  --page-settings: #566174;
 }
 
-/* Enhanced dark mode */
+/* Dark mode. Each surface is one step lighter than the one behind it. */
 .dark {
-  --background: #16213e;
-  --foreground: #e8e8e8;
-  --card: #1a1a2e;
-  --card-foreground: #eaeaea;
-  --popover: oklch(0.145 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: #00d9a5;
-  --primary-foreground: #0f0f1a;
-  --secondary: #2a2a4a;
-  --secondary-foreground: #a5b4fc;
-  --muted: #252545;
-  --muted-foreground: #a0a0b0;
-  --accent: #818cf8;
-  --accent-foreground: #0f0f1a;
+  color-scheme: dark;
+  --background: #10151d;
+  --foreground: #e6eaf0;
+  --card: #171d27;
+  --card-foreground: #e6eaf0;
+  --popover: #1c2430;
+  --popover-foreground: #e6eaf0;
+  --primary: #3ecf9f;
+  --primary-foreground: #05231a;
+  --secondary: #222b39;
+  --secondary-foreground: #e6eaf0;
+  --muted: #222b39;
+  --muted-foreground: #9ca8b9;
+  --accent: #14372e;
+  --accent-foreground: #7fe3c2;
   --destructive: #f87171;
-  --destructive-foreground: #0f0f1a;
-  --border: #2d2d50;
-  --input: #1e1e38;
-  --ring: #818cf8;
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: #0f0f23;
-  --sidebar-foreground: #e8e8e8;
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(0.269 0 0);
-  --sidebar-ring: oklch(0.439 0 0);
-  --wa-chat-bg: #0b141a;
-  --wa-inbound: #202c33;
-  --wa-outbound: #005c4b;
-  --wa-date: #1f2c34;
+  --destructive-foreground: #2b0909;
+  --border: #2a3342;
+  --input: #1c2430;
+  --ring: #3ecf9f;
+  --chart-1: #3ecf9f;
+  --chart-2: #7aa7ff;
+  --chart-3: #f0b454;
+  --chart-4: #c39bf0;
+  --chart-5: #f58a92;
+  --sidebar: #0c1017;
+  --sidebar-foreground: #9ca8b9;
+  --sidebar-primary: #14372e;
+  --sidebar-primary-foreground: #7fe3c2;
+  --sidebar-accent: #1c2430;
+  --sidebar-accent-foreground: #e6eaf0;
+  --sidebar-border: #2a3342;
+  --sidebar-ring: #3ecf9f;
+  --wa-chat-bg: #0d131a;
+  --wa-inbound: #222b39;
+  --wa-outbound: #134d41;
+  --wa-date: #b9cdc7;
+  --notice: #33290f;
+  --notice-foreground: #f0cd7a;
+  --notice-closed: #3a1a1c;
+  --notice-closed-foreground: #f9b4b4;
+  --scrollbar: #364154;
+  --scrollbar-hover: #4b5870;
+  --page-leads: #3ecf9f;
+  --page-categories: #f0b454;
+  --page-gallery: #f58a92;
+  --page-templates: #7aa7ff;
+  --page-settings: #9ca8b9;
 }
 
 @theme inline {
@@ -179,6 +148,10 @@
   --color-wa-inbound: var(--wa-inbound);
   --color-wa-outbound: var(--wa-outbound);
   --color-wa-date: var(--wa-date);
+  --color-notice: var(--notice);
+  --color-notice-foreground: var(--notice-foreground);
+  --color-notice-closed: var(--notice-closed);
+  --color-notice-closed-foreground: var(--notice-closed-foreground);
   --color-page-leads: var(--page-leads);
   --color-page-categories: var(--page-categories);
   --color-page-gallery: var(--page-gallery);
@@ -210,7 +183,19 @@
 @layer base {
   * {
     border-color: var(--border);
-    outline-color: rgba(var(--ring), 0.5);
+    outline-color: color-mix(in srgb, var(--ring) 50%, transparent);
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  [role="button"]:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: var(--accent);
+    color: var(--accent-foreground);
   }
 
   body {
@@ -317,7 +302,7 @@ input[type="password"]::-ms-clear {
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: #cbd5e1 transparent;
+  scrollbar-color: var(--scrollbar) transparent;
 }
 
 *::-webkit-scrollbar {
@@ -330,24 +315,12 @@ input[type="password"]::-ms-clear {
 }
 
 *::-webkit-scrollbar-thumb {
-  background-color: #cbd5e1;
+  background-color: var(--scrollbar);
   border-radius: 3px;
 }
 
 *::-webkit-scrollbar-thumb:hover {
-  background-color: #94a3b8;
-}
-
-.dark * {
-  scrollbar-color: #3d3d60 transparent;
-}
-
-.dark *::-webkit-scrollbar-thumb {
-  background-color: #3d3d60;
-}
-
-.dark *::-webkit-scrollbar-thumb:hover {
-  background-color: #4d4d70;
+  background-color: var(--scrollbar-hover);
 }
 
 /* Custom scrollbar for mobile preview */
@@ -372,7 +345,7 @@ input[type="password"]::-ms-clear {
 
 /* React Flow Controls Dark Mode Override */
 .dark .react-flow__controls {
-  background-color: var(--card); /* #1a1a2e */
+  background-color: var(--card);
   border-color: var(--border);
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
 }
@@ -385,8 +358,16 @@ input[type="password"]::-ms-clear {
 }
 
 .dark .react-flow__controls-button:hover {
-  background-color: var(--muted); /* #252545 */
+  background-color: var(--muted);
   fill: var(--primary);
+}
+
+.dark .react-flow .react-flow__attribution {
+  background: transparent;
+}
+
+.react-flow .react-flow__attribution a {
+  color: var(--muted-foreground);
 }
 
 .dark .react-flow__controls-button svg {

@@ -316,7 +316,7 @@ export default function FlowTemplateModal({ isOpen, onClose, onSave, template, f
                                 <Layers className="w-5 h-5 text-primary" />
                                 {template ? "Edit Flow Template" : "Create Flow Template"}
                             </h2>
-                            <p className="text-xs text-muted-foreground/80">
+                            <p className="text-xs text-muted-foreground">
                                 Create a message template with Flow buttons to trigger WhatsApp Flows
                             </p>
                         </div>
@@ -356,7 +356,7 @@ export default function FlowTemplateModal({ isOpen, onClose, onSave, template, f
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pl-8">
                                     <div className="space-y-1.5">
                                         <label className="text-xs font-medium">
-                                            Template Name <span className="text-red-500">*</span>
+                                            Template Name <span className="text-red-700 dark:text-red-400">*</span>
                                         </label>
                                         <Input
                                             placeholder="e.g. flow_survey_template"
@@ -452,7 +452,7 @@ export default function FlowTemplateModal({ isOpen, onClose, onSave, template, f
                                     {formData.headerType !== "TEXT" && (
                                         <div className="space-y-1.5">
                                             <label className="text-xs font-medium">
-                                                Header {formData.headerType} {!template && <span className="text-red-500">*</span>}
+                                                Header {formData.headerType} {!template && <span className="text-red-700 dark:text-red-400">*</span>}
                                             </label>
                                             <input
                                                 type="file"
@@ -496,7 +496,7 @@ export default function FlowTemplateModal({ isOpen, onClose, onSave, template, f
                                     <div className="space-y-1.5">
                                         <div className="flex justify-between items-center">
                                             <label className="text-xs font-medium">
-                                                Body <span className="text-red-500">*</span>
+                                                Body <span className="text-red-700 dark:text-red-400">*</span>
                                             </label>
                                             <div className="flex gap-3">
                                                 {([["name", "+ Name"], ["phone", "+ Phone"], ["number", "+ Add Variable"]] as const).map(([kind, label]) => (
@@ -551,9 +551,9 @@ export default function FlowTemplateModal({ isOpen, onClose, onSave, template, f
                                             <div className="flex items-center justify-between">
                                                 <span className={cn(
                                                     "text-xs font-medium px-2 py-0.5 rounded",
-                                                    btn.type === "FLOW" ? "bg-blue-100 text-blue-700" :
-                                                        btn.type === "URL" ? "bg-green-100 text-green-700" :
-                                                            btn.type === "PHONE_NUMBER" ? "bg-purple-100 text-purple-700" :
+                                                    btn.type === "FLOW" ? "bg-blue-100 text-blue-800" :
+                                                        btn.type === "URL" ? "bg-green-100 text-green-800" :
+                                                            btn.type === "PHONE_NUMBER" ? "bg-purple-100 text-purple-800" :
                                                                 "bg-gray-100 text-gray-700"
                                                 )}>
                                                     {btn.type === "FLOW" && <><Layers className="w-3 h-3 inline mr-1" />Flow</>}
@@ -563,7 +563,7 @@ export default function FlowTemplateModal({ isOpen, onClose, onSave, template, f
                                                 </span>
                                                 <button
                                                     onClick={() => removeButton(index)}
-                                                    className="text-red-500 hover:text-red-700"
+                                                    className="text-red-700 dark:text-red-400 hover:text-red-700"
                                                 >
                                                     <Trash2 className="w-4 h-4" />
                                                 </button>
@@ -606,7 +606,7 @@ export default function FlowTemplateModal({ isOpen, onClose, onSave, template, f
                                                         if (screens.length > 0) {
                                                             return (
                                                                 <div className="space-y-1 pt-2">
-                                                                    <label className="text-xs font-medium">Initial Screen <span className="text-red-500">*</span></label>
+                                                                    <label className="text-xs font-medium">Initial Screen <span className="text-red-700 dark:text-red-400">*</span></label>
                                                                     <select
                                                                         className="w-full h-9 px-3 border rounded-md bg-background text-xs outline-none focus:border-primary"
                                                                         value={btn.navigateScreen || ""}
@@ -626,7 +626,7 @@ export default function FlowTemplateModal({ isOpen, onClose, onSave, template, f
                                                     })()}
 
                                                     {publishedFlows.length === 0 && (
-                                                        <p className="text-xs text-amber-600">
+                                                        <p className="text-xs text-amber-700 dark:text-amber-400">
                                                             No published flows available. Please publish a flow first.
                                                         </p>
                                                     )}

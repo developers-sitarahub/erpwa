@@ -58,14 +58,14 @@ export default function ChatHeader({
   }, [isMenuOpen]);
 
   const statusColors: Record<string, string> = {
-    new: "bg-blue-500/20 text-blue-700 dark:text-blue-400 border-blue-500/30",
+    new: "bg-blue-500/20 text-blue-800 dark:text-blue-400 border-blue-500/30",
     contacted:
-      "bg-yellow-500/20 text-yellow-700 dark:text-yellow-400 border-yellow-500/30",
+      "bg-yellow-500/20 text-yellow-800 dark:text-yellow-400 border-yellow-500/30",
     qualified:
-      "bg-green-500/20 text-green-700 dark:text-green-400 border-green-500/30",
+      "bg-green-500/20 text-green-800 dark:text-green-400 border-green-500/30",
     converted:
-      "bg-purple-500/20 text-purple-700 dark:text-purple-400 border-purple-500/30",
-    lost: "bg-red-500/20 text-red-700 dark:text-red-400 border-red-500/30",
+      "bg-purple-500/20 text-purple-800 dark:text-purple-400 border-purple-500/30",
+    lost: "bg-red-500/20 text-red-800 dark:text-red-400 border-red-500/30",
   };
 
   const statusLabels: Record<string, string> = {
@@ -87,7 +87,7 @@ export default function ChatHeader({
           </button>
         )}
 
-        <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-gradient-to-br from-primary to-primary/70 flex items-center justify-center text-white font-semibold flex-shrink-0">
+        <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-accent flex items-center justify-center text-accent-foreground font-semibold flex-shrink-0">
           {conversation.companyName?.replace(/^\+/, "").charAt(0)?.toUpperCase() || "?"}
         </div>
 
@@ -208,7 +208,7 @@ export default function ChatHeader({
                   }}
                   className={`w-full text-left px-4 py-2.5 text-sm hover:bg-muted/80 transition-colors flex items-center gap-2.5 cursor-pointer ${
                     conversation.isBlocked
-                      ? "text-green-600 dark:text-green-400"
+                      ? "text-green-700 dark:text-green-400"
                       : "text-destructive"
                   }`}
                 >

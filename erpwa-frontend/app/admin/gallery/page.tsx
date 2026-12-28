@@ -409,7 +409,7 @@ export default function GalleryPage() {
             {!limitsLoading && galleryLimits && (
               <div className="mt-4 flex flex-wrap gap-2">
                 {galleryLimits.limit === -1 ? (
-                  <Badge className="bg-emerald-500/15 text-emerald-600 border-none font-medium hover:bg-emerald-500/25 px-3 py-1 text-sm border-emerald-500/20">
+                  <Badge className="bg-emerald-500/15 text-emerald-800 dark:text-emerald-400 border-none font-medium hover:bg-emerald-500/25 px-3 py-1 text-sm border-emerald-500/20">
                     ✦ Unlimited Gallery Items
                   </Badge>
                 ) : galleryLimits.limit === 0 ? (
@@ -621,7 +621,7 @@ export default function GalleryPage() {
                   <button
                     onClick={() => handleCategoryClick(category.id)}
                     className={`flex flex-col items-center gap-2 px-4 py-3 rounded-lg transition-colors ${selectedCategory === category.id
-                      ? "bg-primary text-white"
+                      ? "bg-primary text-primary-foreground"
                       : "bg-secondary text-foreground hover:bg-primary/20"
                       }`}
                   >
@@ -643,7 +643,7 @@ export default function GalleryPage() {
                   onClick={() => handleSubcategoryClick(0)}
                   disabled={!selectedCategory}
                   className={`px-4 py-2 rounded-lg text-sm transition-all duration-200 flex items-center gap-2 ${!selectedSubcategory
-                    ? "bg-primary text-white shadow-md"
+                    ? "bg-primary text-primary-foreground shadow-md"
                     : "bg-secondary border border-border text-foreground hover:bg-muted/70"
                     } ${!selectedCategory ? "opacity-50 cursor-not-allowed" : ""}`}
                 >
@@ -655,7 +655,7 @@ export default function GalleryPage() {
                     key={subcat.id}
                     onClick={() => handleSubcategoryClick(subcat.id)}
                     className={`px-4 py-2 rounded-lg text-sm transition-all duration-200 flex items-center gap-2 ${selectedSubcategory === subcat.id
-                      ? "bg-primary text-white shadow-md"
+                      ? "bg-primary text-primary-foreground shadow-md"
                       : "bg-secondary border border-border text-foreground hover:bg-muted/70"
                       }`}
                   >
@@ -812,7 +812,7 @@ export default function GalleryPage() {
                         <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
                           <button
                             onClick={() => handleEditImage(image)}
-                            className="p-2 bg-primary hover:bg-primary/90 rounded-full text-white transition-colors"
+                            className="p-2 bg-primary hover:bg-primary/90 rounded-full text-primary-foreground transition-colors"
                             title="Edit"
                           >
                             <Edit2 className="w-4 h-4" />
@@ -1115,7 +1115,7 @@ function BatchCard({ batch }: { batch: any }) {
       {/* Header: Destination */}
       <div className="flex justify-between items-start mb-4">
         <div className="flex items-center gap-3">
-          <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${batch.status === 'completed' ? 'bg-green-500/10 text-green-500' :
+          <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${batch.status === 'completed' ? 'bg-green-500/10 text-green-800 dark:text-green-400' :
             batch.status === 'processing' ? 'bg-primary/10 text-primary' :
               'bg-secondary text-muted-foreground'
             }`}>
@@ -1127,7 +1127,7 @@ function BatchCard({ batch }: { batch: any }) {
             <div className="flex items-center gap-2 text-sm font-medium text-foreground">
               {/* Breadcrumbs */}
               <span>{batch.categoryName}</span>
-              <span className="text-muted-foreground/60">/</span>
+              <span className="text-muted-foreground">/</span>
               <span className="text-foreground">
                 {batch.subcategoryName}
               </span>
@@ -1140,7 +1140,7 @@ function BatchCard({ batch }: { batch: any }) {
             batch.status === 'completed' ? 'default' :
               batch.status === 'processing' ? 'secondary' : 'outline'
           } className={
-            batch.status === 'completed' ? 'bg-green-500 hover:bg-green-600' : ''
+            batch.status === 'completed' ? '' : ''
           }>
             {batch.status === 'processing' ? 'Uploading...' :
               batch.status === 'completed' ? 'Completed' : 'Queued'}
@@ -1180,12 +1180,12 @@ function BatchCard({ batch }: { batch: any }) {
           <div className="flex gap-4">
             {(batch.status === 'processing' || batch.status === 'completed' || batch.status === 'partial_error') && (
               <>
-                <div className="flex items-center gap-1.5 text-xs text-green-600">
+                <div className="flex items-center gap-1.5 text-xs text-green-700 dark:text-green-400">
                   <div className="w-1.5 h-1.5 rounded-full bg-green-500" />
                   Success: {batch.successCount}
                 </div>
                 {batch.failedCount > 0 && (
-                  <div className="flex items-center gap-1.5 text-xs text-red-500">
+                  <div className="flex items-center gap-1.5 text-xs text-red-700 dark:text-red-400">
                     <div className="w-1.5 h-1.5 rounded-full bg-red-500" />
                     Failed: {batch.failedCount}
                   </div>
@@ -1206,9 +1206,9 @@ function BatchCard({ batch }: { batch: any }) {
             {batch.files.map((f: any, i: number) => (
               <div key={i} className="flex justify-between items-center text-xs">
                 <div className="flex items-center gap-2 truncate max-w-[80%]">
-                  {f.status === 'success' ? <Check className="w-3 h-3 text-green-500" /> :
-                    f.status === 'error' ? <X className="w-3 h-3 text-red-500" /> :
-                      f.status === 'processing' ? <Loader2 className="w-3 h-3 animate-spin text-blue-500" /> :
+                  {f.status === 'success' ? <Check className="w-3 h-3 text-green-700 dark:text-green-400" /> :
+                    f.status === 'error' ? <X className="w-3 h-3 text-red-700 dark:text-red-400" /> :
+                      f.status === 'processing' ? <Loader2 className="w-3 h-3 animate-spin text-blue-700 dark:text-blue-400" /> :
                         <div className="w-1.5 h-1.5 rounded-full bg-muted-foreground/30" />}
                   <span className={`truncate ${f.status === 'success' ? 'text-muted-foreground line-through opacity-70' : 'text-foreground'}`}>
                     {f.file.name}

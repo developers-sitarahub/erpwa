@@ -210,7 +210,7 @@ export default function GalleryPicker({
                                                     className="absolute inset-0 bg-primary/20 flex items-center justify-center"
                                                 >
                                                     <div className="bg-primary rounded-full p-1.5">
-                                                        <Check className="w-4 h-4 text-white" />
+                                                        <Check className="w-4 h-4 text-primary-foreground" />
                                                     </div>
                                                 </motion.div>
                                             )}
@@ -237,7 +237,7 @@ export default function GalleryPicker({
                                 setSelectedGalleryImages([]);
                             }}
                             className={`flex-1 py-2 text-xs rounded-lg ${imageMode === "single"
-                                ? "bg-primary text-white"
+                                ? "bg-primary text-primary-foreground"
                                 : "bg-muted"
                                 }`}
                         >
@@ -250,7 +250,7 @@ export default function GalleryPicker({
                                 setSelectedGalleryImages([]);
                             }}
                             className={`flex-1 py-2 text-xs rounded-lg ${imageMode === "bulk"
-                                ? "bg-primary text-white"
+                                ? "bg-primary text-primary-foreground"
                                 : "bg-muted"
                                 }`}
                         >
@@ -268,7 +268,7 @@ export default function GalleryPicker({
                         className={`w-5 h-5 rounded border flex items-center justify-center ${includeCaption ? "bg-primary border-primary" : ""
                             }`}
                     >
-                        {includeCaption && <Check className="w-3.5 h-3.5 text-white" />}
+                        {includeCaption && <Check className="w-3.5 h-3.5 text-primary-foreground" />}
                     </div>
                     <span className="text-sm font-medium">Include Caption</span>
                 </button>
@@ -288,7 +288,7 @@ export default function GalleryPicker({
                     onClick={handleSendGalleryImages}
                     disabled={selectedGalleryImages.length === 0 || isPreparingMedia}
                     className={`py-4 rounded-xl font-bold flex items-center justify-center gap-2 ${selectedGalleryImages.length > 0 && !isPreparingMedia
-                        ? "bg-primary text-white"
+                        ? "bg-primary text-primary-foreground"
                         : "bg-muted text-muted-foreground"
                         }`}
                 >

@@ -125,7 +125,7 @@ export default function VoiceRecorder({
         disabled={!recorder || isSending}
         aria-label="Send voice note"
         title="Send"
-        className="rounded-full bg-primary p-2.5 text-white disabled:opacity-50"
+        className="rounded-full bg-primary p-2.5 text-primary-foreground disabled:opacity-50"
       >
         {isSending ? (
           <Loader2 className="h-5 w-5 animate-spin" />

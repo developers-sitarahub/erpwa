@@ -345,9 +345,9 @@ export default function CreateTemplateCampaignModal({
                                 <span
                                   className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider ${
                                     t.category === "MARKETING"
-                                      ? "bg-orange-100 text-orange-600 dark:bg-orange-900/30"
+                                      ? "bg-orange-100 text-orange-800 dark:text-orange-400 dark:bg-orange-900/30"
                                       : t.category === "UTILITY"
-                                        ? "bg-blue-100 text-blue-600 dark:bg-blue-900/30"
+                                        ? "bg-blue-100 text-blue-800 dark:text-blue-400 dark:bg-blue-900/30"
                                         : "bg-muted text-muted-foreground"
                                   }`}
                                 >
@@ -355,20 +355,20 @@ export default function CreateTemplateCampaignModal({
                                 </span>
                                 {(t.templateType || "").toLowerCase() ===
                                   "catalog" && (
-                                  <span className="text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider bg-purple-100 text-purple-600 dark:bg-purple-900/30 flex items-center gap-1">
+                                  <span className="text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider bg-purple-100 text-purple-800 dark:text-purple-400 dark:bg-purple-900/30 flex items-center gap-1">
                                     <ShoppingBag className="w-3 h-3" /> Catalog
                                   </span>
                                 )}
                                 {(t.templateType || "").toLowerCase() ===
                                   "carousel" && (
-                                  <span className="text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider bg-pink-100 text-pink-600 dark:bg-pink-900/30 flex items-center gap-1">
+                                  <span className="text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider bg-pink-100 text-pink-800 dark:text-pink-400 dark:bg-pink-900/30 flex items-center gap-1">
                                     <Layers className="w-3 h-3" /> Carousel
                                   </span>
                                 )}
                                 {(!t.templateType ||
                                   (t.templateType || "").toLowerCase() ===
                                     "standard") && (
-                                  <span className="text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider bg-slate-100 text-slate-600 dark:bg-slate-800 flex items-center gap-1">
+                                  <span className="text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider bg-muted text-muted-foreground flex items-center gap-1">
                                     Standard
                                   </span>
                                 )}
@@ -405,13 +405,13 @@ export default function CreateTemplateCampaignModal({
                         </p>
                         {(selectedTemplate.templateType || "").toLowerCase() ===
                           "catalog" && (
-                          <span className="text-[10px] text-purple-600 font-bold uppercase tracking-widest flex items-center gap-1">
+                          <span className="text-[10px] text-purple-700 dark:text-purple-400 font-bold uppercase tracking-widest flex items-center gap-1">
                             <ShoppingBag className="w-3 h-3" /> Catalog
                           </span>
                         )}
                         {(selectedTemplate.templateType || "").toLowerCase() ===
                           "carousel" && (
-                          <span className="text-[10px] text-pink-600 font-bold uppercase tracking-widest flex items-center gap-1">
+                          <span className="text-[10px] text-pink-700 dark:text-pink-400 font-bold uppercase tracking-widest flex items-center gap-1">
                             <Layers className="w-3 h-3" /> Carousel
                           </span>
                         )}
@@ -432,7 +432,7 @@ export default function CreateTemplateCampaignModal({
                     {/* Campaign Name */}
                     <div className="space-y-4">
                       <label className="text-xs font-bold text-muted-foreground uppercase tracking-widest block mb-2">
-                        Campaign Name <span className="text-red-500">*</span>
+                        Campaign Name <span className="text-red-700 dark:text-red-400">*</span>
                       </label>
                       <input
                         type="text"
@@ -475,7 +475,7 @@ export default function CreateTemplateCampaignModal({
                       <div className="flex items-center justify-between mb-2">
                         <label className="text-xs font-bold text-muted-foreground uppercase tracking-widest">
                           Select Recipients{" "}
-                          <span className="text-red-500">*</span>
+                          <span className="text-red-700 dark:text-red-400">*</span>
                         </label>
                         <div className="flex items-center gap-4">
                           <button
@@ -566,7 +566,7 @@ export default function CreateTemplateCampaignModal({
                                   }`}
                                 >
                                   {selectedRecipients.has(contact.id) && (
-                                    <Check className="w-3 h-3 text-white" />
+                                    <Check className="w-3 h-3 text-primary-foreground" />
                                   )}
                                 </div>
                                 <div className="flex-1 min-w-0">
@@ -803,7 +803,7 @@ export default function CreateTemplateCampaignModal({
               disabled={!canLaunch}
               className={`px-10 py-3 rounded-xl text-sm font-bold flex items-center gap-2 transition-all ${
                 canLaunch
-                  ? "bg-primary text-white shadow-xl shadow-primary/30 hover:bg-primary/90"
+                  ? "bg-primary text-primary-foreground shadow-xl shadow-primary/30 hover:bg-primary/90"
                   : "bg-muted text-muted-foreground cursor-not-allowed border border-border opacity-50"
               }`}
             >

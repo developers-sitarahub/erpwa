@@ -112,7 +112,7 @@ export function SidebarSuperAdmin() {
           {!collapsed && <span className="truncate flex-1">{label}</span>}
           {/* Badge */}
           {!collapsed && badge !== undefined && badge > 0 && (
-            <span className="ml-auto inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 text-xs font-semibold rounded-full bg-amber-500 text-white">
+            <span className="ml-auto inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 text-xs font-semibold rounded-full bg-amber-500 text-amber-950">
               {badge}
             </span>
           )}
@@ -127,7 +127,7 @@ export function SidebarSuperAdmin() {
             <div className="bg-sidebar-foreground text-sidebar px-2 py-1 rounded text-xs shadow-lg whitespace-nowrap flex items-center gap-1.5">
               {label}
               {badge !== undefined && badge > 0 && (
-                <span className="inline-flex items-center justify-center min-w-4 h-4 px-1 text-[10px] font-bold rounded-full bg-amber-500 text-white">
+                <span className="inline-flex items-center justify-center min-w-4 h-4 px-1 text-[10px] font-bold rounded-full bg-amber-500 text-amber-950">
                   {badge}
                 </span>
               )}
@@ -142,7 +142,7 @@ export function SidebarSuperAdmin() {
     <div className="space-y-0.5">
       {/* Group label */}
       {!collapsed && (
-        <p className="px-3 pt-3 pb-1 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground/60">
+        <p className="px-3 pt-3 pb-1 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
           Vendors
         </p>
       )}

@@ -76,7 +76,7 @@ export function SubscriptionBanner({ className = "" }: { className?: string }) {
         isExpired
           ? "bg-destructive text-destructive-foreground"
           : isWarn
-          ? "bg-amber-500 text-white"
+          ? "bg-amber-500 text-amber-950"
           : "bg-muted text-muted-foreground border border-border"
       } ${className}`}
     >
@@ -87,7 +87,7 @@ export function SubscriptionBanner({ className = "" }: { className?: string }) {
       )}
 
       {planName && (
-        <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-600 dark:text-amber-400 font-bold text-[10px] uppercase tracking-wider">
+        <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-800 dark:text-amber-400 font-bold text-[10px] uppercase tracking-wider">
           <Crown className="w-3 h-3" />
           {planName}
         </div>

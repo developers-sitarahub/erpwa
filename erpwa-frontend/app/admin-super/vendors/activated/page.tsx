@@ -161,7 +161,7 @@ export default function ActivatedVendorsPage() {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-full bg-green-500/15 flex items-center justify-center">
-            <ShieldCheck className="h-5 w-5 text-green-500" />
+            <ShieldCheck className="h-5 w-5 text-green-700 dark:text-green-400" />
           </div>
           <div>
             <h1 className="text-2xl font-bold text-foreground">
@@ -244,7 +244,7 @@ export default function ActivatedVendorsPage() {
                   <td className="px-5 py-4">
                     <div className="flex items-center gap-3">
                       <div className="w-8 h-8 rounded-full bg-green-500/10 flex items-center justify-center shrink-0">
-                        <Store className="h-4 w-4 text-green-500" />
+                        <Store className="h-4 w-4 text-green-700 dark:text-green-400" />
                       </div>
                       <span className="font-semibold text-foreground">
                         {v.name}
@@ -299,7 +299,7 @@ export default function ActivatedVendorsPage() {
                     <span
                       className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium capitalize ${
                         v.whatsappStatus === "connected"
-                          ? "bg-green-500/10 text-green-500"
+                          ? "bg-green-500/10 text-green-800 dark:text-green-400"
                           : "bg-muted text-muted-foreground"
                       }`}
                     >
@@ -340,7 +340,7 @@ export default function ActivatedVendorsPage() {
                                 isExpired
                                   ? "text-destructive"
                                   : isWarning
-                                    ? "text-orange-500"
+                                    ? "text-orange-700 dark:text-orange-400"
                                     : "text-primary"
                               }`}
                             >
@@ -405,7 +405,7 @@ export default function ActivatedVendorsPage() {
                   <td className="px-5 py-4 text-right">
                     <Link
                       href={`/admin-super/transactions?search=${encodeURIComponent(v.name)}`}
-                      className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-500 hover:text-blue-600 hover:underline"
+                      className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-700 dark:text-blue-400 hover:text-blue-600 hover:underline"
                     >
                       <CreditCard className="h-3.5 w-3.5" />
                       Transactions
@@ -447,7 +447,7 @@ export default function ActivatedVendorsPage() {
               <button
                 onClick={submitUpdateSubscription}
                 disabled={!newSubDate}
-                className="px-4 py-2 rounded-lg text-sm font-medium bg-primary text-white hover:bg-primary/90 transition disabled:opacity-50"
+                className="px-4 py-2 rounded-lg text-sm font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition disabled:opacity-50"
               >
                 Update
               </button>

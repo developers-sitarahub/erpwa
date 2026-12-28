@@ -221,7 +221,7 @@ function FlowBuilderContent() {
 
     if (chatbotLimits.limit === -1) {
       return (
-        <Badge className="bg-green-500/10 text-green-700 border-green-200/50 gap-1">
+        <Badge className="bg-green-500/10 text-green-800 border-green-200/50 gap-1">
           <Zap className="w-3 h-3" />
           Unlimited Chatbots
         </Badge>
@@ -260,7 +260,7 @@ function FlowBuilderContent() {
             Chatbot Builder
           </h1>
           <div className="flex items-center gap-3 mt-1">
-            <p className="text-sm text-muted-foreground/80">
+            <p className="text-sm text-muted-foreground">
               Build automated WhatsApp chatbot flows triggered by keywords.
             </p>
             {renderLimitBadge()}
@@ -311,7 +311,7 @@ function FlowBuilderContent() {
       <div className="flex flex-1 overflow-hidden">
         <Sidebar />
         <div
-          className="flex-1 h-full bg-gray-50 dark:bg-slate-900 relative"
+          className="flex-1 h-full bg-gray-50 dark:bg-background relative"
           ref={reactFlowWrapper}
         >
           <ReactFlow
@@ -339,9 +339,9 @@ function FlowBuilderContent() {
             <Background
               color={isDark ? "#334155" : "#aaa"}
               gap={16}
-              className="dark:bg-slate-900"
+              className="dark:bg-background"
             />
-            <Controls className="dark:bg-slate-800 dark:border-slate-700 dark:text-gray-200 fill-current" />
+            <Controls className="dark:bg-card dark:border-border dark:text-gray-200 fill-current" />
 
             {/* Current workflow indicator in canvas */}
             {currentWorkflowId && (

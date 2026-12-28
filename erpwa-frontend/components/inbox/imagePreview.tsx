@@ -129,7 +129,7 @@ export default function ImagePreview({
                                 onClick={onSend}
                                 className="bg-primary w-12 h-12 rounded-full flex items-center justify-center"
                             >
-                                <Send className="w-5 h-5 text-white" />
+                                <Send className="w-5 h-5 text-primary-foreground" />
                             </button>
                         </div>
 

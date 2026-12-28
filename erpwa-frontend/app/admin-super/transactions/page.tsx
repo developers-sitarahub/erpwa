@@ -104,7 +104,7 @@ function InvoiceModal({ invoice, onClose }: { invoice: InvoiceDetail; onClose: (
               <DownloadCloud className="w-4 h-4" />
               Download
             </Button>
-            <button onClick={onClose} className="text-slate-400 hover:text-slate-600 transition-colors p-2 rounded-lg hover:bg-slate-100">
+            <button onClick={onClose} className="text-slate-500 hover:text-slate-600 transition-colors p-2 rounded-lg hover:bg-slate-100">
               <X className="w-5 h-5" />
             </button>
           </div>
@@ -146,7 +146,7 @@ function InvoiceModal({ invoice, onClose }: { invoice: InvoiceDetail; onClose: (
             </div>
 
             {/* Our Info Wrapper (Small) */}
-            <div className="text-[11px] text-slate-400 leading-relaxed uppercase tracking-widest max-w-[240px]">
+            <div className="text-[11px] text-slate-500 leading-relaxed uppercase tracking-widest max-w-[240px]">
               <p className="font-bold text-slate-500 mb-1">SitaraHub Corporation</p>
               <p>GPSERP.com Business Suite</p>
               <p>support@sitarahub.com</p>
@@ -163,7 +163,7 @@ function InvoiceModal({ invoice, onClose }: { invoice: InvoiceDetail; onClose: (
             <div className="pt-2">
               <table className="w-full text-sm border-collapse">
                 <thead>
-                  <tr className="text-slate-400 text-[11px] uppercase tracking-widest border-b border-slate-100">
+                  <tr className="text-slate-500 text-[11px] uppercase tracking-widest border-b border-slate-100">
                     <th className="text-left py-4 font-semibold">Description</th>
                     <th className="text-center py-4 font-semibold w-24">Qty</th>
                     <th className="text-right py-4 font-semibold w-32">Unit price</th>
@@ -176,7 +176,7 @@ function InvoiceModal({ invoice, onClose }: { invoice: InvoiceDetail; onClose: (
                       <p className="font-bold text-slate-900 leading-tight">
                         {invoice.planName === "Unlimited" ? "Custom" : invoice.planName} Subscription Plan
                       </p>
-                      <p className="text-xs text-slate-400 mt-1 capitalize">
+                      <p className="text-xs text-slate-500 mt-1 capitalize">
                         {invoice.planDuration} Days access to GPSERP modules
                       </p>
                     </td>
@@ -216,10 +216,10 @@ function InvoiceModal({ invoice, onClose }: { invoice: InvoiceDetail; onClose: (
 
             {/* Payment History Section */}
             <div className="pt-12">
-              <h3 className="text-[11px] font-bold uppercase tracking-[0.2em] text-slate-400 mb-4">Payment history</h3>
+              <h3 className="text-[11px] font-bold uppercase tracking-[0.2em] text-slate-500 mb-4">Payment history</h3>
               <table className="w-full text-xs border-t border-slate-900 pt-2">
                 <thead>
-                  <tr className="text-slate-400">
+                  <tr className="text-slate-500">
                     <th className="text-left py-3 font-medium">Payment method</th>
                     <th className="text-left py-3 font-medium">Date</th>
                     <th className="text-center py-3 font-medium">Amount paid</th>
@@ -238,7 +238,7 @@ function InvoiceModal({ invoice, onClose }: { invoice: InvoiceDetail; onClose: (
             </div>
 
             {/* Bottom Page Indicator Style */}
-            <div className="pt-20 flex justify-between items-center text-[10px] text-slate-400 uppercase tracking-widest font-medium">
+            <div className="pt-20 flex justify-between items-center text-[10px] text-slate-500 uppercase tracking-widest font-medium">
               <span>GPSERP SitaraHub</span>
               <span className="no-print">Page 1 of 1</span>
             </div>
@@ -258,20 +258,20 @@ function InvoiceModal({ invoice, onClose }: { invoice: InvoiceDetail; onClose: (
           <div className="grid grid-cols-2 gap-20 mb-16">
             <div className="space-y-1 text-sm">
               <div className="flex gap-4">
-                <span className="w-32 text-slate-400">Invoice number</span>
+                <span className="w-32 text-slate-500">Invoice number</span>
                 <span className="font-mono font-bold">{invoice.invoiceNumber}</span>
               </div>
               <div className="flex gap-4">
-                <span className="w-32 text-slate-400">Payment ID</span>
+                <span className="w-32 text-slate-500">Payment ID</span>
                 <span className="font-mono font-bold text-xs break-all">{invoice.razorpayPaymentId || "—"}</span>
               </div>
               <div className="flex gap-4">
-                <span className="w-32 text-slate-400">Date paid</span>
+                <span className="w-32 text-slate-500">Date paid</span>
                 <span>{new Date(invoice.invoiceDate).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}</span>
               </div>
             </div>
             <div className="text-sm">
-              <p className="text-slate-400 mb-1 uppercase tracking-widest text-[10px] font-black">Bill to</p>
+              <p className="text-slate-500 mb-1 uppercase tracking-widest text-[10px] font-black">Bill to</p>
               <p className="font-black text-lg">{invoice.billingName}</p>
               <p className="text-slate-500">{invoice.billingEmail}</p>
             </div>
@@ -283,7 +283,7 @@ function InvoiceModal({ invoice, onClose }: { invoice: InvoiceDetail; onClose: (
 
           <table className="w-full mb-12">
             <thead>
-              <tr className="text-[10px] text-slate-400 uppercase tracking-[0.3em] font-black border-b border-slate-100">
+              <tr className="text-[10px] text-slate-500 uppercase tracking-[0.3em] font-black border-b border-slate-100">
                 <th className="text-left py-6">Description</th>
                 <th className="text-center py-6">Qty</th>
                 <th className="text-right py-6">Unit price</th>
@@ -294,7 +294,7 @@ function InvoiceModal({ invoice, onClose }: { invoice: InvoiceDetail; onClose: (
               <tr>
                 <td className="py-10">
                   <p className="text-xl font-black mb-1">{invoice.planName === "Unlimited" ? "Custom" : invoice.planName} Plan</p>
-                  <p className="text-slate-400 text-sm">Full access to GPSERP automated tools for {invoice.planDuration} days.</p>
+                  <p className="text-slate-500 text-sm">Full access to GPSERP automated tools for {invoice.planDuration} days.</p>
                 </td>
                 <td className="text-center font-bold">1</td>
                 <td className="text-right font-bold tabular-nums">{fmtInvoicePrice(invoice.totalAmount, invoice.currency)}</td>
@@ -303,7 +303,7 @@ function InvoiceModal({ invoice, onClose }: { invoice: InvoiceDetail; onClose: (
             </tbody>
             <tfoot>
               <tr>
-                <td colSpan={3} className="text-right py-8 text-slate-400">Subtotal</td>
+                <td colSpan={3} className="text-right py-8 text-slate-500">Subtotal</td>
                 <td className="text-right py-8 font-bold tabular-nums">{fmtInvoicePrice(invoice.totalAmount, invoice.currency)}</td>
               </tr>
               <tr>
@@ -319,7 +319,7 @@ function InvoiceModal({ invoice, onClose }: { invoice: InvoiceDetail; onClose: (
                 <tbody>
                   <tr className="text-slate-900 border-b border-slate-50">
                     <td className="py-6 font-bold uppercase tracking-tighter">{invoice.gateway || "Online"} Transaction</td>
-                    <td className="py-6 italic text-slate-400">{new Date(invoice.invoiceDate).toLocaleDateString("en-US", { month: "short", day: "numeric", year: 'numeric' })}</td>
+                    <td className="py-6 italic text-slate-500">{new Date(invoice.invoiceDate).toLocaleDateString("en-US", { month: "short", day: "numeric", year: 'numeric' })}</td>
                     <td className="py-6 text-center text-xl font-black">{fmtInvoicePrice(invoice.totalAmount, invoice.currency)}</td>
                     <td className="py-6 text-right font-mono text-slate-500">{invoice.razorpayPaymentId || "—"}</td>
                   </tr>
@@ -384,11 +384,11 @@ export default function SuperAdminTransactionsPage() {
   const getStatusStyle = (status: string) => {
     switch (status.toLowerCase()) {
       case "captured":
-        return "bg-green-500/10 text-green-500";
+        return "bg-green-500/10 text-green-800 dark:text-green-400";
       case "failed":
-        return "bg-red-500/10 text-red-500";
+        return "bg-red-500/10 text-red-800 dark:text-red-400";
       case "pending":
-        return "bg-amber-500/10 text-amber-500";
+        return "bg-amber-500/10 text-amber-800 dark:text-amber-400";
       default:
         return "bg-muted text-muted-foreground";
     }
@@ -418,7 +418,7 @@ export default function SuperAdminTransactionsPage() {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-full bg-blue-500/15 flex items-center justify-center">
-            <CreditCard className="h-5 w-5 text-blue-500" />
+            <CreditCard className="h-5 w-5 text-blue-700 dark:text-blue-400" />
           </div>
           <div>
             <h1 className="text-2xl font-bold text-foreground">
@@ -554,7 +554,7 @@ export default function SuperAdminTransactionsPage() {
                       </div>
                     </td>
                     <td className="px-5 py-4">
-                      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-blue-500/5 text-blue-600 font-bold text-[10px] uppercase">
+                      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-blue-500/5 text-blue-800 dark:text-blue-400 font-bold text-[10px] uppercase">
                         {p.planName || p.subscription?.plan?.name || "Trial"}
                       </span>
                     </td>

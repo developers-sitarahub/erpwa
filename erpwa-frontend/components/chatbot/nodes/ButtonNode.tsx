@@ -126,7 +126,7 @@ const ButtonNode = ({ id, data, selected }: NodeProps) => {
   return (
     <>
       <div
-        className={`relative shadow-xl rounded-xl bg-white dark:bg-slate-800 transition-all duration-200 min-w-70`}
+        className={`relative shadow-xl rounded-xl bg-white dark:bg-card transition-all duration-200 min-w-70`}
       >
         <div
           className={`absolute inset-0 rounded-xl border-2 transition-all duration-300 pointer-events-none z-10 ${
@@ -137,12 +137,12 @@ const ButtonNode = ({ id, data, selected }: NodeProps) => {
         />
         {/* Node Header */}
         {/* Node Header */}
-        <div className="bg-gray-50/80 dark:bg-slate-900/80 px-3 py-2 border-b border-gray-100 dark:border-slate-700 flex items-center justify-between rounded-t-xl">
+        <div className="bg-gray-50/80 dark:bg-background/80 px-3 py-2 border-b border-gray-100 dark:border-border flex items-center justify-between rounded-t-xl">
           <div className="flex items-center gap-2">
-            <div className="w-6 h-6 rounded-lg bg-orange-500 flex items-center justify-center text-white">
+            <div className="w-6 h-6 rounded-lg bg-orange-700 flex items-center justify-center text-white">
               <Disc size={12} />
             </div>
-            <span className="text-[10px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+            <span className="text-[10px] font-bold text-gray-500 dark:text-muted-foreground uppercase tracking-wider">
               Interactive
             </span>
           </div>
@@ -156,7 +156,7 @@ const ButtonNode = ({ id, data, selected }: NodeProps) => {
             </button>
             <button
               onClick={handleDeleteClick}
-              className="p-1 px-2 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-md transition-colors"
+              className="p-1 px-2 hover:text-red-700 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-md transition-colors"
               title="Delete node"
             >
               <Trash2 size={14} />
@@ -169,7 +169,7 @@ const ButtonNode = ({ id, data, selected }: NodeProps) => {
             <div className="space-y-3 nodrag">
               <input
                 type="text"
-                className="w-full text-xs font-bold border-none bg-gray-50 dark:bg-slate-900 dark:text-gray-200 p-2 rounded-md focus:ring-1 focus:ring-orange-500 outline-none"
+                className="w-full text-xs font-bold border-none bg-gray-50 dark:bg-background dark:text-gray-200 p-2 rounded-md focus:ring-1 focus:ring-orange-500 outline-none"
                 value={localData.label}
                 onChange={(e) =>
                   setLocalData({ ...localData, label: e.target.value })
@@ -184,7 +184,7 @@ const ButtonNode = ({ id, data, selected }: NodeProps) => {
                 {localData.buttons.map((btn: any, idx: number) => (
                   <div
                     key={idx}
-                    className="space-y-2 bg-gray-50 dark:bg-slate-900 p-2 rounded-md border border-gray-100 dark:border-slate-700"
+                    className="space-y-2 bg-gray-50 dark:bg-background p-2 rounded-md border border-gray-100 dark:border-border"
                   >
                     <div className="flex items-center gap-2">
                       <GripVertical size={12} className="text-gray-300" />
@@ -193,7 +193,7 @@ const ButtonNode = ({ id, data, selected }: NodeProps) => {
                         onChange={(e) =>
                           updateButtonType(idx, e.target.value as any)
                         }
-                        className="text-[10px] bg-white dark:bg-slate-800 dark:text-gray-200 border border-gray-200 dark:border-slate-600 rounded px-1 py-1 focus:ring-1 focus:ring-orange-500 outline-none"
+                        className="text-[10px] bg-white dark:bg-card dark:text-gray-200 border border-gray-200 dark:border-border rounded px-1 py-1 focus:ring-1 focus:ring-orange-500 outline-none"
                       >
                         <option value="reply">Reply</option>
                         <option value="url">Link</option>
@@ -201,7 +201,7 @@ const ButtonNode = ({ id, data, selected }: NodeProps) => {
                       </select>
                       <button
                         onClick={() => removeButton(idx)}
-                        className="ml-auto p-1 text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded"
+                        className="ml-auto p-1 text-gray-400 hover:text-red-700 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-red-900/20 rounded"
                       >
                         <Trash2 size={12} />
                       </button>
@@ -210,12 +210,12 @@ const ButtonNode = ({ id, data, selected }: NodeProps) => {
                     <input
                       value={btn.text}
                       onChange={(e) => updateButtonText(idx, e.target.value)}
-                      className="w-full bg-white dark:bg-slate-800 dark:text-gray-200 border border-gray-200 dark:border-slate-600 rounded px-2 py-1 text-xs focus:ring-1 focus:ring-orange-500 outline-none"
+                      className="w-full bg-white dark:bg-card dark:text-gray-200 border border-gray-200 dark:border-border rounded px-2 py-1 text-xs focus:ring-1 focus:ring-orange-500 outline-none"
                       placeholder="Button text"
                     />
 
                     {btn.type === "url" && (
-                      <div className="flex items-center gap-1 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-600 rounded px-2 py-1">
+                      <div className="flex items-center gap-1 bg-white dark:bg-card border border-gray-200 dark:border-border rounded px-2 py-1">
                         <Link size={10} className="text-gray-400" />
                         <input
                           value={btn.value || ""}
@@ -229,7 +229,7 @@ const ButtonNode = ({ id, data, selected }: NodeProps) => {
                     )}
 
                     {btn.type === "phone_number" && (
-                      <div className="flex items-center gap-1 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-600 rounded px-2 py-1">
+                      <div className="flex items-center gap-1 bg-white dark:bg-card border border-gray-200 dark:border-border rounded px-2 py-1">
                         <Phone size={10} className="text-gray-400" />
                         <input
                           value={btn.value || ""}
@@ -246,7 +246,7 @@ const ButtonNode = ({ id, data, selected }: NodeProps) => {
                 {localData.buttons.length < 3 && (
                   <button
                     onClick={addButton}
-                    className="w-full py-1.5 border border-dashed border-gray-300 dark:border-slate-600 text-gray-400 dark:text-slate-500 text-[10px] font-bold rounded-md flex items-center justify-center gap-1 hover:border-orange-500 hover:text-orange-500 hover:bg-orange-50 dark:hover:bg-orange-900/20 transition-all"
+                    className="w-full py-1.5 border border-dashed border-gray-300 dark:border-border text-gray-400 dark:text-muted-foreground text-[10px] font-bold rounded-md flex items-center justify-center gap-1 hover:border-orange-500 hover:text-orange-500 hover:bg-orange-50 dark:hover:bg-orange-900/20 transition-all"
                   >
                     <Plus size={12} /> ADD BUTTON
                   </button>
@@ -255,7 +255,7 @@ const ButtonNode = ({ id, data, selected }: NodeProps) => {
 
               <button
                 onClick={handleSave}
-                className="w-full py-1.5 bg-orange-500 text-white text-[10px] font-bold rounded-md flex items-center justify-center gap-1 hover:bg-orange-600 transition-all active:scale-95"
+                className="w-full py-1.5 bg-orange-700 text-white text-[10px] font-bold rounded-md flex items-center justify-center gap-1 hover:bg-orange-800 transition-all active:scale-95"
               >
                 <Check size={12} /> SAVE CHANGES
               </button>
@@ -289,7 +289,7 @@ const ButtonNode = ({ id, data, selected }: NodeProps) => {
                       className={`border text-xs py-1.5 px-3 rounded-md text-center shadow-sm text-gray-600 font-medium relative group/item transition-colors flex items-center justify-center gap-2 nodrag ${
                         isUrl || isPhone
                           ? "bg-blue-50 dark:bg-blue-900/20 border-blue-100 dark:border-blue-800 hover:bg-blue-100 dark:hover:bg-blue-900/40 cursor-pointer"
-                          : "bg-white dark:bg-slate-700 border-gray-200 dark:border-slate-600 hover:border-orange-200 text-gray-600 dark:text-gray-300"
+                          : "bg-white dark:bg-muted border-gray-200 dark:border-border hover:border-orange-200 text-gray-600 dark:text-gray-300"
                       }`}
                       onClick={(e) => {
                         if (isUrl || isPhone) {
@@ -297,9 +297,9 @@ const ButtonNode = ({ id, data, selected }: NodeProps) => {
                         }
                       }}
                     >
-                      {isUrl && <Link size={10} className="text-blue-500" />}
+                      {isUrl && <Link size={10} className="text-blue-700 dark:text-blue-400" />}
                       {isPhone && (
-                        <Phone size={10} className="text-green-500" />
+                        <Phone size={10} className="text-green-700 dark:text-green-400" />
                       )}
                       {(!btn.type || btn.type === "reply") && (
                         <MessageCircle size={10} className="text-gray-400" />
@@ -316,7 +316,7 @@ const ButtonNode = ({ id, data, selected }: NodeProps) => {
                             right: "-5px",
                             transform: "translateY(-50%)",
                           }}
-                          className="w-2.5 h-2.5 bg-orange-500 border-2 border-white dark:border-slate-800 shadow-sm transition-transform group-hover/item:scale-125 z-20"
+                          className="w-2.5 h-2.5 bg-orange-500 border-2 border-white dark:border-border shadow-sm transition-transform group-hover/item:scale-125 z-20"
                         />
                       )}
                     </LinkComponent>
@@ -335,14 +335,14 @@ const ButtonNode = ({ id, data, selected }: NodeProps) => {
         <Handle
           type="target"
           position={Position.Top}
-          className="w-3 h-3 bg-gray-400 border-2 border-white dark:border-slate-900 shadow-sm z-20"
+          className="w-3 h-3 bg-gray-400 border-2 border-white dark:border-border shadow-sm z-20"
         />
 
         {(!data.buttons || data.buttons.length === 0) && (
           <Handle
             type="source"
             position={Position.Bottom}
-            className="w-3 h-3 bg-orange-500 border-2 border-white dark:border-slate-900 shadow-sm z-20"
+            className="w-3 h-3 bg-orange-500 border-2 border-white dark:border-border shadow-sm z-20"
           />
         )}
       </div>
@@ -350,9 +350,9 @@ const ButtonNode = ({ id, data, selected }: NodeProps) => {
       {showDeleteModal &&
         createPortal(
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-            <Card className="w-full max-w-md bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 shadow-xl">
+            <Card className="w-full max-w-md bg-white dark:bg-card border-gray-200 dark:border-border shadow-xl">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4">
-                <div className="flex items-center gap-2 text-red-500">
+                <div className="flex items-center gap-2 text-red-700 dark:text-red-400">
                   <AlertTriangle className="w-5 h-5" />
                   <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
                     Confirm Deletion

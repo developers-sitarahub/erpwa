@@ -314,10 +314,10 @@ export default function TemplateSendModal({ isOpen, onClose, template }: Props) 
                                     {recipientList.map(mobile => (
                                         <div key={mobile} className="flex items-center gap-1 bg-background border px-2 py-1 rounded-full text-xs">
                                             {mobile}
-                                            <button onClick={() => toggleLead(mobile)} className="text-red-500 hover:text-red-700 ml-1"><X className="w-3 h-3" /></button>
+                                            <button onClick={() => toggleLead(mobile)} className="text-red-700 dark:text-red-400 hover:text-red-700 ml-1"><X className="w-3 h-3" /></button>
                                         </div>
                                     ))}
-                                    <button onClick={() => setRecipientList([])} className="text-xs text-muted-foreground hover:text-red-500 underline ml-2">Clear all</button>
+                                    <button onClick={() => setRecipientList([])} className="text-xs text-muted-foreground hover:text-red-700 dark:hover:text-red-300 underline ml-2">Clear all</button>
                                 </div>
                             )}
 
@@ -351,7 +351,7 @@ export default function TemplateSendModal({ isOpen, onClose, template }: Props) 
 
                     <div className="p-4 border-t border-border bg-muted/10 flex justify-end gap-3">
                         <Button variant="ghost" onClick={onClose}>Cancel</Button>
-                        <Button onClick={handleSend} disabled={sending} className="bg-green-600 hover:bg-green-700 text-white min-w-37.5">
+                        <Button onClick={handleSend} disabled={sending} className="bg-primary hover:bg-primary/90 text-primary-foreground min-w-37.5">
                             {sending ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Send className="w-4 h-4 mr-2" />}
                             Send Message
                         </Button>

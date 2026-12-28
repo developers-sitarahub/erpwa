@@ -27,14 +27,14 @@ import { Select, SelectOption } from "@/components/select";
 function StatusBadge({ status, isLead }: { status: string; isLead?: boolean }) {
   // Lead statuses
   const leadStyles: Record<string, string> = {
-    new: "bg-blue-500/20 text-blue-700 dark:text-blue-400 border-blue-500/30",
+    new: "bg-blue-500/20 text-blue-800 dark:text-blue-400 border-blue-500/30",
     contacted:
-      "bg-purple-500/20 text-purple-700 dark:text-purple-400 border-purple-500/30",
+      "bg-purple-500/20 text-purple-800 dark:text-purple-400 border-purple-500/30",
     qualified:
-      "bg-cyan-500/20 text-cyan-700 dark:text-cyan-400 border-cyan-500/30",
+      "bg-cyan-500/20 text-cyan-800 dark:text-cyan-400 border-cyan-500/30",
     converted:
-      "bg-green-500/20 text-green-700 dark:text-green-400 border-green-500/30",
-    lost: "bg-red-500/20 text-red-700 dark:text-red-400 border-red-500/30",
+      "bg-green-500/20 text-green-800 dark:text-green-400 border-green-500/30",
+    lost: "bg-red-500/20 text-red-800 dark:text-red-400 border-red-500/30",
   };
 
   const leadLabels: Record<string, string> = {
@@ -48,12 +48,12 @@ function StatusBadge({ status, isLead }: { status: string; isLead?: boolean }) {
   // Contact statuses
   const contactStyles: Record<string, string> = {
     pending:
-      "bg-yellow-500/20 text-yellow-700 dark:text-yellow-400 border-yellow-500/30",
+      "bg-yellow-500/20 text-yellow-800 dark:text-yellow-400 border-yellow-500/30",
     active:
-      "bg-green-500/20 text-green-700 dark:text-green-400 border-green-500/30",
+      "bg-green-500/20 text-green-800 dark:text-green-400 border-green-500/30",
     inactive:
-      "bg-gray-500/20 text-gray-700 dark:text-gray-400 border-gray-500/30",
-    closed: "bg-red-500/20 text-red-700 dark:text-red-400 border-red-500/30",
+      "bg-gray-500/20 text-gray-700 dark:text-muted-foreground border-gray-500/30",
+    closed: "bg-red-500/20 text-red-800 dark:text-red-400 border-red-500/30",
   };
 
   const contactLabels: Record<string, string> = {
@@ -787,7 +787,7 @@ export default function CategoriesPage() {
                         key={cat.id}
                         className={`px-4 py-2 rounded text-sm transition-colors ${
                           selectedCategory === cat.id
-                            ? "bg-primary text-white"
+                            ? "bg-primary text-primary-foreground"
                             : "bg-secondary text-foreground hover:bg-primary/20"
                         }`}
                         onClick={() => {
@@ -818,7 +818,7 @@ export default function CategoriesPage() {
                         disabled={!selectedCategory}
                         className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 flex items-center gap-2 ${
                           !selectedSubcategory
-                            ? "bg-primary text-white shadow-md"
+                            ? "bg-primary text-primary-foreground shadow-md"
                             : "bg-secondary border border-border text-foreground hover:bg-muted/70"
                         } ${!selectedCategory ? "opacity-50 cursor-not-allowed" : ""}`}
                       >
@@ -830,7 +830,7 @@ export default function CategoriesPage() {
                           key={subcat.id}
                           className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 flex items-center gap-2 ${
                             selectedSubcategory === subcat.id
-                              ? "bg-primary text-white shadow-md"
+                              ? "bg-primary text-primary-foreground shadow-md"
                               : "bg-secondary border border-border text-foreground hover:bg-muted/70"
                           }`}
                           onClick={() => {
@@ -1217,7 +1217,7 @@ export default function CategoriesPage() {
                                   onClick={() => setCurrentPage(pageNum)}
                                   className={`min-w-10 ${
                                     pageNum === currentPage
-                                      ? "bg-primary hover:bg-primary/90 text-white"
+                                      ? "bg-primary hover:bg-primary/90 text-primary-foreground"
                                       : "bg-secondary border-border text-foreground hover:bg-muted"
                                   }`}
                                 >

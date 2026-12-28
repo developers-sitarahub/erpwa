@@ -160,7 +160,7 @@ function MetricsContent() {
                                     <div className="absolute top-0 left-0 w-1 h-full bg-blue-500"></div>
                                     <div className="flex justify-between items-start mb-2">
                                         <span className="text-sm font-medium text-muted-foreground">Total Responses</span>
-                                        <Users className="w-5 h-5 text-blue-500/80" />
+                                        <Users className="w-5 h-5 text-blue-700 dark:text-blue-400" />
                                     </div>
                                     <div className="text-3xl font-bold text-foreground">
                                         {metrics.totalResponses}
@@ -172,7 +172,7 @@ function MetricsContent() {
                                     <div className="absolute top-0 left-0 w-1 h-full bg-green-500"></div>
                                     <div className="flex justify-between items-start mb-2">
                                         <span className="text-sm font-medium text-muted-foreground">Completed</span>
-                                        <CheckCircle2 className="w-5 h-5 text-green-500/80" />
+                                        <CheckCircle2 className="w-5 h-5 text-green-700 dark:text-green-400" />
                                     </div>
                                     <div className="text-3xl font-bold text-foreground">
                                         {metrics.completedResponses}
@@ -184,7 +184,7 @@ function MetricsContent() {
                                     <div className="absolute top-0 left-0 w-1 h-full bg-red-500"></div>
                                     <div className="flex justify-between items-start mb-2">
                                         <span className="text-sm font-medium text-muted-foreground">Abandoned</span>
-                                        <XCircle className="w-5 h-5 text-red-500/80" />
+                                        <XCircle className="w-5 h-5 text-red-700 dark:text-red-400" />
                                     </div>
                                     <div className="text-3xl font-bold text-foreground">
                                         {metrics.abandonedResponses}
@@ -196,7 +196,7 @@ function MetricsContent() {
                                     <div className="absolute top-0 left-0 w-1 h-full bg-purple-500"></div>
                                     <div className="flex justify-between items-start mb-2">
                                         <span className="text-sm font-medium text-muted-foreground">Completion Rate</span>
-                                        <TrendingUp className="w-5 h-5 text-purple-500/80" />
+                                        <TrendingUp className="w-5 h-5 text-purple-700 dark:text-purple-400" />
                                     </div>
                                     <div className="text-3xl font-bold text-foreground">
                                         {metrics.completionRate?.toFixed(1) || 0}%

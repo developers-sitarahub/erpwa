@@ -89,7 +89,7 @@ const DeleteFlowConfirmation = ({ closeToast, onConfirm, flowName }: DeleteFlowC
             <div className="flex items-start gap-3">
                 <div className="mt-0.5 shrink-0">
                     <div className="w-8 h-8 rounded-full bg-red-500/10 flex items-center justify-center border border-red-500/20">
-                        <AlertTriangle className="w-5 h-5 text-red-500" />
+                        <AlertTriangle className="w-5 h-5 text-red-700 dark:text-red-400" />
                     </div>
                 </div>
                 <div className="min-w-0 flex-1">
@@ -120,13 +120,13 @@ const DeleteFlowConfirmation = ({ closeToast, onConfirm, flowName }: DeleteFlowC
                     </div>
                     <span className={cn(
                         "text-xs font-bold transition-colors",
-                        deleteResponses ? "text-red-500" : "text-foreground/80"
+                        deleteResponses ? "text-red-700 dark:text-red-400" : "text-foreground/80"
                     )}>
                         Delete all collected responses
                     </span>
                 </div>
                 
-                <p className="pl-8 mt-1.5 text-[10px] leading-relaxed text-muted-foreground/70 font-medium">
+                <p className="pl-8 mt-1.5 text-[10px] leading-relaxed text-muted-foreground font-medium">
                     {deleteResponses 
                         ? "⚠️ Warning: All user data collected from this flow will be permanently erased." 
                         : "Only the flow structure will be deleted. Responses will still be accessible in the global logs."}
@@ -145,7 +145,7 @@ const DeleteFlowConfirmation = ({ closeToast, onConfirm, flowName }: DeleteFlowC
                         onConfirm(deleteResponses);
                         if (closeToast) closeToast();
                     }}
-                    className="px-5 py-2 text-xs font-bold bg-red-600 text-white rounded-lg hover:bg-red-500 transition-all active:scale-95 shadow-lg shadow-red-900/40"
+                    className="px-5 py-2 text-xs font-bold bg-red-600 text-white rounded-lg hover:bg-red-700 transition-all active:scale-95 shadow-lg shadow-red-900/40"
                 >
                     Delete Flow
                 </button>
@@ -481,20 +481,20 @@ export default function FlowsPage() {
             case "approved":
             case "published":
                 return (
-                    <Badge className="bg-green-500/10 text-green-600 border-green-200/50 px-2 py-0.5 text-[10px] uppercase tracking-wider backdrop-blur-sm">
+                    <Badge className="bg-green-500/10 text-green-800 dark:text-green-400 border-green-200/50 px-2 py-0.5 text-[10px] uppercase tracking-wider backdrop-blur-sm">
                         {s === "published" ? "Published" : "Approved"}
                     </Badge>
                 );
             case "rejected":
             case "deprecated":
                 return (
-                    <Badge className="bg-red-500/10 text-red-600 border-red-200/50 px-2 py-0.5 text-[10px] uppercase tracking-wider backdrop-blur-sm">
+                    <Badge className="bg-red-500/10 text-red-800 dark:text-red-400 border-red-200/50 px-2 py-0.5 text-[10px] uppercase tracking-wider backdrop-blur-sm">
                         {s === "deprecated" ? "Deprecated" : "Rejected"}
                     </Badge>
                 );
             case "pending":
                 return (
-                    <Badge className="bg-yellow-500/10 text-yellow-600 border-yellow-200/50 px-2 py-0.5 text-[10px] uppercase tracking-wider backdrop-blur-sm">
+                    <Badge className="bg-yellow-500/10 text-yellow-800 dark:text-yellow-400 border-yellow-200/50 px-2 py-0.5 text-[10px] uppercase tracking-wider backdrop-blur-sm">
                         Pending
                     </Badge>
                 );
@@ -552,7 +552,7 @@ export default function FlowsPage() {
                         ) : (
                             <button
                                 onClick={handleCreateFlowTemplate}
-                                className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-colors"
+                                className="flex items-center gap-2 px-4 py-2 bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg font-medium transition-colors"
                             >
                                 <Plus className="w-5 h-5" />
                                 Create Form Template
@@ -731,7 +731,7 @@ export default function FlowsPage() {
                                                         </button>
                                                         <button
                                                             onClick={() => handlePublishFlow(flow.id)}
-                                                            className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg text-sm font-medium transition-colors shadow-sm"
+                                                            className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg text-sm font-medium transition-colors shadow-sm"
                                                         >
                                                             <Send className="w-4 h-4" />
                                                             Publish
@@ -840,7 +840,7 @@ export default function FlowsPage() {
                                 {!templateSearchTerm && templateStatusFilter === "all" && (
                                     <button
                                         onClick={handleCreateFlowTemplate}
-                                        className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium"
+                                        className="inline-flex items-center gap-2 px-4 py-2 bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg font-medium"
                                     >
                                         <Plus className="w-5 h-5" />
                                         Create Template
@@ -896,10 +896,10 @@ export default function FlowsPage() {
                                                         >
                                                             {t.category}
                                                         </Badge>
-                                                        <span className="text-[10px] text-muted-foreground/60">
+                                                        <span className="text-[10px] text-muted-foreground">
                                                             •
                                                         </span>
-                                                        <span className="text-[10px] text-muted-foreground/60">
+                                                        <span className="text-[10px] text-muted-foreground">
                                                             {t.languages?.[0]?.language}
                                                         </span>
                                                     </div>
@@ -970,9 +970,9 @@ export default function FlowsPage() {
                                                             className={cn(
                                                                 "flex-1 h-8 text-xs font-bold transition-all",
                                                                 t.status === "draft"
-                                                                    ? "text-blue-600 bg-blue-500/5 hover:bg-blue-500/10"
+                                                                    ? "text-blue-800 dark:text-blue-400 bg-blue-500/5 hover:bg-blue-500/10"
                                                                     : t.status === "approved"
-                                                                        ? "text-green-600 bg-green-500/5 hover:bg-green-500/10"
+                                                                        ? "text-green-800 dark:text-green-400 bg-green-500/5 hover:bg-green-500/10"
                                                                         : "text-muted-foreground bg-muted/30 hover:bg-muted/50"
                                                             )}
                                                             onClick={(e) => {
@@ -1006,7 +1006,7 @@ export default function FlowsPage() {
                                                         <Button
                                                             variant="ghost"
                                                             size="sm"
-                                                            className="flex-1 h-8 text-xs font-bold text-red-500/80 bg-red-500/5 hover:text-red-600 hover:bg-red-500/10 transition-all"
+                                                            className="flex-1 h-8 text-xs font-bold text-red-800 dark:text-red-400 bg-red-500/5 hover:text-red-700 dark:hover:text-red-300 hover:bg-red-500/10 transition-all"
                                                             onClick={(e) => handleDeleteTemplate(t, e)}
                                                             disabled={!!deleting}
                                                         >

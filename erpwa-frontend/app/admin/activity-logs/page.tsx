@@ -274,9 +274,9 @@ export default function ActivityLogsPage() {
             case "received":
             case "template_approved":
             case "approved":
-                return "bg-emerald-500/10 text-emerald-500 border-emerald-500/20";
+                return "bg-emerald-500/10 text-emerald-800 dark:text-emerald-400 border-emerald-500/20";
             case "failed":
-                return "bg-red-500/10 text-red-500 border-red-500/20";
+                return "bg-red-500/10 text-red-800 dark:text-red-400 border-red-500/20";
             default:
                 return "bg-muted text-muted-foreground border-border";
         }
@@ -312,7 +312,7 @@ export default function ActivityLogsPage() {
         if (lowerType.includes("image")) {
             return (
                 <span className="flex items-center gap-1.5">
-                    <ImageIcon className="w-4 h-4 text-purple-500" />
+                    <ImageIcon className="w-4 h-4 text-purple-700 dark:text-purple-400" />
                     {type}
                 </span>
             );
@@ -320,7 +320,7 @@ export default function ActivityLogsPage() {
         if (lowerType.includes("template")) {
             return (
                 <span className="flex items-center gap-1.5">
-                    <FileText className="w-4 h-4 text-orange-500" />
+                    <FileText className="w-4 h-4 text-orange-700 dark:text-orange-400" />
                     {type}
                 </span>
             );
@@ -328,7 +328,7 @@ export default function ActivityLogsPage() {
         if (lowerType.includes("campaign")) {
             return (
                 <span className="flex items-center gap-1.5">
-                    <Megaphone className="w-4 h-4 text-blue-500" />
+                    <Megaphone className="w-4 h-4 text-blue-700 dark:text-blue-400" />
                     {type}
                 </span>
             );
@@ -344,7 +344,7 @@ export default function ActivityLogsPage() {
         if (lowerType.includes("user")) {
             return (
                 <span className="flex items-center gap-1.5">
-                    {lowerType.includes("activated") ? <UserCheck className="w-4 h-4 text-green-500" /> : <UserPlus className="w-4 h-4 text-blue-500" />}
+                    {lowerType.includes("activated") ? <UserCheck className="w-4 h-4 text-green-700 dark:text-green-400" /> : <UserPlus className="w-4 h-4 text-blue-700 dark:text-blue-400" />}
                     {type}
                 </span>
             );
@@ -355,28 +355,28 @@ export default function ActivityLogsPage() {
             case "video":
                 return (
                     <span className="flex items-center gap-1.5">
-                        <Video className="w-4 h-4 text-pink-500" />
+                        <Video className="w-4 h-4 text-pink-700 dark:text-pink-400" />
                         Video
                     </span>
                 );
             case "audio":
                 return (
                     <span className="flex items-center gap-1.5">
-                        <Music className="w-4 h-4 text-indigo-500" />
+                        <Music className="w-4 h-4 text-indigo-700 dark:text-indigo-400" />
                         Audio
                     </span>
                 );
             case "document":
                 return (
                     <span className="flex items-center gap-1.5">
-                        <File className="w-4 h-4 text-yellow-500" />
+                        <File className="w-4 h-4 text-yellow-700 dark:text-yellow-400" />
                         Document
                     </span>
                 );
             case "sticker":
                 return (
                     <span className="flex items-center gap-1.5">
-                        <Sticker className="w-4 h-4 text-emerald-500" />
+                        <Sticker className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
                         Sticker
                     </span>
                 );
@@ -432,7 +432,7 @@ export default function ActivityLogsPage() {
                         Activity Logs
                         {/* Live indicator */}
                         <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium transition-all duration-300 ${isLive
-                            ? "bg-emerald-500/20 text-emerald-500 border border-emerald-500/30 animate-pulse"
+                            ? "bg-emerald-500/20 text-emerald-800 dark:text-emerald-400 border border-emerald-500/30 animate-pulse"
                             : "bg-muted/50 text-muted-foreground border border-border"
                             }`}>
                             <Wifi className="w-3 h-3" />
@@ -500,7 +500,7 @@ export default function ActivityLogsPage() {
                         <div className="flex items-center gap-3">
                             {whatsappStatus?.whatsappStatus === "connected" ? (
                                 <div className="p-2 rounded-full bg-emerald-500/20">
-                                    <CheckCircle2 className="w-5 h-5 text-emerald-500" />
+                                    <CheckCircle2 className="w-5 h-5 text-emerald-700 dark:text-emerald-400" />
                                 </div>
                             ) : whatsappStatus?.whatsappLastError ? (
                                 <div className="p-2 rounded-full bg-destructive/20">
@@ -508,15 +508,15 @@ export default function ActivityLogsPage() {
                                 </div>
                             ) : (
                                 <div className="p-2 rounded-full bg-amber-500/20">
-                                    <AlertCircle className="w-5 h-5 text-amber-500" />
+                                    <AlertCircle className="w-5 h-5 text-amber-700 dark:text-amber-400" />
                                 </div>
                             )}
                             <div>
                                 <p className={`font-medium ${whatsappStatus?.whatsappStatus === "connected"
-                                    ? "text-emerald-600 dark:text-emerald-400"
+                                    ? "text-emerald-700 dark:text-emerald-400"
                                     : whatsappStatus?.whatsappLastError
                                         ? "text-destructive"
-                                        : "text-amber-600 dark:text-amber-400"
+                                        : "text-amber-700 dark:text-amber-400"
                                     }`}>
                                     {whatsappStatus?.whatsappStatus === "connected"
                                         ? "✓ WhatsApp API Connected & Configured"
@@ -555,10 +555,10 @@ export default function ActivityLogsPage() {
                     <div className="flex items-center justify-between">
                         <div>
                             <p className="text-sm text-muted-foreground">Delivered</p>
-                            <p className="text-2xl font-bold text-emerald-500">{(stats.delivered + stats.read + stats.sent + stats.received + stats.template_approved + stats.approved).toLocaleString()}</p>
+                            <p className="text-2xl font-bold text-emerald-700 dark:text-emerald-400">{(stats.delivered + stats.read + stats.sent + stats.received + stats.template_approved + stats.approved).toLocaleString()}</p>
                         </div>
                         <div className="p-3 rounded-full bg-emerald-500/10">
-                            <CheckCircle2 className="w-6 h-6 text-emerald-500" />
+                            <CheckCircle2 className="w-6 h-6 text-emerald-700 dark:text-emerald-400" />
                         </div>
                     </div>
                 </motion.div>
@@ -572,10 +572,10 @@ export default function ActivityLogsPage() {
                     <div className="flex items-center justify-between">
                         <div>
                             <p className="text-sm text-muted-foreground">Failed</p>
-                            <p className="text-2xl font-bold text-red-500">{stats.failed.toLocaleString()}</p>
+                            <p className="text-2xl font-bold text-red-700 dark:text-red-400">{stats.failed.toLocaleString()}</p>
                         </div>
                         <div className="p-3 rounded-full bg-red-500/10">
-                            <XCircle className="w-6 h-6 text-red-500" />
+                            <XCircle className="w-6 h-6 text-red-700 dark:text-red-400" />
                         </div>
                     </div>
                 </motion.div>
@@ -589,10 +589,10 @@ export default function ActivityLogsPage() {
                     <div className="flex items-center justify-between">
                         <div>
                             <p className="text-sm text-muted-foreground">Template Approved</p>
-                            <p className="text-2xl font-bold text-blue-500">{stats.template_approved.toLocaleString()}</p>
+                            <p className="text-2xl font-bold text-blue-700 dark:text-blue-400">{stats.template_approved.toLocaleString()}</p>
                         </div>
                         <div className="p-3 rounded-full bg-amber-500/10">
-                            <AlertCircle className="w-6 h-6 text-amber-500" />
+                            <AlertCircle className="w-6 h-6 text-amber-700 dark:text-amber-400" />
                         </div>
                     </div>
                 </motion.div>
@@ -775,10 +775,10 @@ export default function ActivityLogsPage() {
                                         <td className="px-3 py-2 text-xs text-muted-foreground">
                                             {log.billingCategory ? (
                                                 <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] uppercase font-bold tracking-wide border ${
-                                                    log.billingCategory === "marketing" ? "bg-orange-50 text-orange-600 border-orange-200 dark:bg-orange-950/30 dark:text-orange-400 dark:border-orange-800" :
-                                                    log.billingCategory === "utility" ? "bg-blue-50 text-blue-600 border-blue-200 dark:bg-blue-950/30 dark:text-blue-400 dark:border-blue-800" :
-                                                    log.billingCategory === "authentication" ? "bg-purple-50 text-purple-600 border-purple-200 dark:bg-purple-950/30 dark:text-purple-400 dark:border-purple-800" :
-                                                    "bg-emerald-50 text-emerald-600 border-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-400 dark:border-emerald-800"
+                                                    log.billingCategory === "marketing" ? "bg-orange-50 text-orange-800 border-orange-200 dark:bg-orange-950/30 dark:text-orange-400 dark:border-orange-800" :
+                                                    log.billingCategory === "utility" ? "bg-blue-50 text-blue-800 border-blue-200 dark:bg-blue-950/30 dark:text-blue-400 dark:border-blue-800" :
+                                                    log.billingCategory === "authentication" ? "bg-purple-50 text-purple-800 border-purple-200 dark:bg-purple-950/30 dark:text-purple-400 dark:border-purple-800" :
+                                                    "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-400 dark:border-emerald-800"
                                                 }`}>
                                                     {log.billingCategory}
                                                 </span>

@@ -420,7 +420,7 @@ function ResponsesContent() {
                                                         </td>
                                                         <td className="px-4 py-3 whitespace-nowrap">
                                                             <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium capitalize
-                                                                ${item.status === 'completed' ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400' : 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-400'}
+                                                                ${item.status === 'completed' ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400' : 'bg-gray-100 text-gray-800 dark:bg-card dark:text-muted-foreground'}
                                                             `}>
                                                                 {item.status}
                                                             </span>
@@ -445,14 +445,14 @@ function ResponsesContent() {
                                                             <div className="flex items-center justify-end gap-1">
                                                                 <button
                                                                     onClick={() => setSelectedResponse(item)}
-                                                                    className="inline-flex items-center gap-1 px-2 py-1 bg-primary/10 hover:bg-primary/20 text-primary rounded text-[10px] font-medium transition-colors"
+                                                                    className="inline-flex items-center gap-1 px-2 py-1 bg-accent text-accent-foreground hover:bg-accent/70 rounded text-[10px] font-medium transition-colors"
                                                                 >
                                                                     <Eye className="w-3 h-3" />
                                                                     View
                                                                 </button>
                                                                 <button
                                                                     onClick={() => handleDeleteResponse(item.id)}
-                                                                    className="inline-flex items-center gap-1 px-2 py-1 bg-red-100 hover:bg-red-200 text-red-700 dark:bg-red-900/30 dark:text-red-400 rounded text-[10px] font-medium transition-colors"
+                                                                    className="inline-flex items-center gap-1 px-2 py-1 bg-red-100 hover:bg-red-200 dark:hover:bg-red-900/50 text-red-800 dark:bg-red-900/30 dark:text-red-400 rounded text-[10px] font-medium transition-colors"
                                                                 >
                                                                     <Trash2 className="w-3 h-3" />
                                                                 </button>

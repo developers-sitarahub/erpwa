@@ -1202,13 +1202,13 @@ export default function FlowEditorModal({
                                 {/* Navigation Indicator */}
                                 <span className="text-[10px] text-muted-foreground truncate">
                                   {s.terminal ? (
-                                    <span className="text-orange-500">🏁 Terminal</span>
+                                    <span className="text-orange-700 dark:text-orange-400">🏁 Terminal</span>
                                   ) : actionType === "complete" ? (
-                                    <span className="text-green-600">✓ Completes Flow</span>
+                                    <span className="text-green-700 dark:text-green-400">✓ Completes Flow</span>
                                   ) : nextScreen ? (
-                                    <span className="text-blue-500">→ {nextScreen.title}</span>
+                                    <span className="text-blue-700 dark:text-blue-400">→ {nextScreen.title}</span>
                                   ) : actionType === "data_exchange" ? (
-                                    <span className="text-purple-500">📤 Server Submit</span>
+                                    <span className="text-purple-700 dark:text-purple-400">📤 Server Submit</span>
                                   ) : (
                                     <span className="text-red-400">⚠ No target</span>
                                   )}
@@ -1224,7 +1224,7 @@ export default function FlowEditorModal({
                                     deleteScreen(s.id);
                                   }}
                                 >
-                                  <Trash2 className="w-3 h-3 text-red-500" />
+                                  <Trash2 className="w-3 h-3 text-red-700 dark:text-red-400" />
                                 </Button>
                               )}
                             </div>
@@ -1250,13 +1250,13 @@ export default function FlowEditorModal({
                   <div className="flex-1 overflow-y-auto bg-muted/10 flex flex-col items-center p-4 relative">
                     {/* Validation Errors Panel */}
                     {localValidationErrors.length > 0 && (
-                      <div className="w-full max-w-100 mb-4 bg-red-50 border border-red-200 rounded-lg p-3 text-red-700 text-xs shadow-sm animate-in fade-in slide-in-from-top-2 z-30">
+                      <div className="w-full max-w-100 mb-4 bg-red-50 border border-red-200 rounded-lg p-3 text-red-800 text-xs shadow-sm animate-in fade-in slide-in-from-top-2 z-30">
                         <div className="font-bold flex items-center gap-2 mb-1">
                           <Trash2 className="w-3 h-3" />
                           Meta Flow Validation Errors ({localValidationErrors.length})
                           <button 
                             onClick={() => setLocalValidationErrors([])}
-                            className="ml-auto text-red-500 hover:text-red-700 transition-colors"
+                            className="ml-auto text-red-700 dark:text-red-400 hover:text-red-700 transition-colors"
                             title="Dismiss errors"
                           >
                             <X className="w-3 h-3" />
@@ -1287,7 +1287,7 @@ export default function FlowEditorModal({
 
                       {/* WhatsApp Header */}
                       <div className="bg-[#008069] text-white px-4 py-2 flex items-center gap-3 shadow-md z-10 shrink-0 select-none">
-                        <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center text-xs font-bold">
+                        <div className="w-8 h-8 rounded-full bg-black/20 flex items-center justify-center text-xs font-bold">
                           A
                         </div>
                         <div className="flex-1">
@@ -1331,7 +1331,7 @@ export default function FlowEditorModal({
                                     if (e.key === "Escape") setInlineEditId(null);
                                   }}
                                 />
-                                <span className="text-[9px] text-zinc-400 font-mono">{activeScreenContext?.id}</span>
+                                <span className="text-[9px] text-zinc-500 font-mono">{activeScreenContext?.id}</span>
                               </div>
                             ) : (
                               <div className="flex flex-col items-center group/title cursor-pointer"
@@ -1344,7 +1344,7 @@ export default function FlowEditorModal({
                                 <span className="font-semibold text-xs truncate max-w-37.5 text-zinc-900 hover:text-primary transition-colors">
                                   {activeScreenContext?.title}
                                 </span>
-                                <span className="text-[9px] text-zinc-400 font-mono group-hover/title:text-zinc-600 transition-colors">
+                                <span className="text-[9px] text-zinc-500 font-mono group-hover/title:text-zinc-600 transition-colors">
                                   {activeScreenContext?.id}
                                 </span>
                               </div>
@@ -1361,7 +1361,7 @@ export default function FlowEditorModal({
                               </div>
                             )}
                             {activeScreenContext?.children && activeScreenContext.children.length > 0 && (
-                              <div className="text-[9px] text-center text-zinc-400 -mt-2 mb-2">
+                              <div className="text-[9px] text-center text-zinc-500 -mt-2 mb-2">
                                 💡 Double-click text to edit inline
                               </div>
                             )}
@@ -1407,7 +1407,7 @@ export default function FlowEditorModal({
                                         e.stopPropagation();
                                         deleteComponent(comp.id);
                                       }}
-                                      className="w-5 h-5 rounded bg-red-500 text-white flex items-center justify-center text-[10px] hover:bg-red-600 transition-colors"
+                                      className="w-5 h-5 rounded bg-red-600 text-white flex items-center justify-center text-[10px] hover:bg-red-700 transition-colors"
                                       title="Delete"
                                     >
                                       ✕
@@ -1518,16 +1518,16 @@ export default function FlowEditorModal({
                                           >
                                             {String(comp.data.label)}{" "}
                                             {comp.data.required ? (
-                                              <span className="text-red-500">*</span>
+                                              <span className="text-red-700 dark:text-red-400">*</span>
                                             ) : null}
                                           </label>
                                           {/* Show field name */}
-                                          <span className="text-[9px] text-zinc-400 font-mono bg-zinc-100 px-1 rounded" title="Field name in JSON/CSV">
+                                          <span className="text-[9px] text-zinc-500 font-mono bg-zinc-100 px-1 rounded" title="Field name in JSON/CSV">
                                             {String(comp.data.name || "field")}
                                           </span>
                                         </div>
                                       )}
-                                      <div className="h-10 w-full bg-transparent border border-zinc-300 rounded-lg px-3 flex items-center text-sm text-zinc-400">
+                                      <div className="h-10 w-full bg-transparent border border-zinc-300 rounded-lg px-3 flex items-center text-sm text-zinc-500">
                                         {comp.type === "TextInput" ? (
                                           <span className="truncate">
                                             {String(comp.data.text ||
@@ -1576,10 +1576,10 @@ export default function FlowEditorModal({
                                           >
                                             {String(comp.data.label)}{" "}
                                             {comp.data.required ? (
-                                              <span className="text-red-500">*</span>
+                                              <span className="text-red-700 dark:text-red-400">*</span>
                                             ) : null}
                                           </label>
-                                          <span className="text-[9px] text-zinc-400 font-mono bg-zinc-100 px-1 rounded">
+                                          <span className="text-[9px] text-zinc-500 font-mono bg-zinc-100 px-1 rounded">
                                             {String(comp.data.name || "field")}
                                           </span>
                                         </div>
@@ -1639,7 +1639,7 @@ export default function FlowEditorModal({
 
                                             {/* Remove Option Button */}
                                             <button
-                                              className="opacity-0 group-hover/opt:opacity-100 p-0.5 text-zinc-400 hover:text-red-500 transition-opacity"
+                                              className="opacity-0 group-hover/opt:opacity-100 p-0.5 text-zinc-500 hover:text-red-700 dark:hover:text-red-300 transition-opacity"
                                               onClick={(e) => {
                                                 e.stopPropagation();
                                                 const newOpts = (comp.data.options as Array<unknown>).filter((_: unknown, i: number) => i !== optIdx);
@@ -1680,7 +1680,7 @@ export default function FlowEditorModal({
                                       <input
                                         type="text"
                                         autoFocus
-                                        className="w-full h-10 text-sm font-semibold text-center text-white bg-[#007bff] rounded-full shadow-sm outline-none border-2 border-white"
+                                        className="w-full h-10 text-sm font-semibold text-center text-white bg-[#0062cc] rounded-full shadow-sm outline-none border-2 border-white"
                                         value={inlineEditValue}
                                         onChange={(e) => setInlineEditValue(e.target.value)}
                                         onBlur={() => {
@@ -1699,7 +1699,7 @@ export default function FlowEditorModal({
                                       />
                                     ) : (
                                       <button
-                                        className="w-full h-10 text-sm font-semibold text-white bg-[#007bff] rounded-full shadow-sm hover:bg-[#0056b3] transition-colors"
+                                        className="w-full h-10 text-sm font-semibold text-white bg-[#0062cc] rounded-full shadow-sm hover:bg-[#0052ab] transition-colors"
                                         onDoubleClick={(e) => {
                                           e.stopPropagation();
                                            setInlineEditId(comp.id);
@@ -1936,7 +1936,7 @@ export default function FlowEditorModal({
                                   </div>
                                   <div className="space-y-2 max-h-75 overflow-y-auto pr-1">
                                     {typeof selectedComponentContext?.data.options === "string" ? (
-                                      <div className="p-3 bg-blue-50 text-blue-700 text-[10px] rounded-lg border border-blue-100 space-y-2">
+                                      <div className="p-3 bg-blue-50 text-blue-800 text-[10px] rounded-lg border border-blue-100 space-y-2">
                                         <div className="font-bold flex items-center gap-1.5">
                                           <Workflow className="w-3 h-3" />
                                           Dynamic Data Source
@@ -1969,7 +1969,7 @@ export default function FlowEditorModal({
                                                   const newOpts = (selectedComponentContext.data.options as Array<unknown>).filter((_, i) => i !== idx);
                                                   updateComponent(selectedComponentContext.id, { options: newOpts });
                                                 }}
-                                                className="opacity-0 group-hover:opacity-100 text-red-500 hover:text-red-700 transition-opacity"
+                                                className="opacity-0 group-hover:opacity-100 text-red-700 dark:text-red-400 hover:text-red-700 transition-opacity"
                                               >
                                                 <Trash2 className="w-3 h-3" />
                                               </button>
@@ -2060,7 +2060,7 @@ export default function FlowEditorModal({
                                           Action Type
                                         </label>
                                         {isLocked && (
-                                          <span className="text-[9px] text-amber-600 font-medium">
+                                          <span className="text-[9px] text-amber-700 dark:text-amber-400 font-medium">
                                             🔒 {lockReason}
                                           </span>
                                         )}
@@ -2096,12 +2096,12 @@ export default function FlowEditorModal({
                                     ))}
                                   </select>
                                   {selectedComponentContext?.data.actionType === "navigate" && !selectedComponentContext?.data.nextScreenId && (
-                                    <p className="text-[10px] text-red-500 mt-1 font-semibold">
+                                    <p className="text-[10px] text-red-700 dark:text-red-400 mt-1 font-semibold">
                                       ⚠️ Please select a target screen to avoid validation errors.
                                     </p>
                                   )}
                                   {selectedComponentContext?.data.actionType === "data_exchange" && (
-                                    <p className="text-[10px] text-orange-600 mt-1">
+                                    <p className="text-[10px] text-orange-700 dark:text-orange-400 mt-1">
                                       Server <b>MUST</b> return this screen ID after processing.
                                     </p>
                                   )}

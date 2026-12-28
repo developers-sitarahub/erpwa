@@ -122,17 +122,17 @@ export default function TemplatePicker({
                                                 {t.category}
                                             </span>
                                             {(t.templateType || "").toLowerCase() === "catalog" && (
-                                                <span className="text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider bg-purple-100 text-purple-600 dark:bg-purple-900/30 flex items-center gap-1">
+                                                <span className="text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider bg-purple-100 text-purple-800 dark:text-purple-400 dark:bg-purple-900/30 flex items-center gap-1">
                                                     <ShoppingBag className="w-3 h-3" /> Catalog
                                                 </span>
                                             )}
                                             {(t.templateType || "").toLowerCase() === "carousel" && (
-                                                <span className="text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider bg-pink-100 text-pink-600 dark:bg-pink-900/30 flex items-center gap-1">
+                                                <span className="text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider bg-pink-100 text-pink-800 dark:text-pink-400 dark:bg-pink-900/30 flex items-center gap-1">
                                                     <Layers className="w-3 h-3" /> Carousel
                                                 </span>
                                             )}
                                             {(!t.templateType || (t.templateType || "").toLowerCase() === "standard") && (
-                                                <span className="text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider bg-slate-200 text-slate-900 dark:bg-slate-800 dark:text-slate-200 flex items-center gap-1">
+                                                <span className="text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider bg-slate-200 text-slate-900 dark:bg-card dark:text-slate-200 flex items-center gap-1">
                                                     Standard
                                                 </span>
                                             )}
@@ -176,17 +176,17 @@ export default function TemplatePicker({
                                     {selectedTemplate.category}
                                 </p>
                                 {(selectedTemplate.templateType || "").toLowerCase() === "catalog" && (
-                                    <span className="text-[10px] text-purple-600 font-bold uppercase tracking-widest flex items-center gap-1">
+                                    <span className="text-[10px] text-purple-700 dark:text-purple-400 font-bold uppercase tracking-widest flex items-center gap-1">
                                         <ShoppingBag className="w-3 h-3" /> Catalog
                                     </span>
                                 )}
                                 {(selectedTemplate.templateType || "").toLowerCase() === "carousel" && (
-                                    <span className="text-[10px] text-pink-600 font-bold uppercase tracking-widest flex items-center gap-1">
+                                    <span className="text-[10px] text-pink-700 dark:text-pink-400 font-bold uppercase tracking-widest flex items-center gap-1">
                                         <Layers className="w-3 h-3" /> Carousel
                                     </span>
                                 )}
                                 {(!selectedTemplate.templateType || (selectedTemplate.templateType || "").toLowerCase() === "standard") && (
-                                    <span className="text-[10px] text-slate-900 dark:text-slate-400 font-bold uppercase tracking-widest flex items-center gap-1">
+                                    <span className="text-[10px] text-slate-900 dark:text-muted-foreground font-bold uppercase tracking-widest flex items-center gap-1">
                                         Standard
                                     </span>
                                 )}
@@ -358,7 +358,7 @@ export default function TemplatePicker({
                         <button
                             onClick={handleSendClick}
                             disabled={isSendingTemplate}
-                            className="flex-2 py-3 rounded-xl bg-primary text-white font-bold flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed transition-all active:scale-[0.98]"
+                            className="flex-2 py-3 rounded-xl bg-primary text-primary-foreground font-bold flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed transition-all active:scale-[0.98]"
                         >
                             {isSendingTemplate ? (
                                 <>

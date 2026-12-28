@@ -181,7 +181,7 @@ export default function SuperAdminChangePassword() {
                 className="flex justify-center mb-6"
               >
                 <div className="bg-green-500/20 p-4 rounded-full">
-                  <CheckCircle className="w-12 h-12 text-green-600 dark:text-green-400" />
+                  <CheckCircle className="w-12 h-12 text-green-700 dark:text-green-400" />
                 </div>
               </motion.div>
               <h2 className="text-2xl font-bold text-foreground mb-2">

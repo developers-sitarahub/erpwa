@@ -360,7 +360,7 @@ export default function CatalogTemplateModal({
                   <h2 className="text-lg font-bold">
                     {initialData ? "Edit Template" : "New Template"}
                   </h2>
-                  <p className="text-xs text-muted-foreground/80">
+                  <p className="text-xs text-muted-foreground">
                     Design your WhatsApp message layout
                   </p>
                 </div>
@@ -389,7 +389,7 @@ export default function CatalogTemplateModal({
                 {/* LEFT: FORM */}
                 <div className="lg:col-span-7 xl:col-span-8 p-4 sm:p-6 overflow-y-auto space-y-6 scrollbar-thin">
                   {error && (
-                    <div className="p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-900 rounded-lg text-sm text-red-600 dark:text-red-400">
+                    <div className="p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-900 rounded-lg text-sm text-red-800 dark:text-red-400">
                       {error}
                     </div>
                   )}
@@ -444,7 +444,7 @@ export default function CatalogTemplateModal({
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div className="space-y-1.5">
                         <label className="text-xs font-medium">
-                          Template Name <span className="text-red-500">*</span>
+                          Template Name <span className="text-red-700 dark:text-red-400">*</span>
                         </label>
                         <Input
                           placeholder="e.g. summer_sale_2026"
@@ -458,7 +458,7 @@ export default function CatalogTemplateModal({
                       </div>
                       <div className="space-y-1.5">
                         <label className="text-xs font-medium">
-                          Display Name <span className="text-red-500">*</span>
+                          Display Name <span className="text-red-700 dark:text-red-400">*</span>
                         </label>
                         <Input
                           placeholder="e.g. Summer Sale 2026"
@@ -481,7 +481,7 @@ export default function CatalogTemplateModal({
                       <div className="space-y-1.5">
                         <div className="flex justify-between items-center">
                           <label className="text-xs font-medium">
-                            Message Body <span className="text-red-500">*</span>
+                            Message Body <span className="text-red-700 dark:text-red-400">*</span>
                           </label>
                           <span className="text-[10px] text-muted-foreground font-mono">
                             {bodyText.length}/1024
@@ -861,7 +861,7 @@ export default function CatalogTemplateModal({
                                       behavior: "smooth",
                                     })
                                   }
-                                  className="absolute left-0 top-1/2 -translate-y-1/2 z-20 w-8 h-8 flex items-center justify-center bg-white text-gray-900 dark:bg-gray-800 dark:text-gray-100 rounded-full shadow-md border border-border opacity-0 group-hover/carousel:opacity-100 transition-opacity hover:bg-gray-50 dark:hover:bg-gray-700"
+                                  className="absolute left-0 top-1/2 -translate-y-1/2 z-20 w-8 h-8 flex items-center justify-center bg-white text-gray-900 dark:bg-card dark:text-gray-100 rounded-full shadow-md border border-border opacity-0 group-hover/carousel:opacity-100 transition-opacity hover:bg-gray-50 dark:hover:bg-muted"
                                 >
                                   <ChevronLeft className="w-4 h-4" />
                                 </button>
@@ -873,7 +873,7 @@ export default function CatalogTemplateModal({
                                       behavior: "smooth",
                                     })
                                   }
-                                  className="absolute right-0 top-1/2 -translate-y-1/2 z-20 w-8 h-8 flex items-center justify-center bg-white text-gray-900 dark:bg-gray-800 dark:text-gray-100 rounded-full shadow-md border border-border opacity-0 group-hover/carousel:opacity-100 transition-opacity hover:bg-gray-50 dark:hover:bg-gray-700"
+                                  className="absolute right-0 top-1/2 -translate-y-1/2 z-20 w-8 h-8 flex items-center justify-center bg-white text-gray-900 dark:bg-card dark:text-gray-100 rounded-full shadow-md border border-border opacity-0 group-hover/carousel:opacity-100 transition-opacity hover:bg-gray-50 dark:hover:bg-muted"
                                 >
                                   <ChevronRight className="w-4 h-4" />
                                 </button>

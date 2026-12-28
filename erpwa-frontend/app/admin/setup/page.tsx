@@ -517,7 +517,7 @@ export default function WhatsAppSetupPage() {
                 config.whatsappVerificationStatus !== "VERIFIED"
               ) {
                 return (
-                  <div className="bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-400 rounded-xl p-6 space-y-4 shadow-sm relative overflow-hidden">
+                  <div className="bg-amber-500/10 border border-amber-500/20 text-amber-800 dark:text-amber-400 rounded-xl p-6 space-y-4 shadow-sm relative overflow-hidden">
                     <div className="absolute top-0 right-0 p-4 opacity-5 pointer-events-none">
                       <Smartphone className="w-16 h-16" />
                     </div>
@@ -535,7 +535,7 @@ export default function WhatsAppSetupPage() {
                           <button
                             onClick={handleReverify}
                             disabled={reverifying}
-                            className="bg-amber-600 text-white hover:bg-amber-700 px-6 py-2.5 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 shadow-lg active:scale-95 disabled:opacity-50"
+                            className="bg-amber-700 text-white hover:bg-amber-800 px-6 py-2.5 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 shadow-lg active:scale-95 disabled:opacity-50"
                           >
                             {reverifying ? (
                               <RefreshCcw className="w-4 h-4 animate-spin" />
@@ -615,7 +615,7 @@ export default function WhatsAppSetupPage() {
               }
               if (config.whatsappQualityRating === "YELLOW") {
                 return (
-                  <div className="bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-400 rounded-md p-4 text-sm space-y-1">
+                  <div className="bg-amber-500/10 border border-amber-500/20 text-amber-800 dark:text-amber-400 rounded-md p-4 text-sm space-y-1">
                     <p className="font-semibold">
                       ⚠️ WhatsApp active with reduced quality
                     </p>
@@ -627,7 +627,7 @@ export default function WhatsAppSetupPage() {
                 );
               }
               return (
-                <div className="bg-green-500/10 border border-green-500/20 text-green-700 dark:text-green-400 rounded-md p-4 text-sm space-y-1">
+                <div className="bg-green-500/10 border border-green-500/20 text-green-800 dark:text-green-400 rounded-md p-4 text-sm space-y-1">
                   <p className="font-semibold">✅ WhatsApp active & healthy</p>
                   <p>Your number is verified and has a good quality rating.</p>
                 </div>
@@ -660,7 +660,7 @@ export default function WhatsAppSetupPage() {
                   <span className="flex items-center gap-2 font-medium">
                     {config.whatsappVerificationStatus === "VERIFIED" ? (
                       <>
-                        <span className="text-green-500">●</span> Verified
+                        <span className="text-green-700 dark:text-green-400">●</span> Verified
                       </>
                     ) : (
                       <>
@@ -679,11 +679,11 @@ export default function WhatsAppSetupPage() {
                   <span className="flex items-center gap-2 font-medium">
                     {config.whatsappQualityRating === "GREEN" ? (
                       <>
-                        <span className="text-green-500">●</span> High (Green)
+                        <span className="text-green-700 dark:text-green-400">●</span> High (Green)
                       </>
                     ) : config.whatsappQualityRating === "YELLOW" ? (
                       <>
-                        <span className="text-amber-500">●</span> Medium (Yellow)
+                        <span className="text-amber-700 dark:text-amber-400">●</span> Medium (Yellow)
                       </>
                     ) : config.whatsappQualityRating === "RED" ? (
                       <>
@@ -790,11 +790,11 @@ export default function WhatsAppSetupPage() {
                 }`}
             >
               <div className="flex items-center justify-between mb-4">
-                <div className={`p-3 rounded-xl ${setupMethod === "embedded" ? "bg-primary text-white" : "bg-muted text-muted-foreground"}`}>
+                <div className={`p-3 rounded-xl ${setupMethod === "embedded" ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}>
                   <Smartphone className="w-6 h-6" />
                 </div>
                 {setupMethod === "embedded" && (
-                  <div className="bg-primary text-white px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-tighter">Selected</div>
+                  <div className="bg-primary text-primary-foreground px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-tighter">Selected</div>
                 )}
               </div>
               <h3 className="font-bold text-lg mb-1">Embedded Signup</h3>
@@ -817,11 +817,11 @@ export default function WhatsAppSetupPage() {
                 }`}
             >
               <div className="flex items-center justify-between mb-4">
-                <div className={`p-3 rounded-xl ${setupMethod === "manual" ? "bg-primary text-white" : "bg-muted text-muted-foreground"}`}>
+                <div className={`p-3 rounded-xl ${setupMethod === "manual" ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}>
                   <RefreshCcw className="w-6 h-6" />
                 </div>
                 {setupMethod === "manual" && (
-                  <div className="bg-primary text-white px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-tighter">Selected</div>
+                  <div className="bg-primary text-primary-foreground px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-tighter">Selected</div>
                 )}
               </div>
               <h3 className="font-bold text-lg mb-1">Manual Setup</h3>

@@ -676,7 +676,7 @@ function ChatArea({
       pointer-events-none
     "
         >
-          <div className="absolute inset-0 bg-[url('/chat-bg.png')] bg-repeat bg-center opacity-30 dark:opacity-[0.5]" />
+          <div className="absolute inset-0 bg-[url('/chat-bg.png')] bg-repeat bg-center opacity-30 dark:opacity-[0.06]" />
         </div>
 
         {/* SCROLLABLE MESSAGES */}

@@ -1,4 +1,5 @@
 import type React from "react"
+import { cn } from "@/lib/utils"
 
 interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
   variant?: "default" | "secondary" | "destructive" | "outline" | "success" | "warning"
@@ -11,13 +12,13 @@ export function Badge({ variant = "default", className = "", children, ...props 
     secondary: "bg-secondary text-secondary-foreground",
     destructive: "bg-destructive text-destructive-foreground",
     outline: "border border-border text-foreground bg-transparent",
-    success: "bg-green-500/20 text-green-700 dark:text-green-400",
-    warning: "bg-amber-500/20 text-amber-700 dark:text-amber-400",
+    success: "bg-green-500/20 text-green-800 dark:text-green-400",
+    warning: "bg-amber-500/20 text-amber-800 dark:text-amber-400",
   }
 
   return (
     <span
-      className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold ${variants[variant]} ${className}`}
+      className={cn("inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold", variants[variant], className)}
       {...props}
     >
       {children}

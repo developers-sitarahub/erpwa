@@ -21,8 +21,8 @@ function RoleBadge({ role }: { role: string }) {
       variant="outline"
       className={
         role.includes("admin") || role.includes("owner")
-          ? "bg-red-500/20 text-red-400 border-red-500/30 capitalize"
-          : "bg-blue-500/20 text-blue-400 border-blue-500/30 capitalize"
+          ? "bg-red-500/20 text-red-800 dark:text-red-400 border-red-500/30 capitalize"
+          : "bg-blue-500/20 text-blue-800 dark:text-blue-400 border-blue-500/30 capitalize"
       }
     >
       {displayRole}
@@ -44,7 +44,7 @@ function StatusBadge({
       variant="outline"
       className={
         isActive
-          ? "bg-green-500/20 text-green-400 border-green-500/30"
+          ? "bg-green-500/20 text-green-800 dark:text-green-400 border-green-500/30"
           : "bg-gray-500/20 text-gray-400 border-gray-500/30"
       }
     >

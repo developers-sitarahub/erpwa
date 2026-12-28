@@ -92,7 +92,7 @@ export default function SubscriptionPlansPage() {
             <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-full bg-blue-500/15 flex items-center justify-center">
-                        <Zap className="h-5 w-5 text-blue-500" />
+                        <Zap className="h-5 w-5 text-blue-700 dark:text-blue-400" />
                     </div>
                     <div>
                         <h1 className="text-2xl font-bold text-foreground">
@@ -143,27 +143,27 @@ export default function SubscriptionPlansPage() {
 
                                 <div className="pt-4 border-t border-border space-y-3">
                                     <div className="flex items-center gap-2 text-sm">
-                                        <CheckCircle className="h-4 w-4 text-green-500 shrink-0" />
+                                        <CheckCircle className="h-4 w-4 text-green-700 dark:text-green-400 shrink-0" />
                                         <span className="text-muted-foreground flex-1">Conversations: {renderLimit(plan.conversationLimit, "")}</span>
                                     </div>
                                     <div className="flex items-center gap-2 text-sm">
-                                        <CheckCircle className="h-4 w-4 text-green-500 shrink-0" />
+                                        <CheckCircle className="h-4 w-4 text-green-700 dark:text-green-400 shrink-0" />
                                         <span className="text-muted-foreground flex-1">Media Storage: {renderLimit(plan.galleryLimit, "Items")}</span>
                                     </div>
                                     <div className="flex items-center gap-2 text-sm">
-                                        <CheckCircle className="h-4 w-4 text-green-500 shrink-0" />
+                                        <CheckCircle className="h-4 w-4 text-green-700 dark:text-green-400 shrink-0" />
                                         <span className="text-muted-foreground flex-1">Chatbots: {renderLimit(plan.chatbotLimit, "")}</span>
                                     </div>
                                     <div className="flex items-center gap-2 text-sm">
-                                        <CheckCircle className="h-4 w-4 text-green-500 shrink-0" />
+                                        <CheckCircle className="h-4 w-4 text-green-700 dark:text-green-400 shrink-0" />
                                         <span className="text-muted-foreground flex-1">Message Templates: {renderLimit(plan.templateLimit, "")}</span>
                                     </div>
                                     <div className="flex items-center gap-2 text-sm">
-                                        <CheckCircle className="h-4 w-4 text-green-500 shrink-0" />
+                                        <CheckCircle className="h-4 w-4 text-green-700 dark:text-green-400 shrink-0" />
                                         <span className="text-muted-foreground flex-1">Data Forms: {renderLimit(plan.formLimit, "")}</span>
                                     </div>
                                     <div className="flex items-center gap-2 text-sm">
-                                        <CheckCircle className="h-4 w-4 text-green-500 shrink-0" />
+                                        <CheckCircle className="h-4 w-4 text-green-700 dark:text-green-400 shrink-0" />
                                         <span className="text-muted-foreground flex-1">Team Users: {renderLimit(plan.teamUsersLimit, "")}</span>
                                     </div>
                                 </div>
@@ -171,7 +171,7 @@ export default function SubscriptionPlansPage() {
                             <div className="p-4 bg-muted/50 border-t border-border">
                                 <button
                                     onClick={() => setEditingPlan({ ...plan })}
-                                    className="w-full py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg flex items-center justify-center gap-2 text-sm font-medium transition"
+                                    className="w-full py-2 bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg flex items-center justify-center gap-2 text-sm font-medium transition"
                                 >
                                     <Edit className="h-4 w-4" />
                                     Edit Plan Limits
@@ -197,7 +197,7 @@ export default function SubscriptionPlansPage() {
                         </div>
 
                         <form onSubmit={handleSave} className="p-6 space-y-4">
-                            <div className="bg-blue-500/10 border border-blue-500/20 text-blue-500 text-sm px-4 py-3 rounded-lg flex items-start gap-2 mb-4">
+                            <div className="bg-blue-500/10 border border-blue-500/20 text-blue-800 dark:text-blue-400 text-sm px-4 py-3 rounded-lg flex items-start gap-2 mb-4">
                                 <Zap className="h-5 w-5 shrink-0" />
                                 <p>Note: Set any resource limit to <strong>-1</strong> to allow <strong>unlimited</strong> usage for this tier.</p>
                             </div>
@@ -294,7 +294,7 @@ export default function SubscriptionPlansPage() {
                                 <button
                                     type="submit"
                                     disabled={saving}
-                                    className="px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white rounded-lg text-sm font-medium transition flex items-center gap-2"
+                                    className="px-4 py-2 bg-primary hover:bg-primary/90 disabled:opacity-50 text-primary-foreground rounded-lg text-sm font-medium transition flex items-center gap-2"
                                 >
                                     {saving && <Loader2 className="h-4 w-4 animate-spin" />}
                                     Save Changes

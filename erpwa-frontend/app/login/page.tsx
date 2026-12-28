@@ -157,7 +157,7 @@ export default function LoginPage() {
         <p className="mt-6 text-center text-sm text-muted-foreground">
           © 2026 GPS erp
         </p>
-        <div className="flex justify-center gap-4 mt-2 text-xs text-muted-foreground/80">
+        <div className="flex justify-center gap-4 mt-2 text-xs text-muted-foreground">
           <a
             href="/privacy-policy"
             className="flex items-center gap-1.5 hover:text-primary transition-colors"

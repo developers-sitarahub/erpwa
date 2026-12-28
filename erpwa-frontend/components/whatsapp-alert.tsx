@@ -122,7 +122,7 @@ export function WhatsAppAlert() {
 
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">
             <div className="flex items-start gap-4">
-              <div className={`p-3 rounded-xl ${hasError ? "bg-red-500/20 text-red-600" : "bg-amber-500/20 text-amber-600"}`}>
+              <div className={`p-3 rounded-xl ${hasError ? "bg-red-500/20 text-red-800 dark:text-red-400" : "bg-amber-500/20 text-amber-800 dark:text-amber-400"}`}>
                 {hasError ? <AlertCircle className="w-6 h-6" /> : <Smartphone className="w-6 h-6" />}
               </div>
               <div className="space-y-1">
@@ -142,7 +142,7 @@ export function WhatsAppAlert() {
                 <Button 
                   onClick={handleVerifyAction} 
                   disabled={reverifying}
-                  className={`${hasError ? "bg-red-600 hover:bg-red-700" : "bg-amber-600 hover:bg-amber-700"} text-white font-bold px-6 shadow-md transition-all active:scale-95`}
+                  className={`${hasError ? "bg-red-600 hover:bg-red-700" : "bg-amber-700 hover:bg-amber-800"} whitespace-nowrap text-white font-bold px-6 shadow-md transition-all active:scale-95`}
                 >
                   {reverifying ? (
                     <RefreshCcw className="w-4 h-4 animate-spin mr-2" />
@@ -154,7 +154,7 @@ export function WhatsAppAlert() {
                 <Button 
                   variant="outline" 
                   onClick={() => router.push("/admin/setup")}
-                  className="font-semibold"
+                  className="whitespace-nowrap font-semibold"
                 >
                   Setup Page
                 </Button>

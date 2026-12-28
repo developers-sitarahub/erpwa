@@ -138,7 +138,7 @@ export default function ForwardDialog({
         className="flex w-full items-center gap-4 px-5 py-2.5 text-left transition-colors hover:bg-muted/60 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent"
       >
         <SelectBox isChecked={isSelected} />
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-primary to-primary/70 font-semibold text-white">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent font-semibold text-accent-foreground">
           {conversation.companyName?.replace(/^\+/, "").charAt(0)?.toUpperCase() || "?"}
         </span>
         <span className="min-w-0">
@@ -275,7 +275,7 @@ export default function ForwardDialog({
                 onClick={send}
                 disabled={isSending}
                 aria-label={isSending ? "Forwarding" : "Forward"}
-                className="shrink-0 rounded-full bg-primary p-3 text-white hover:bg-primary/90 disabled:opacity-60"
+                className="shrink-0 rounded-full bg-primary p-3 text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
               >
                 {isSending ? (
                   <Loader2 className="h-5 w-5 animate-spin" />
@@ -299,7 +299,7 @@ export function SelectBox({ isChecked }: { isChecked: boolean }) {
       aria-hidden="true"
       className={`flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[4px] border-2 ${
         isChecked
-          ? "border-primary bg-primary text-white"
+          ? "border-primary bg-primary text-primary-foreground"
           : "border-muted-foreground"
       }`}
     >

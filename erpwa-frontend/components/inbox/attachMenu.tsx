@@ -30,7 +30,7 @@ export default function AttachMenu({ open, onClose, onSelect }: Props) {
               rounded-xl
               shadow-2xl
               py-2
-              bg-[#1f1f1f]
+              border border-border bg-popover
             "
                     >
                         <AttachItem
@@ -96,8 +96,8 @@ function AttachItem({
         w-full flex items-center gap-4
         px-4 py-2
         text-sm
-        text-white
-        hover:bg-white/10
+        text-popover-foreground
+        hover:bg-muted
         transition-colors
       "
         >

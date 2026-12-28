@@ -125,7 +125,7 @@ export default function ForgotPasswordPage() {
     return (
       <div className="min-h-screen flex items-center justify-center p-4">
         <Card className="w-full max-w-md text-center py-10">
-          <CheckCircle className="w-12 h-12 text-green-500 mx-auto mb-4" />
+          <CheckCircle className="w-12 h-12 text-green-700 dark:text-green-400 mx-auto mb-4" />
           <h2 className="text-2xl font-bold mb-2">Password Changed</h2>
           <p className="text-muted-foreground mb-6">
             Your password has been successfully updated

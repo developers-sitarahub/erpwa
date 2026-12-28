@@ -64,12 +64,12 @@ function KPICard({
 
   const iconColorClass =
     {
-      "blue-500": "text-blue-500",
-      "purple-500": "text-purple-500",
-      "green-500": "text-green-500",
-      "amber-500": "text-amber-500",
-      "pink-500": "text-pink-500",
-      "cyan-500": "text-cyan-500",
+      "blue-500": "text-blue-700 dark:text-blue-400",
+      "purple-500": "text-purple-700 dark:text-purple-400",
+      "green-500": "text-green-700 dark:text-green-400",
+      "amber-500": "text-amber-700 dark:text-amber-400",
+      "pink-500": "text-pink-700 dark:text-pink-400",
+      "cyan-500": "text-cyan-700 dark:text-cyan-400",
     }[color] || "text-primary";
 
   return (
@@ -98,7 +98,7 @@ function KPICard({
               <motion.span
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                className={`text-xs font-medium ${trend === "up" ? "text-green-600" : "text-red-600"}`}
+                className={`text-xs font-medium ${trend === "up" ? "text-green-700 dark:text-green-400" : "text-red-700 dark:text-red-400"}`}
               >
                 {trend === "up" ? "↑" : "↓"} {change}
               </motion.span>
@@ -224,31 +224,31 @@ export default function Dashboard() {
   > = {
     new: {
       icon: <AlertCircle className="w-8 h-8" />,
-      color: "text-blue-600 dark:text-blue-400",
+      color: "text-blue-700 dark:text-blue-400",
       bgColor: "bg-blue-500/10 border-blue-500/30",
       label: "New",
     },
     contacted: {
       icon: <Phone className="w-8 h-8" />,
-      color: "text-amber-600 dark:text-amber-400",
+      color: "text-amber-700 dark:text-amber-400",
       bgColor: "bg-amber-500/10 border-amber-500/30",
       label: "Contacted",
     },
     qualified: {
       icon: <Target className="w-8 h-8" />,
-      color: "text-purple-600 dark:text-purple-400",
+      color: "text-purple-700 dark:text-purple-400",
       bgColor: "bg-purple-500/10 border-purple-500/30",
       label: "Qualified",
     },
     converted: {
       icon: <CheckCircle2 className="w-8 h-8" />,
-      color: "text-green-600 dark:text-green-400",
+      color: "text-green-700 dark:text-green-400",
       bgColor: "bg-green-500/10 border-green-500/30",
       label: "Converted",
     },
     lost: {
       icon: <AlertCircle className="w-8 h-8" />,
-      color: "text-red-600 dark:text-red-400",
+      color: "text-red-700 dark:text-red-400",
       bgColor: "bg-red-500/10 border-red-500/30",
       label: "Lost",
     },
@@ -269,15 +269,15 @@ export default function Dashboard() {
               <div className={cn(
                 "px-2.5 py-1 rounded-full border flex items-center gap-1.5 shadow-xs transition-colors",
                 planName === "Custom"
-                  ? "bg-linear-to-r from-amber-500/10 to-orange-500/10 border-amber-500/20 text-amber-600 dark:text-amber-400"
+                  ? "bg-linear-to-r from-amber-500/10 to-orange-500/10 border-amber-500/20 text-amber-700 dark:text-amber-400"
                   : planName === "Basic"
-                  ? "bg-linear-to-r from-blue-600/10 to-cyan-600/10 border-blue-500/20 text-blue-600 dark:text-blue-400"
+                  ? "bg-linear-to-r from-blue-600/10 to-cyan-600/10 border-blue-500/20 text-blue-700 dark:text-blue-400"
                   : "bg-linear-to-r from-muted/50 to-muted/30 border-border text-muted-foreground"
               )}>
                 <Crown className={cn(
                   "w-3.5 h-3.5",
-                  planName === "Custom" ? "text-amber-500" : 
-                  planName === "Basic" ? "text-blue-500" : "text-muted-foreground"
+                  planName === "Custom" ? "text-amber-700 dark:text-amber-400" : 
+                  planName === "Basic" ? "text-blue-700 dark:text-blue-400" : "text-muted-foreground"
                 )} />
                 <span className="text-[10px] font-black uppercase tracking-widest">
                   {planName} Plan
@@ -394,7 +394,7 @@ export default function Dashboard() {
               {activities.length > 0 ? (
                 <div className="max-h-96 overflow-y-auto w-full">
                   <table className="w-full text-sm text-left whitespace-nowrap md:whitespace-normal">
-                    <thead className="text-[10px] uppercase tracking-widest text-muted-foreground/80 bg-muted/30 backdrop-blur-md sticky top-0 z-10 border-b border-border/50">
+                    <thead className="text-[10px] uppercase tracking-widest text-muted-foreground bg-muted/30 backdrop-blur-md sticky top-0 z-10 border-b border-border/50">
                       <tr>
                         <th className="px-6 py-4 font-bold text-left w-[20%]">
                           Initiator
@@ -425,25 +425,25 @@ export default function Dashboard() {
                           activity.type === "Campaign"
                         ) {
                           badgeColorClass =
-                            "bg-amber-500/10 text-amber-600 border-amber-500/20";
+                            "bg-amber-500/10 text-amber-800 dark:text-amber-400 border-amber-500/20";
                           Icon = TrendingUp;
                         } else if (
                           activity.type.toLowerCase().includes("lead")
                         ) {
                           badgeColorClass =
-                            "bg-purple-500/10 text-purple-600 border-purple-500/20";
+                            "bg-purple-500/10 text-purple-800 dark:text-purple-400 border-purple-500/20";
                           Icon = UserCheck;
                         } else if (
                           activity.type.toLowerCase().includes("message")
                         ) {
                           badgeColorClass =
-                            "bg-blue-500/10 text-blue-600 border-blue-500/20";
+                            "bg-blue-500/10 text-blue-800 dark:text-blue-400 border-blue-500/20";
                           Icon = MessageSquare;
                         } else if (
                           activity.type.toLowerCase().includes("template")
                         ) {
                           badgeColorClass =
-                            "bg-cyan-500/10 text-cyan-600 border-cyan-500/20";
+                            "bg-cyan-500/10 text-cyan-800 dark:text-cyan-400 border-cyan-500/20";
                           Icon = FileText;
                         }
 
@@ -485,7 +485,7 @@ export default function Dashboard() {
                             </td>
                             <td className="px-6 py-4 align-top">
                               <div className="flex flex-col gap-1.5">
-                                <div className="text-[10px] font-extrabold uppercase tracking-widest text-primary/70 leading-none">
+                                <div className="text-[10px] font-extrabold uppercase tracking-widest text-primary leading-none">
                                   {activity.action.split(": ")[0] || "Activity"}
                                 </div>
                                 <div className="text-sm font-semibold text-foreground leading-tight max-w-75 wrap-break-word">
@@ -498,13 +498,13 @@ export default function Dashboard() {
                               {activity.stats ? (
                                 <div className="flex flex-col gap-2 min-w-36">
                                   <div className="flex items-center justify-between text-[11px] font-bold">
-                                    <span className="text-green-600 relative group/s">
+                                    <span className="text-green-700 dark:text-green-400 relative group/s">
                                       S: {activity.stats.sent}
                                       <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1 px-2 py-0.5 text-[10px] bg-foreground text-background rounded opacity-0 group-hover/s:opacity-100 transition-opacity duration-100 pointer-events-none whitespace-nowrap">
                                         Success
                                       </span>
                                     </span>
-                                    <span className="text-red-500 relative group/f">
+                                    <span className="text-red-700 dark:text-red-400 relative group/f">
                                       F: {activity.stats.failed}
                                       <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1 px-2 py-0.5 text-[10px] bg-foreground text-background rounded opacity-0 group-hover/f:opacity-100 transition-opacity duration-100 pointer-events-none whitespace-nowrap">
                                         Failed

@@ -107,7 +107,7 @@ export default function ChatMessages({
               {(i === 0 ||
                 isNewDay(messages[i - 1].timestamp, msg.timestamp)) && (
                 <div className="flex justify-center my-4">
-                  <span className="px-3 py-1 text-xs rounded-full bg-[#D1D7DB] dark:bg-[#182229] text-[#54656f] dark:text-[#8696a0] shadow-sm font-medium">
+                  <span className="px-3 py-1 text-xs rounded-full bg-card text-muted-foreground shadow-sm font-medium">
                     {getDateLabel(msg.timestamp)}
                   </span>
                 </div>

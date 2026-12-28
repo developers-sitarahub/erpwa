@@ -61,10 +61,10 @@ export default function SuperAdminWebhookLogsPage() {
     switch (status.toLowerCase()) {
       case "success":
       case "captured":
-        return "bg-green-500/10 text-green-500";
+        return "bg-green-500/10 text-green-800 dark:text-green-400";
       case "error":
       case "failed":
-        return "bg-red-500/10 text-red-500";
+        return "bg-red-500/10 text-red-800 dark:text-red-400";
       default:
         return "bg-muted text-muted-foreground";
     }
@@ -76,7 +76,7 @@ export default function SuperAdminWebhookLogsPage() {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-full bg-blue-500/15 flex items-center justify-center">
-            <Activity className="h-5 w-5 text-blue-500" />
+            <Activity className="h-5 w-5 text-blue-700 dark:text-blue-400" />
           </div>
           <div>
             <h1 className="text-2xl font-bold text-foreground">
