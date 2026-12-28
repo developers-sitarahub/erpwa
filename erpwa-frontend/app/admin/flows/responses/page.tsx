@@ -1,5 +1,6 @@
 "use client";
 
+import PhoneNumber from "@/components/phoneNumber";
 import { useState, useEffect, Suspense, useCallback } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
@@ -415,7 +416,7 @@ function ResponsesContent() {
                                                             </div>
                                                         </td>
                                                         <td className="px-4 py-3 whitespace-nowrap">
-                                                            <span className="font-medium text-foreground text-xs">{item.conversation?.lead?.phoneNumber || "—"}</span>
+                                                            <span className="font-medium text-foreground text-xs"><PhoneNumber phone={item.conversation?.lead?.phoneNumber} /></span>
                                                         </td>
                                                         <td className="px-4 py-3 whitespace-nowrap">
                                                             <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium capitalize
@@ -530,7 +531,7 @@ function ResponsesContent() {
                                     <div className="grid grid-cols-2 gap-4">
                                         <div>
                                             <label className="text-xs text-muted-foreground">Phone</label>
-                                            <p className="font-medium">{selectedResponse.conversation?.lead?.phoneNumber}</p>
+                                            <p className="font-medium"><PhoneNumber phone={selectedResponse.conversation?.lead?.phoneNumber} /></p>
                                         </div>
                                         {selectedResponse.conversation?.lead?.email && (
                                             <div>

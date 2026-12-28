@@ -13,7 +13,7 @@ interface Props {
   messagesEndRef: React.RefObject<HTMLDivElement | null>;
   onReply: (message: Message) => void;
   setInputValue: (v: string) => void;
-  inputRef: React.RefObject<HTMLInputElement | null>;
+  inputRef: React.RefObject<HTMLTextAreaElement | null>;
   /** Set while the user is choosing messages to forward. */
   selectedIds: string[] | null;
   onToggleSelect: (id: string) => void;

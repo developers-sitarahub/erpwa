@@ -8,6 +8,7 @@ import { toast } from "react-toastify";
 import { Badge } from "@/components/badge";
 import { Button } from "@/components/button";
 import { Card } from "@/components/card";
+import PhoneNumber from "@/components/phoneNumber";
 import { Select } from "@/components/select";
 import {
   downloadReplies,
@@ -234,7 +235,7 @@ function Replies({ basePath }: { basePath: "" | "/admin" }) {
                           </td>
                           <td className="px-4 py-3">{p.person || "-"}</td>
                           <td className="px-4 py-3 whitespace-nowrap tabular-nums">
-                            +{p.phone}
+                            <PhoneNumber phone={p.phone} />
                           </td>
                           <td className="px-4 py-3 whitespace-nowrap">
                             <Badge variant={p.kind === "yes" ? "success" : "warning"}>

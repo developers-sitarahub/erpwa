@@ -1,5 +1,6 @@
 "use client";
 
+import PhoneNumber from "@/components/phoneNumber";
 import { useState, useEffect, useCallback } from "react";
 import { useParams, useRouter } from "next/navigation";
 import {
@@ -342,7 +343,7 @@ export default function FlowResponsesPage() {
                               {/* Phone Column */}
                               <td className="px-4 py-3 whitespace-nowrap">
                                 <span className="font-medium text-foreground text-xs">
-                                  {item.conversation?.lead?.phoneNumber || "—"}
+                                  <PhoneNumber phone={item.conversation?.lead?.phoneNumber} />
                                 </span>
                               </td>
                               {/* Status Column */}
@@ -495,7 +496,7 @@ export default function FlowResponsesPage() {
                         Phone
                       </label>
                       <p className="font-medium">
-                        {selectedResponse.conversation?.lead?.phoneNumber}
+                        <PhoneNumber phone={selectedResponse.conversation?.lead?.phoneNumber} />
                       </p>
                     </div>
                     {selectedResponse.conversation?.lead?.email && (

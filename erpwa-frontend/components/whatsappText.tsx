@@ -79,6 +79,11 @@ function renderLines(text: string): ReactNode[] {
   return nodes;
 }
 
+/** Whether any of the text is shown differently from how it was typed. */
+export const hasFormatting = (text: string) =>
+  /```[\s\S]+?```|^(?:[*-]|\d+\.|>) .*\S/m.test(text) ||
+  Array.from(text.matchAll(INLINE)).some((match) => match[1] || match[3]);
+
 interface Props {
   text?: string | null;
   /** For one-line places such as the chat list: no lists or quotes. */

@@ -68,6 +68,8 @@ export async function applyMetaCategory(template, metaCategory) {
  *
  * @param {object} where Which TemplateLanguage rows to check
  * @param {boolean} withStatus Also take over the status
+ * @returns {Promise<{changed: number, isComplete: boolean}>} How many templates
+ *   changed, and whether every WhatsApp account could be read
  */
 async function syncTemplates(where, withStatus) {
   const rows = await prisma.templateLanguage.findMany({
@@ -75,11 +77,17 @@ async function syncTemplates(where, withStatus) {
     include: { template: { include: { vendor: true } } },
   });
 
+  const changed = new Set();
+  let isComplete = true;
+
   // One request per WhatsApp account of a vendor
   const byVendor = new Map();
   for (const row of rows) {
     const { vendor } = row.template;
-    if (!vendor.whatsappAccessToken || !vendor.whatsappBusinessId) continue;
+    if (!vendor.whatsappAccessToken || !vendor.whatsappBusinessId) {
+      isComplete = false;
+      continue;
+    }
     if (!byVendor.has(vendor.id)) byVendor.set(vendor.id, { vendor, rows: [] });
     byVendor.get(vendor.id).rows.push(row);
   }
@@ -87,7 +95,10 @@ async function syncTemplates(where, withStatus) {
   for (const { vendor, rows } of byVendor.values()) {
     try {
       const metaTemplates = await fetchMetaTemplates(vendor);
-      if (!metaTemplates) continue;
+      if (!metaTemplates) {
+        isComplete = false;
+        continue;
+      }
 
       for (const row of rows) {
         const { template } = row;
@@ -104,13 +115,18 @@ async function syncTemplates(where, withStatus) {
             where: { id: template.id },
             data: { status },
           });
+          changed.add(template.id);
         }
-        await applyMetaCategory(template, meta.category);
+        if (await applyMetaCategory(template, meta.category)) {
+          changed.add(template.id);
+        }
       }
     } catch (err) {
       console.error(`Template sync failed for vendor ${vendor.id}:`, err.message);
+      isComplete = false;
     }
   }
+  return { changed: changed.size, isComplete };
 }
 
 /** Templates waiting for Meta's decision. */
@@ -122,6 +138,13 @@ export const syncTemplateCategories = () =>
   syncTemplates(
     { metaId: { not: null }, template: { status: { notIn: ["draft", "rejected"] } } },
     false,
+  );
+
+/** All submitted templates of one vendor, when someone asks for it. */
+export const syncVendorTemplates = (vendorId) =>
+  syncTemplates(
+    { metaId: { not: null }, template: { vendorId, status: { not: "draft" } } },
+    true,
   );
 
 /** One template, right after Meta reports a change to it. */

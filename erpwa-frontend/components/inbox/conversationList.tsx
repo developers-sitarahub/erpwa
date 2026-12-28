@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { getConversationTick } from "@/utils/getConversationTicks";
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { Conversation, Lead } from "@/lib/types";
 import {
   checkWhatsAppNumber,
@@ -17,6 +17,8 @@ import {
 } from "@/lib/whatsappApi";
 import { toast } from "react-toastify";
 import { useAuth } from "@/context/authContext";
+import { formatPhone, matchesPhone } from "@/lib/phoneNumber";
+import { CountryFlag } from "@/components/phoneNumber";
 import WhatsAppText from "@/components/whatsappText";
 
 const digits = (phone?: string | null) => phone?.replace(/\D/g, "") || "";
@@ -45,15 +47,18 @@ const ConversationRow = memo(function ConversationRow({
       <div className="flex items-start gap-3">
         <div className="relative flex-shrink-0">
           <div className="w-12 h-12 rounded-full bg-gradient-to-br from-primary to-primary/70 flex items-center justify-center text-white font-semibold text-lg">
-            {conv.companyName?.charAt(0)?.toUpperCase() || "?"}
+            {conv.companyName?.replace(/^\+/, "").charAt(0)?.toUpperCase() || "?"}
           </div>
         </div>
 
         <div className="flex-1 min-w-0">
           <div className="flex items-center justify-between mb-1 gap-2">
-            <p className="text-sm sm:text-base font-semibold text-foreground truncate">
-              {conv.companyName}
-            </p>
+            <div className="flex min-w-0 items-center gap-2">
+              <p className="text-sm sm:text-base font-semibold text-foreground truncate">
+                {conv.companyName}
+              </p>
+              <CountryFlag phone={conv.phone} />
+            </div>
 
             <span className="text-[10px] sm:text-xs text-muted-foreground flex-shrink-0">
               {conv.lastActivity}
@@ -133,12 +138,13 @@ export default function ConversationList({
     [],
   );
 
-  // Filter conversations based on search query
+  // Redrawing a long list can wait, so typing stays fast
+  const listQuery = useDeferredValue(searchQuery);
   const filteredConversations = conversations.filter((conv) => {
-    const query = searchQuery.toLowerCase();
+    const query = listQuery.toLowerCase();
     return (
       conv.companyName?.toLowerCase().includes(query) ||
-      conv.phone?.toLowerCase().includes(query)
+      matchesPhone(conv.phone, query)
     );
   });
 
@@ -161,7 +167,7 @@ export default function ConversationList({
       const phone = lead.mobile_number || (lead as any).phoneNumber || "";
       return (
         name.toLowerCase().includes(query) ||
-        phone.toLowerCase().includes(query)
+        matchesPhone(phone, query)
       );
     }
 
@@ -331,12 +337,15 @@ export default function ConversationList({
               >
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-semibold text-foreground">
-                      {whatsappCheckResult.lead?.companyName ||
-                        whatsappCheckResult.phoneNumber}
-                    </p>
+                    <div className="flex items-center gap-2">
+                      <p className="truncate text-sm font-semibold text-foreground">
+                        {whatsappCheckResult.lead?.companyName ||
+                          formatPhone(whatsappCheckResult.phoneNumber)}
+                      </p>
+                      <CountryFlag phone={whatsappCheckResult.phoneNumber} />
+                    </div>
                     <p className="text-xs text-muted-foreground">
-                      {whatsappCheckResult.phoneNumber}
+                      {formatPhone(whatsappCheckResult.phoneNumber)}
                     </p>
                   </div>
                   <motion.button
@@ -480,9 +489,12 @@ export default function ConversationList({
                           )}
                         </div>
                         <div className="flex-1 min-w-0">
-                          <p className="text-sm font-medium text-foreground truncate">
-                            {name || phone}
-                          </p>
+                          <div className="flex items-center gap-2">
+                            <p className="text-sm font-medium text-foreground truncate">
+                              {name || formatPhone(phone || "")}
+                            </p>
+                            <CountryFlag phone={phone} />
+                          </div>
                           <p className="text-xs text-muted-foreground truncate">
                             Start conversation
                           </p>

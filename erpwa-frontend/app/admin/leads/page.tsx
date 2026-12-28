@@ -1,5 +1,6 @@
 "use client";
 
+import PhoneNumber from "@/components/phoneNumber";
 import type React from "react";
 import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/button";
@@ -2235,11 +2236,7 @@ export default function LeadsPage() {
                                 </CoolTooltip>
                               </td>
                               <td className="py-3 px-3">
-                                <CoolTooltip content={lead.mobile_number}>
-                                  <div className="truncate w-full max-w-[120px]">
-                                    {lead.mobile_number || "--"}
-                                  </div>
-                                </CoolTooltip>
+                                <PhoneNumber phone={lead.mobile_number} />
                               </td>
                               <td className="py-3 px-3">
                                 <CoolTooltip content={lead.email}>

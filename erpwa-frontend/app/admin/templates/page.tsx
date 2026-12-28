@@ -1,5 +1,8 @@
 "use client";
 
+import { CountryFlag } from "@/components/phoneNumber";
+import { formatPhone } from "@/lib/phoneNumber";
+import SyncStatusButton from "@/components/templates/syncStatusButton";
 import { useEffect, useState, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
@@ -1048,6 +1051,7 @@ export default function TemplatesPage() {
               />
             )}
           </button>
+          <SyncStatusButton onSynced={() => fetchTemplates(true)} />
         </div>
 
         {loading ? (
@@ -1811,11 +1815,12 @@ export default function TemplatesPage() {
                                 className="pointer-events-none"
                               />
                               <div className="flex flex-col">
-                                <span className="text-sm font-medium text-foreground">
+                                <span className="flex items-center gap-2 text-sm font-medium text-foreground">
                                   {lead.display_name}
+                                  <CountryFlag phone={lead.mobile_number} />
                                 </span>
                                 <span className="text-xs text-muted-foreground">
-                                  {lead.mobile_number}
+                                  {formatPhone(String(lead.mobile_number || ""))}
                                 </span>
                               </div>
                             </div>

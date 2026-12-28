@@ -1,5 +1,7 @@
 "use client";
 
+import { CountryFlag } from "@/components/phoneNumber";
+import { formatPhone } from "@/lib/phoneNumber";
 import { useState, useEffect } from "react";
 import api from "@/lib/api";
 import VariableFields from "@/components/templates/variableFields";
@@ -568,16 +570,19 @@ export default function CreateTemplateCampaignModal({
                                   )}
                                 </div>
                                 <div className="flex-1 min-w-0">
-                                  <p className="text-sm font-bold text-foreground truncate">
-                                    {contact.display_name ||
-                                      contact.mobile_number}
-                                  </p>
+                                  <div className="flex items-center gap-2">
+                                    <p className="text-sm font-bold text-foreground truncate">
+                                      {contact.display_name ||
+                                        contact.mobile_number}
+                                    </p>
+                                    <CountryFlag phone={contact.mobile_number} />
+                                  </div>
                                   <div className="flex items-center gap-2 mt-0.5">
                                     <span className="text-[10px] font-bold text-muted-foreground uppercase opacity-50 px-1.5 py-0.5 bg-muted rounded">
                                       {contact.category_name}
                                     </span>
                                     <span className="text-[10px] font-bold text-primary truncate">
-                                      {contact.mobile_number}
+                                      {formatPhone(String(contact.mobile_number || ""))}
                                     </span>
                                   </div>
                                 </div>

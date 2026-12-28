@@ -7,7 +7,9 @@ import { toast } from "react-toastify";
 import { getErrorMessage } from "@/lib/errorMessage";
 import { forwardMessages, MAX_FORWARD_CHATS } from "@/lib/forwardMessages";
 import { getReplyPreview } from "@/lib/replyPreview";
+import { formatPhone, matchesPhone } from "@/lib/phoneNumber";
 import type { Conversation, Message } from "@/lib/types";
+import { CountryFlag } from "@/components/phoneNumber";
 import WhatsAppText from "@/components/whatsappText";
 
 // Long lists are slow to draw; searching finds the rest
@@ -50,13 +52,12 @@ export default function ForwardDialog({
   }, []);
 
   const search = query.trim().toLowerCase();
-  const searchDigits = search.replace(/\D/g, "");
   const found = conversations
     .filter(
       (c) =>
         !search ||
         c.companyName?.toLowerCase().includes(search) ||
-        (searchDigits && c.phone?.replace(/\D/g, "").includes(searchDigits)),
+        matchesPhone(c.phone, search),
     )
     .map((conversation) => ({
       conversation,
@@ -138,14 +139,15 @@ export default function ForwardDialog({
       >
         <SelectBox isChecked={isSelected} />
         <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-primary to-primary/70 font-semibold text-white">
-          {conversation.companyName?.charAt(0)?.toUpperCase() || "?"}
+          {conversation.companyName?.replace(/^\+/, "").charAt(0)?.toUpperCase() || "?"}
         </span>
         <span className="min-w-0">
-          <span className="block truncate text-sm font-medium text-foreground">
-            {conversation.companyName}
+          <span className="flex items-center gap-2 text-sm font-medium text-foreground">
+            <span className="truncate">{conversation.companyName}</span>
+            <CountryFlag phone={conversation.phone} />
           </span>
           <span className="block truncate text-xs text-muted-foreground">
-            {closedReason || conversation.phone}
+            {closedReason || formatPhone(conversation.phone)}
           </span>
         </span>
       </button>

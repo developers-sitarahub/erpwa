@@ -16,6 +16,7 @@
     "exceljs": "^4.4.0",
     "framer-motion": "^12.29.2",
     "frimousse": "^0.4.0",
+    "libphonenumber-js": "^1.13.19",
     "lucide-react": "^0.563.0",
     "mediabunny": "^1.66.8",
     "next": "^16.5.3",

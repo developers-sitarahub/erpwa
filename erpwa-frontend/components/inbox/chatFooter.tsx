@@ -1,14 +1,16 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 import { flushSync } from "react-dom";
 import dynamic from "next/dynamic";
 import { motion } from "framer-motion";
 import { Smile, Paperclip, Mic, Send } from "lucide-react";
 import type { Message, Conversation } from "@/lib/types";
-import WhatsAppText from "@/components/whatsappText";
+import WhatsAppText, { hasFormatting } from "@/components/whatsappText";
 import { getReplyPreview } from "@/lib/replyPreview";
-import { handleFormatShortcut } from "@/lib/whatsappFormat";
+import { handleFormatShortcut, insertText } from "@/lib/whatsappFormat";
+import { getPastedFiles } from "@/lib/pastedFiles";
+import { htmlToWhatsApp } from "@/lib/pastedText";
 import VoiceRecorder from "./voiceRecorder";
 
 const EmojiPanel = dynamic(() => import("./emojiPanel"), { ssr: false });
@@ -17,11 +19,12 @@ interface Props {
   conversation: Conversation;
   inputValue: string;
   setInputValue: (v: string) => void;
-  inputRef: React.RefObject<HTMLInputElement | null>;
+  inputRef: React.RefObject<HTMLTextAreaElement | null>;
   replyTo: Message | null;
   onCancelReply: () => void;
   onSend: () => void;
   onSendVoice: (file: File) => Promise<void>;
+  onPasteFiles: (files: File[]) => void;
   onToggleAttach: () => void;
   onSendTemplate: () => void;
   isSessionActive: boolean;
@@ -36,6 +39,7 @@ export default function ChatFooter({
   onCancelReply,
   onSend,
   onSendVoice,
+  onPasteFiles,
   onToggleAttach,
   onSendTemplate,
   isSessionActive,
@@ -44,6 +48,42 @@ export default function ChatFooter({
   const [isRecording, setIsRecording] = useState(false);
   const closeEmoji = useCallback(() => setIsEmojiOpen(false), []);
   const stopRecording = useCallback(() => setIsRecording(false), []);
+
+  // The box grows with its text, up to its largest height
+  useLayoutEffect(() => {
+    const input = inputRef.current;
+    if (!input) return;
+    input.style.height = "auto";
+    input.style.height = `${input.scrollHeight}px`;
+  }, [inputValue, inputRef, isRecording]);
+
+  // Files can be pasted without clicking the box first, as in WhatsApp
+  const canPaste = isSessionActive && !isRecording && !conversation.isBlocked;
+  useEffect(() => {
+    if (!canPaste) return;
+    const handlePaste = (e: ClipboardEvent) => {
+      const target = e.target as HTMLElement;
+      const isOtherField =
+        target !== inputRef.current && target.closest("input, textarea, [contenteditable]");
+      if (isOtherField) return;
+      const files = getPastedFiles(e.clipboardData);
+      if (files.length) {
+        e.preventDefault();
+        setIsEmojiOpen(false);
+        onPasteFiles(files);
+        return;
+      }
+
+      const html = e.clipboardData?.getData("text/html");
+      if (target !== inputRef.current || !html) return;
+      const text = htmlToWhatsApp(html, e.clipboardData!.getData("text/plain"));
+      if (!text) return;
+      e.preventDefault();
+      insertText(inputRef.current, text);
+    };
+    document.addEventListener("paste", handlePaste);
+    return () => document.removeEventListener("paste", handlePaste);
+  }, [canPaste, inputRef, onPasteFiles]);
 
   const startRecording = () => {
     setIsEmojiOpen(false);
@@ -108,12 +148,22 @@ export default function ChatFooter({
         </div>
       )}
 
+      {/* The box can only show WhatsApp's symbols, so show the result too */}
+      {isSessionActive && !isRecording && hasFormatting(inputValue) && (
+        <div className="px-4 pt-2.5">
+          <p className="mb-1 text-xs text-muted-foreground">Preview</p>
+          <div className="max-h-40 overflow-y-auto whitespace-pre-wrap break-words rounded-lg bg-muted/30 px-3 py-2 text-sm">
+            <WhatsAppText text={inputValue} />
+          </div>
+        </div>
+      )}
+
       {/* INPUT ROW */}
       <div className="px-3 sm:px-4 py-2.5 sm:py-3">
         {isRecording ? (
           <VoiceRecorder onSend={onSendVoice} onClose={stopRecording} />
         ) : (
-          <div className="flex items-center gap-2">
+          <div className="flex items-end gap-2">
             {/* LEFT ICONS */}
             <div className="flex items-center gap-0.5 sm:gap-1">
               <motion.button
@@ -147,9 +197,9 @@ export default function ChatFooter({
 
             {/* TEXT INPUT */}
             <div className="flex-1 bg-muted/50 rounded-lg px-3 sm:px-4 py-2 sm:py-2.5">
-              <input
+              <textarea
                 ref={inputRef}
-                type="text"
+                rows={1}
                 disabled={!isSessionActive}
                 placeholder={
                   isSessionActive ? "Type a message" : "Template message required"
@@ -160,6 +210,7 @@ export default function ChatFooter({
                   handleFormatShortcut(e);
                   if (
                     e.key === "Enter" &&
+                    !e.shiftKey &&
                     !e.nativeEvent.isComposing &&
                     isSessionActive
                   ) {
@@ -167,7 +218,7 @@ export default function ChatFooter({
                     send();
                   }
                 }}
-                className="bg-transparent text-sm outline-none w-full placeholder:text-muted-foreground"
+                className="block max-h-36 w-full resize-none bg-transparent text-sm outline-none placeholder:text-muted-foreground"
               />
             </div>
 

@@ -29,7 +29,7 @@ interface Props {
   onOpenMenu: (message: Message, rect: DOMRect) => void;
   onReply: (message: Message) => void;
   setInputValue: (v: string) => void;
-  inputRef: React.RefObject<HTMLInputElement | null>;
+  inputRef: React.RefObject<HTMLTextAreaElement | null>;
 }
 
 // Audio Player Component

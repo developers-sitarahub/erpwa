@@ -28,6 +28,7 @@ import ChatHeader from "@/components/inbox/chatHeader";
 import SessionBanner from "@/components/inbox/sessionBanner";
 import ChatFooter from "@/components/inbox/chatFooter";
 import { getErrorMessage } from "@/lib/errorMessage";
+import { formatPhone } from "@/lib/phoneNumber";
 import { useDraft } from "@/hooks/useDraft";
 import ForwardBar from "@/components/inbox/forwardBar";
 import { MAX_FORWARD_MESSAGES } from "@/lib/forwardMessages";
@@ -153,7 +154,7 @@ function ChatArea({
   const [sending, setSending] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const [replyTo, setReplyTo] = useState<Message | null>(null);
-  const inputRef = useRef<HTMLInputElement | null>(null);
+  const inputRef = useRef<HTMLTextAreaElement | null>(null);
   const [actionMenu, setActionMenu] = useState<{
     message: Message;
     rect: DOMRect;
@@ -190,29 +191,31 @@ function ChatArea({
   } | null>(null);
   const [sendingPreview, setSendingPreview] = useState(false);
 
-  const handleImageSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (!e.target.files?.length) return;
+  const [mediaModal, setMediaModal] = useState<{
+    type: "image" | "video" | "audio" | "document" | "template" | "gallery";
+  } | null>(null);
 
+  const previewFiles = useCallback(async (selected: File[]) => {
     try {
-      const processed = await Promise.all(
-        Array.from(e.target.files).map((f) => processMedia(f)),
-      );
-
+      const processed = await Promise.all(selected.map(processMedia));
       const files = processed.map((p) => p.file);
-      const urls = files.map((f) => URL.createObjectURL(f));
-
       setImagePreview({
         files,
-        urls,
+        urls: files.map((f) => URL.createObjectURL(f)),
         caption: "",
       });
-
       setMediaModal(null);
-      e.target.value = "";
     } catch (err) {
-      const message = err instanceof Error ? err.message : "An error occurred";
-      alert(message);
+      toast.error(
+        err instanceof Error ? err.message : "Couldn't open this file",
+      );
     }
+  }, []);
+
+  const handleImageSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const selected = Array.from(e.target.files ?? []);
+    e.target.value = "";
+    if (selected.length) await previewFiles(selected);
   };
 
   const [copied, setCopied] = useState(false);
@@ -220,10 +223,6 @@ function ChatArea({
 
   type ImageMode = "single" | "bulk";
   const [imageMode, setImageMode] = useState<ImageMode>("single");
-
-  const [mediaModal, setMediaModal] = useState<{
-    type: "image" | "video" | "audio" | "document" | "template" | "gallery";
-  } | null>(null);
 
   const [templates, setTemplates] = useState<Template[]>([]);
   const [selectedTemplate, setSelectedTemplate] = useState<Template | null>(
@@ -503,7 +502,8 @@ function ChatArea({
         form.append("conversationId", conversation.id);
         form.append("file", file);
 
-        if (imagePreview.caption) {
+        // WhatsApp doesn't allow a caption on audio
+        if (imagePreview.caption && !file.type.startsWith("audio/")) {
           form.append("caption", imagePreview.caption);
         }
 
@@ -513,7 +513,7 @@ function ChatArea({
       setImagePreview(null);
     } catch (err) {
       console.error("Image send failed", err);
-      toast.error(getErrorMessage(err, "Failed to send image"));
+      toast.error(getErrorMessage(err, "Failed to send file"));
     } finally {
       setSendingPreview(false);
     }
@@ -708,6 +708,7 @@ function ChatArea({
           onCancelReply={() => setReplyTo(null)}
           onSend={sendMessage}
           onSendVoice={sendVoice}
+          onPasteFiles={previewFiles}
           onToggleAttach={() => setShowAttachMenu((v) => !v)}
           onSendTemplate={() => setMediaModal({ type: "template" })}
           isSessionActive={isSessionActive}
@@ -905,7 +906,7 @@ const mapApiConversation = (c: ApiConversation): Conversation => {
 
   return {
     id: c.id,
-    companyName: getLeadName(c.lead) || c.lead.phoneNumber,
+    companyName: getLeadName(c.lead) || formatPhone(c.lead.phoneNumber),
     contactPerson: c.lead.whatsappName || "",
     phone: c.lead.phoneNumber,
     status: c.lead.status || "new",

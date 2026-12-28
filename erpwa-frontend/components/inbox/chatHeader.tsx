@@ -1,3 +1,5 @@
+import { CountryFlag } from "@/components/phoneNumber";
+import { formatPhone } from "@/lib/phoneNumber";
 import { useState, useRef, useEffect } from "react";
 import { motion } from "framer-motion";
 import {
@@ -77,7 +79,7 @@ export default function ChatHeader({
   const currentStatus = conversation.status || "new";
 
   return (
-    <div className="relative z-50 bg-card px-3 sm:px-4 py-2.5 flex items-center justify-between border-b border-border flex-shrink-0 shadow-sm">
+    <div className="relative z-50 bg-card px-3 sm:px-4 py-2.5 flex items-center justify-between gap-3 border-b border-border flex-shrink-0 shadow-sm">
       <div className="flex items-center gap-2 sm:gap-3 flex-1 min-w-0">
         {onBack && (
           <button onClick={onBack} className="md:hidden">
@@ -86,7 +88,7 @@ export default function ChatHeader({
         )}
 
         <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-gradient-to-br from-primary to-primary/70 flex items-center justify-center text-white font-semibold flex-shrink-0">
-          {conversation.companyName?.charAt(0)?.toUpperCase() || "?"}
+          {conversation.companyName?.replace(/^\+/, "").charAt(0)?.toUpperCase() || "?"}
         </div>
 
         <div className="min-w-0 flex-1">
@@ -94,6 +96,7 @@ export default function ChatHeader({
             <h3 className="font-medium text-sm sm:text-base text-foreground truncate">
               {conversation.companyName}
             </h3>
+            <CountryFlag phone={conversation.phone} />
             {conversation.isBlocked && (
               <span className="bg-destructive/15 text-destructive text-[10px] font-medium px-2.5 py-0.5 rounded-full border border-destructive/20 flex-shrink-0 animate-pulse">
                 Blocked
@@ -101,7 +104,7 @@ export default function ChatHeader({
             )}
           </div>
           <p className="text-[10px] sm:text-xs text-muted-foreground truncate">
-            {conversation.phone}
+            {formatPhone(conversation.phone)}
           </p>
         </div>
       </div>

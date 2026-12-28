@@ -133,6 +133,24 @@ export function getFormatEdit(
 
 type Field = HTMLInputElement | HTMLTextAreaElement;
 
+/** Replaces the selected text, as if it was typed. Can be undone with Ctrl+Z. */
+export function insertText(field: Field, text: string) {
+  field.focus();
+  // Typing it in, instead of setting the value, keeps the undo history
+  const isDone = text
+    ? document.execCommand("insertText", false, text)
+    : document.execCommand("delete");
+  if (!isDone) {
+    field.setRangeText(
+      text,
+      field.selectionStart ?? field.value.length,
+      field.selectionEnd ?? field.value.length,
+      "end",
+    );
+    field.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+}
+
 /** Formats the selected text of a field. Can be undone with Ctrl+Z. */
 export function applyFormat(field: Field, format: TextFormat) {
   const edit = getFormatEdit(
@@ -143,14 +161,7 @@ export function applyFormat(field: Field, format: TextFormat) {
   );
   field.focus();
   field.setSelectionRange(edit.start, edit.end);
-  // Typing it in, instead of setting the value, keeps the undo history
-  const isDone = edit.text
-    ? document.execCommand("insertText", false, edit.text)
-    : document.execCommand("delete");
-  if (!isDone) {
-    field.setRangeText(edit.text, edit.start, edit.end);
-    field.dispatchEvent(new Event("input", { bubbles: true }));
-  }
+  insertText(field, edit.text);
   field.setSelectionRange(edit.selectStart, edit.selectEnd);
 }
 

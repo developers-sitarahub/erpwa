@@ -1,5 +1,6 @@
 "use client";
 
+import PhoneNumber from "@/components/phoneNumber";
 import { useEffect, useState, useCallback, useRef } from "react";
 import api from "@/lib/api";
 import { useAuth } from "@/context/authContext";
@@ -393,14 +394,6 @@ export default function ActivityLogsPage() {
         }
     };
     // Helper to format phone number
-    const formatPhone = (phone: string | null): string => {
-        if (!phone) return "-";
-        // Add + prefix if not present
-        if (!phone.startsWith("+") && phone.length > 10) {
-            return "+" + phone;
-        }
-        return phone;
-    };
 
     const formatDate = (dateString: string) => {
         return new Date(dateString).toLocaleString("en-IN", {
@@ -775,7 +768,7 @@ export default function ActivityLogsPage() {
 
                                         {/* Phone */}
                                         <td className="px-3 py-2 font-mono text-xs">
-                                            {formatPhone(log.phoneNumber)}
+                                            <PhoneNumber phone={log.phoneNumber} />
                                         </td>
 
                                         {/* Category */}
@@ -991,7 +984,7 @@ export default function ActivityLogsPage() {
                                 <div className="grid grid-cols-2 gap-4">
                                     <div>
                                         <p className="text-xs text-muted-foreground mb-1">Phone Number</p>
-                                        <p className="font-mono text-sm">{selectedLog.phoneNumber || "-"}</p>
+                                        <p className="font-mono text-sm"><PhoneNumber phone={selectedLog.phoneNumber} /></p>
                                     </div>
                                     <div>
                                         <p className="text-xs text-muted-foreground mb-1">Message ID</p>

@@ -15,6 +15,7 @@ import {
   applyMetaCategory,
   fetchMetaTemplates,
   findMetaTemplate,
+  syncVendorTemplates,
 } from "../services/templateStatusSync.service.js";
 import {
   buildBodyExample,
@@ -1491,6 +1492,22 @@ router.delete(
     });
 
     res.json({ success: true, message: "Template deleted successfully" });
+  }),
+);
+
+/** Gets the status of all the vendor's submitted templates from Meta. */
+router.post(
+  "/sync-status",
+  authenticate,
+  requireRoles(["vendor_owner", "vendor_admin", "sales"]),
+  asyncHandler(async (req, res) => {
+    const { changed, isComplete } = await syncVendorTemplates(req.user.vendorId);
+    if (!isComplete) {
+      return res
+        .status(502)
+        .json({ message: "Couldn't get the templates from Meta. Please try again." });
+    }
+    res.json({ changed });
   }),
 );
 

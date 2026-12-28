@@ -1,5 +1,6 @@
 "use client";
 
+import PhoneNumber from "@/components/phoneNumber";
 import type React from "react";
 import { useState, useEffect } from "react";
 import { Button } from "@/components/button";
@@ -1028,11 +1029,10 @@ export default function CategoriesPage() {
                                   </CoolTooltip>
                                 </td>
                                 <td className="py-3 px-4">
-                                  <CoolTooltip content={contact.mobile_number}>
-                                    <div className="truncate max-w-37.5 text-muted-foreground">
-                                      {contact.mobile_number || "--"}
-                                    </div>
-                                  </CoolTooltip>
+                                  <PhoneNumber
+                                    phone={contact.mobile_number}
+                                    className="text-muted-foreground"
+                                  />
                                 </td>
                                 <td className="py-3 px-4 hidden md:table-cell">
                                   <CoolTooltip content={contact.category_name}>

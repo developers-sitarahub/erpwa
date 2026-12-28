@@ -1,6 +1,8 @@
 "use client";
 
 
+import { CountryFlag } from "@/components/phoneNumber";
+import { formatPhone } from "@/lib/phoneNumber";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -333,8 +335,11 @@ export default function TemplateSendModal({ isOpen, onClose, template }: Props) 
                                             onClick={() => toggleLead(lead.mobile_number)}
                                         >
                                             <div>
-                                                <p className="font-medium text-sm">{lead.display_name}</p>
-                                                <p className="text-xs text-muted-foreground">{lead.mobile_number}</p>
+                                                <p className="flex items-center gap-2 font-medium text-sm">
+                                                    {lead.display_name}
+                                                    <CountryFlag phone={lead.mobile_number} />
+                                                </p>
+                                                <p className="text-xs text-muted-foreground">{formatPhone(String(lead.mobile_number || ""))}</p>
                                             </div>
                                             <Checkbox checked={recipientList.includes(lead.mobile_number)} onChange={() => { }} className="pointer-events-none" />
                                         </div>
