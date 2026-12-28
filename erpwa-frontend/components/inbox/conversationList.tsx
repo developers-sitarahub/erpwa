@@ -17,11 +17,16 @@ import {
 } from "@/lib/whatsappApi";
 import { toast } from "react-toastify";
 import { useAuth } from "@/context/authContext";
-import { formatPhone, matchesPhone } from "@/lib/phoneNumber";
+import { formatPhone, getPhoneInfo, matchesPhone } from "@/lib/phoneNumber";
 import { CountryFlag } from "@/components/phoneNumber";
 import WhatsAppText from "@/components/whatsappText";
+import ChatFilters, { type ChatCountry } from "./chatFilters";
 
 const digits = (phone?: string | null) => phone?.replace(/\D/g, "") || "";
+
+/** Whether a chat shows the unread badge. */
+const isUnread = (conv: Conversation) =>
+  conv.lastMessageDirection === "inbound" && !!conv.unreadCount;
 
 // Memoised so that opening a chat redraws two rows, not the whole list
 const ConversationRow = memo(function ConversationRow({
@@ -81,12 +86,11 @@ const ConversationRow = memo(function ConversationRow({
               </p>
             </div>
 
-            {conv.lastMessageDirection === "inbound" &&
-              conv.unreadCount! > 0 && (
-                <span className="ml-2 min-w-[20px] h-5 px-2 rounded-full bg-primary text-white text-xs flex items-center justify-center">
-                  {conv.unreadCount}
-                </span>
-              )}
+            {isUnread(conv) && (
+              <span className="ml-2 min-w-[20px] h-5 px-2 rounded-full bg-primary text-white text-xs flex items-center justify-center">
+                {conv.unreadCount}
+              </span>
+            )}
           </div>
         </div>
       </div>
@@ -133,14 +137,35 @@ export default function ConversationList({
   useEffect(() => {
     onSelectRef.current = onSelect;
   }, [onSelect]);
-  const selectConversation = useCallback(
-    (id: string) => onSelectRef.current(id),
-    [],
-  );
+  const [isUnreadOnly, setIsUnreadOnly] = useState(false);
+  const [country, setCountry] = useState<ChatCountry | null>(null);
+  // Opening an unread chat reads it, but it stays listed until another is opened
+  const [openedId, setOpenedId] = useState<string | null>(null);
+  const selectConversation = useCallback((id: string) => {
+    setOpenedId(id);
+    onSelectRef.current(id);
+  }, []);
+
+  const unreadChats = conversations.filter(isUnread).length;
+  // Only countries that have chats, by name
+  const countries = useMemo(() => {
+    const byCode = new Map<string, ChatCountry>();
+    for (const { phone } of conversations) {
+      const { country: code, countryName } = getPhoneInfo(phone || "");
+      if (!code) continue;
+      const chats = (byCode.get(code)?.chats ?? 0) + 1;
+      byCode.set(code, { code, name: countryName!, chats });
+    }
+    return [...byCode.values()].sort((a, b) => a.name.localeCompare(b.name));
+  }, [conversations]);
 
   // Redrawing a long list can wait, so typing stays fast
   const listQuery = useDeferredValue(searchQuery);
   const filteredConversations = conversations.filter((conv) => {
+    if (isUnreadOnly && !isUnread(conv) && conv.id !== openedId) return false;
+    if (country && getPhoneInfo(conv.phone || "").country !== country.code) {
+      return false;
+    }
     const query = listQuery.toLowerCase();
     return (
       conv.companyName?.toLowerCase().includes(query) ||
@@ -320,6 +345,17 @@ export default function ConversationList({
               <Loader2 className="w-4 h-4 text-muted-foreground animate-spin" />
             )}
           </div>
+          <ChatFilters
+            isUnreadOnly={isUnreadOnly}
+            unreadChats={unreadChats}
+            countries={countries}
+            country={country}
+            onUnreadOnlyChange={(isOn) => {
+              setIsUnreadOnly(isOn);
+              setOpenedId(null);
+            }}
+            onCountryChange={setCountry}
+          />
         </div>
 
         {/* MAIN CONVERSATION LIST (Scrollable) */}
@@ -383,13 +419,15 @@ export default function ConversationList({
           ))}
 
           {/* No results message */}
-          {searchQuery &&
+          {(searchQuery || isUnreadOnly || country) &&
             filteredConversations.length === 0 &&
             !whatsappCheckResult &&
             !isChecking && (
               <div className="px-4 py-8 text-center">
                 <p className="text-sm text-muted-foreground">
-                  No conversations found
+                  {searchQuery
+                    ? "No conversations found"
+                    : `No ${isUnreadOnly ? "unread " : ""}chats${country ? ` from ${country.name}` : ""}`}
                 </p>
               </div>
             )}
