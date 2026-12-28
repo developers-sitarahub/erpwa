@@ -1,10 +1,16 @@
 "use client";
 
+import { useLayoutEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { AnimatePresence } from "framer-motion";
+import { History } from "lucide-react";
 import type { Message, Conversation } from "@/lib/types";
 import { canForward } from "@/lib/forwardMessages";
 import { SelectBox } from "./forwardDialog";
 import MessageBubble from "./messageBubble";
+
+/** How many messages show at first, and how many "Load more" adds. */
+const MESSAGES_PER_PAGE = 50;
 
 interface Props {
   messages: Message[];
@@ -79,6 +85,39 @@ export default function ChatMessages({
   selectedIds,
   onToggleSelect,
 }: Props) {
+  // Time of the oldest message to show, once the user has loaded more
+  const [shownSince, setShownSince] = useState<string | null>(null);
+  const lastPage = Math.max(messages.length - MESSAGES_PER_PAGE, 0);
+  const sinceIndex = shownSince
+    ? messages.findIndex((m) => m.timestamp >= shownSince)
+    : -1;
+  const start = sinceIndex < 0 ? lastPage : Math.min(sinceIndex, lastPage);
+  const shownMessages = messages.slice(start);
+
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const distanceToEnd = useRef<number | null>(null);
+
+  /** Show the messages from this one on, without moving what is on screen. */
+  const loadFrom = (index: number) => {
+    const box = scrollRef.current;
+    if (box) distanceToEnd.current = box.scrollHeight - box.scrollTop;
+    setShownSince(messages[Math.max(index, 0)].timestamp);
+  };
+
+  useLayoutEffect(() => {
+    const box = scrollRef.current;
+    if (!box || distanceToEnd.current === null) return;
+    box.scrollTop = box.scrollHeight - distanceToEnd.current;
+    distanceToEnd.current = null;
+  }, [start]);
+
+  /** A quoted message may be older than the ones shown. */
+  const revealMessage = (id: string) => {
+    const index = messages.findIndex((m) => m.id === id);
+    if (index < 0 || index >= start) return;
+    flushSync(() => loadFrom(index - 10));
+  };
+
   const isNewDay = (a: string, b: string) =>
     new Date(a).toDateString() !== new Date(b).toDateString();
 
@@ -99,13 +138,25 @@ export default function ChatMessages({
   };
 
   return (
-    <div className="relative z-10 h-full overflow-y-auto">
+    <div ref={scrollRef} className="relative z-10 h-full overflow-y-auto">
       <div className="p-3 sm:p-4 space-y-2">
+        {start > 0 && (
+          <div className="flex justify-center py-1">
+            <button
+              type="button"
+              onClick={() => loadFrom(start - MESSAGES_PER_PAGE)}
+              className="flex items-center gap-2 rounded-full bg-card px-4 py-2 text-sm font-medium text-primary shadow-sm transition-colors hover:bg-muted"
+            >
+              <History className="h-4 w-4" />
+              Load more
+            </button>
+          </div>
+        )}
         <AnimatePresence>
-          {messages.map((msg, i) => (
+          {shownMessages.map((msg, i) => (
             <div key={msg.id} id={`message-${msg.id}`} className="rounded-lg">
               {(i === 0 ||
-                isNewDay(messages[i - 1].timestamp, msg.timestamp)) && (
+                isNewDay(shownMessages[i - 1].timestamp, msg.timestamp)) && (
                 <div className="flex justify-center my-4">
                   <span className="px-3 py-1 text-xs rounded-full bg-card text-muted-foreground shadow-sm font-medium">
                     {getDateLabel(msg.timestamp)}
@@ -124,6 +175,7 @@ export default function ChatMessages({
                   conversation={conversation}
                   onOpenMenu={onOpenMenu}
                   allMessages={messages}
+                  onReveal={revealMessage}
                   onReply={onReply}
                   setInputValue={setInputValue}
                   inputRef={inputRef}

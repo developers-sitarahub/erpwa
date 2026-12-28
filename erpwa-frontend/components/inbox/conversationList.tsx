@@ -22,6 +22,9 @@ import { CountryFlag } from "@/components/phoneNumber";
 import WhatsAppText from "@/components/whatsappText";
 import ChatFilters, { type ChatCountry } from "./chatFilters";
 
+/** How many chats show at first, and how many "Load more" adds. */
+const CHATS_PER_PAGE = 50;
+
 const digits = (phone?: string | null) => phone?.replace(/\D/g, "") || "";
 
 /** Whether a chat shows the unread badge. */
@@ -44,7 +47,7 @@ const ConversationRow = memo(function ConversationRow({
     <motion.button
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: Math.min(index, 10) * 0.03 }}
+      transition={{ delay: Math.min(index % CHATS_PER_PAGE, 10) * 0.03 }}
       onClick={() => onSelect(conv.id)}
       className={`w-full px-4 py-3 border-b border-border/50 text-left transition-colors hover:bg-muted/50 ${isSelected ? "bg-muted" : ""
         }`}
@@ -172,6 +175,13 @@ export default function ConversationList({
       matchesPhone(conv.phone, query)
     );
   });
+
+  // A new search or filter shows its first page; clearing it brings back what was loaded
+  const listKey = `${listQuery}|${isUnreadOnly}|${country?.code ?? ""}`;
+  const [loaded, setLoaded] = useState({ listKey, count: CHATS_PER_PAGE });
+  const shownCount =
+    loaded.listKey === listKey ? loaded.count : CHATS_PER_PAGE;
+  const shownConversations = filteredConversations.slice(0, shownCount);
 
   const leadsWithoutChat = useMemo(() => {
     const chatPhones = new Set(conversations.map((c) => digits(c.phone)));
@@ -408,7 +418,7 @@ export default function ConversationList({
             )}
 
           {/* List Items */}
-          {filteredConversations.map((conv, i) => (
+          {shownConversations.map((conv, i) => (
             <ConversationRow
               key={conv.id}
               conv={conv}
@@ -417,6 +427,23 @@ export default function ConversationList({
               onSelect={selectConversation}
             />
           ))}
+
+          {filteredConversations.length > shownCount && (
+            <div className="flex flex-col items-center gap-2 px-4 py-4">
+              <button
+                type="button"
+                onClick={() =>
+                  setLoaded({ listKey, count: shownCount + CHATS_PER_PAGE })
+                }
+                className="rounded-full border border-border bg-card px-5 py-2 text-sm font-medium text-primary transition-colors hover:bg-muted"
+              >
+                Load more
+              </button>
+              <p className="text-xs text-muted-foreground">
+                Showing {shownCount} of {filteredConversations.length} chats
+              </p>
+            </div>
+          )}
 
           {/* No results message */}
           {(searchQuery || isUnreadOnly || country) &&

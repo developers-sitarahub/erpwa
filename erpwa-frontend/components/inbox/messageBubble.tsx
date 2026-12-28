@@ -26,6 +26,8 @@ interface Props {
   message: Message;
   conversation: Conversation;
   allMessages: Message[];
+  /** Makes sure a message is on the page before scrolling to it. */
+  onReveal: (id: string) => void;
   onOpenMenu: (message: Message, rect: DOMRect) => void;
   onReply: (message: Message) => void;
   setInputValue: (v: string) => void;
@@ -171,6 +173,7 @@ export default function MessageBubble({
   message: msg,
   conversation,
   allMessages,
+  onReveal,
   onOpenMenu,
 }: Props) {
   // Prioritize finding the full message from history.
@@ -561,7 +564,10 @@ export default function MessageBubble({
               <button
                 type="button"
                 className="mx-1 px-3 py-2 bg-black/5 dark:bg-white/10 border-l-4 border-primary rounded flex gap-2 text-left cursor-pointer"
-                onClick={() => showMessage(repliedMessage.id)}
+                onClick={() => {
+                  onReveal(repliedMessage.id);
+                  showMessage(repliedMessage.id);
+                }}
               >
                 <span className="flex-1 min-w-0">
                   <span className="block text-xs font-semibold text-primary mb-1">
