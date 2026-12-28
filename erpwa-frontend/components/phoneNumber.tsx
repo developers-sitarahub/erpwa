@@ -8,7 +8,14 @@ import { cn } from "@/lib/utils";
 type Phone = string | number | null | undefined;
 
 /** The flag of a phone number's country. Hovering names the country. */
-export function CountryFlag({ phone }: { phone: Phone }) {
+export function CountryFlag({
+  phone,
+  hasTooltip = true,
+}: {
+  phone: Phone;
+  /** Off in chat lists, where it would cover the messages. */
+  hasTooltip?: boolean;
+}) {
   const [tooltip, setTooltip] = useState<{ left: number; top: number } | null>(
     null,
   );
@@ -19,6 +26,7 @@ export function CountryFlag({ phone }: { phone: Phone }) {
     <span
       className="inline-flex shrink-0"
       onMouseEnter={(e) => {
+        if (!hasTooltip) return;
         const { left, bottom } = e.currentTarget.getBoundingClientRect();
         setTooltip({ left, top: bottom + 6 });
       }}
@@ -39,7 +47,7 @@ export function CountryFlag({ phone }: { phone: Phone }) {
           <span
             role="tooltip"
             style={tooltip}
-            className="pointer-events-none fixed z-[200] rounded-md bg-black/90 px-2.5 py-1.5 text-xs font-medium text-white shadow-xl"
+            className="pointer-events-none fixed z-[200] rounded-md bg-black/90 px-2.5 py-1.5 text-xs font-medium text-white shadow-xl dark:border dark:border-slate-700 dark:bg-slate-800"
           >
             {countryName}
           </span>,

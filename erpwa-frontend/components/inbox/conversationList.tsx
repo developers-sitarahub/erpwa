@@ -62,7 +62,7 @@ const ConversationRow = memo(function ConversationRow({
               <p className="text-sm sm:text-base font-semibold text-foreground truncate">
                 {conv.companyName}
               </p>
-              <CountryFlag phone={conv.phone} />
+              <CountryFlag phone={conv.phone} hasTooltip={false} />
             </div>
 
             <span className="text-[10px] sm:text-xs text-muted-foreground flex-shrink-0">
@@ -378,7 +378,7 @@ export default function ConversationList({
                         {whatsappCheckResult.lead?.companyName ||
                           formatPhone(whatsappCheckResult.phoneNumber)}
                       </p>
-                      <CountryFlag phone={whatsappCheckResult.phoneNumber} />
+                      <CountryFlag phone={whatsappCheckResult.phoneNumber} hasTooltip={false} />
                     </div>
                     <p className="text-xs text-muted-foreground">
                       {formatPhone(whatsappCheckResult.phoneNumber)}
@@ -531,7 +531,7 @@ export default function ConversationList({
                             <p className="text-sm font-medium text-foreground truncate">
                               {name || formatPhone(phone || "")}
                             </p>
-                            <CountryFlag phone={phone} />
+                            <CountryFlag phone={phone} hasTooltip={false} />
                           </div>
                           <p className="text-xs text-muted-foreground truncate">
                             Start conversation

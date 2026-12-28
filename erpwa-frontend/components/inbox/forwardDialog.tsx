@@ -144,7 +144,7 @@ export default function ForwardDialog({
         <span className="min-w-0">
           <span className="flex items-center gap-2 text-sm font-medium text-foreground">
             <span className="truncate">{conversation.companyName}</span>
-            <CountryFlag phone={conversation.phone} />
+            <CountryFlag phone={conversation.phone} hasTooltip={false} />
           </span>
           <span className="block truncate text-xs text-muted-foreground">
             {closedReason || formatPhone(conversation.phone)}
