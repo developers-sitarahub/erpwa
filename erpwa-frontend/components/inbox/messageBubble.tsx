@@ -21,6 +21,7 @@ import { useState, useRef } from "react";
 import { useMessageTranslation } from "@/hooks/useMessageTranslation";
 import WhatsAppText from "@/components/whatsappText";
 import { getReplyPreview } from "@/lib/replyPreview";
+import { countLoneEmojis } from "@/lib/emoji";
 import { getFirstLink, parseLocation } from "@/lib/messageLinks";
 import LinkPreviewCard from "./linkPreviewCard";
 import LocationCard from "./locationCard";
@@ -164,6 +165,9 @@ function AudioPlayer({ mediaUrl }: { mediaUrl: string }) {
   );
 }
 
+/** Text sizes for messages that are only one, two or three emojis. */
+const LONE_EMOJI_SIZES = ["", "text-5xl", "text-4xl", "text-3xl"];
+
 /** Scroll to a message in the open chat and flash it, as WhatsApp does. */
 function showMessage(id: string) {
   const element = document.getElementById(`message-${id}`);
@@ -212,6 +216,7 @@ export default function MessageBubble({
     (msg.template?.body?.text || "").trim();
 
   const location = parseLocation(cleanText);
+  const loneEmojis = countLoneEmojis(cleanText);
 
   const translation = useMessageTranslation(
     msg.id,
@@ -453,7 +458,7 @@ export default function MessageBubble({
                       className={`text-[13px] break-words whitespace-pre-wrap leading-[18px] pr-14 ${msg.template?.footer ? "pb-1" : "pb-4"}`}
                     >
                       {translatedFromLabel}
-                      <WhatsAppText text={translation.text} hasLinks />
+                      <WhatsAppText text={translation.text} isMessage />
                     </p>
                     {/* Timestamp - Bottom right inside bubble (hide if template has footer) */}
                     {!msg.template?.footer && (
@@ -492,7 +497,7 @@ export default function MessageBubble({
                       className={`text-[13px] break-words whitespace-pre-wrap leading-[18px] pr-14 ${msg.template?.footer ? "pb-1" : "pb-4"}`}
                     >
                       {translatedFromLabel}
-                      <WhatsAppText text={translation.text} hasLinks />
+                      <WhatsAppText text={translation.text} isMessage />
                     </p>
                     {/* Timestamp - Bottom right inside bubble (hide if template has footer) */}
                     {!msg.template?.footer && (
@@ -633,7 +638,15 @@ export default function MessageBubble({
             {cleanText && !location && !isImage && !isVideo && (
               <div className="px-2 py-1 text-sm break-words whitespace-pre-wrap">
                 {translatedFromLabel}
-                <WhatsAppText text={translation.text} hasLinks />
+                {loneEmojis ? (
+                  <span
+                    className={`block py-1 leading-tight ${LONE_EMOJI_SIZES[loneEmojis]}`}
+                  >
+                    {cleanText}
+                  </span>
+                ) : (
+                  <WhatsAppText text={translation.text} isMessage />
+                )}
                 {/* Hide timestamp if template has footer */}
                 {!msg.template?.footer && (
                   <span className="float-right ml-2 mt-1 -mb-1">
