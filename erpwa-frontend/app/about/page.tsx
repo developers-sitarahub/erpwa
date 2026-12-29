@@ -238,7 +238,6 @@ export default function AboutPage() {
                 <li><Link href="/#features" className="hover:text-white transition-colors">Features</Link></li>
                 <li><Link href="/#pricing" className="hover:text-white transition-colors">Pricing</Link></li>
                 <li><Link href="/faq" className="hover:text-white transition-colors">FAQ</Link></li>
-                <li><Link href="/api-docs" className="hover:text-white transition-colors">API Docs</Link></li>
               </ul>
             </div>
             <div className="text-center md:text-left">

@@ -114,7 +114,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         "/about",
         "/contact",
         "/faq",
-        "/api-docs",
         "/",
       ];
 

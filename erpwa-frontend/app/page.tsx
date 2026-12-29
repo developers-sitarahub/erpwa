@@ -439,7 +439,6 @@ export default function LandingPage() {
                 <li><a href="#workflows" className="hover:text-white transition-colors">Workflows</a></li>
                 <li><a href="#pricing" className="hover:text-white transition-colors">Pricing</a></li>
                 <li><Link href="/faq" className="hover:text-white transition-colors">FAQ</Link></li>
-                <li><Link href="/api-docs" className="hover:text-white transition-colors">API Docs</Link></li>
               </ul>
             </div>
             <div className="text-center md:text-left">
