@@ -23,3 +23,13 @@ export const translateLimiter = rateLimit({
   legacyHeaders: false,
   message: { message: "Too many translations. Please wait a minute." },
 });
+
+/** Each preview opens a web page, so limit each user. Use after authenticate. */
+export const linkPreviewLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 200,
+  keyGenerator: (req) => String(req.user.id),
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { message: "Too many link previews. Please wait a minute." },
+});

@@ -2,7 +2,10 @@ import express from "express";
 import fetch from "node-fetch"; // ✅ ADD THIS
 import prisma from "../prisma.js";
 import { authenticate } from "../middleware/auth.middleware.js";
-import { translateLimiter } from "../middleware/rateLimit.middleware.js";
+import {
+  linkPreviewLimiter,
+  translateLimiter,
+} from "../middleware/rateLimit.middleware.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
 import { getIO } from "../socket.js";
 import { decrypt } from "../utils/encryption.js";
@@ -10,6 +13,7 @@ import { addTemplateDetails } from "../services/templateMessage.service.js";
 import { getMessageNotice } from "../services/messageNotice.service.js";
 import { isForwarded } from "../services/messageForward.service.js";
 import { translateText } from "../services/translation.service.js";
+import { getLinkPreview } from "../services/linkPreview.service.js";
 import {
   getDisplayContent,
   getDisplayStatus,
@@ -665,6 +669,25 @@ router.post(
 
     return res.json({ success: true, message: "User blocked successfully", data: resData });
   })
+);
+
+/**
+ * ===============================
+ * PREVIEW A LINK
+ * ===============================
+ * Title, description and picture of a web page linked in a chat
+ */
+router.post(
+  "/link-preview",
+  authenticate,
+  linkPreviewLimiter,
+  asyncHandler(async (req, res) => {
+    const { url } = req.body;
+    if (typeof url !== "string" || url.length > 2000) {
+      return res.status(400).json({ message: "A link is required" });
+    }
+    res.json({ preview: await getLinkPreview(url) });
+  }),
 );
 
 /**

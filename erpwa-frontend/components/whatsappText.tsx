@@ -1,13 +1,17 @@
 import { Fragment, type ReactNode } from "react";
+import { LINK_PATTERN, toHref } from "@/lib/messageLinks";
 
 // Links and blanks such as {{first_name}} are kept whole, so symbols inside
 // them don't count. Symbols only count at the edge of a word, as in WhatsApp.
-const INLINE =
-  /`([^`\n]+)`|(https?:\/\/\S+|\{\{[^{}]*\}\})|(?<![\p{L}\p{N}])([*_~])(?=\S)(.*?\S)\3(?![\p{L}\p{N}])/gu;
+// \x60 is a backtick.
+const INLINE = new RegExp(
+  String.raw`\x60([^\x60\n]+)\x60|(${LINK_PATTERN}|\{\{[^{}]*\}\})|(?<![\p{L}\p{N}])([*_~])(?=\S)(.*?\S)\3(?![\p{L}\p{N}])`,
+  "gu",
+);
 
 const TAGS = { "*": "strong", _: "em", "~": "s" } as const;
 
-function renderInline(text: string): ReactNode[] {
+function renderInline(text: string, hasLinks: boolean): ReactNode[] {
   const nodes: ReactNode[] = [];
   let last = 0;
   for (const match of text.matchAll(INLINE)) {
@@ -25,17 +29,31 @@ function renderInline(text: string): ReactNode[] {
         </code>,
       );
     } else if (literal !== undefined) {
-      nodes.push(literal);
+      nodes.push(
+        hasLinks && !literal.startsWith("{{") ? (
+          <a
+            key={match.index}
+            href={toHref(literal)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="break-all text-blue-700 hover:underline dark:text-[#53bdeb]"
+          >
+            {literal}
+          </a>
+        ) : (
+          literal
+        ),
+      );
     } else {
       const Tag = TAGS[mark as keyof typeof TAGS];
-      nodes.push(<Tag key={match.index}>{renderInline(inner)}</Tag>);
+      nodes.push(<Tag key={match.index}>{renderInline(inner, hasLinks)}</Tag>);
     }
   }
   nodes.push(text.slice(last));
   return nodes;
 }
 
-function renderLines(text: string): ReactNode[] {
+function renderLines(text: string, hasLinks: boolean): ReactNode[] {
   const nodes: ReactNode[] = [];
   let plain: string[] = [];
 
@@ -45,7 +63,7 @@ function renderLines(text: string): ReactNode[] {
     const isEmptyLine = isBeforeBlock && !plain[plain.length - 1];
     nodes.push(
       <Fragment key={nodes.length}>
-        {renderInline(plain.join("\n") + (isEmptyLine ? "\n" : ""))}
+        {renderInline(plain.join("\n") + (isEmptyLine ? "\n" : ""), hasLinks)}
       </Fragment>,
     );
     plain = [];
@@ -63,14 +81,14 @@ function renderLines(text: string): ReactNode[] {
       item ? (
         <span key={nodes.length} className="flex gap-1.5 pl-1">
           <span className="shrink-0">{/\d/.test(item[1]) ? item[1] : "•"}</span>
-          <span className="min-w-0">{renderInline(item[2])}</span>
+          <span className="min-w-0">{renderInline(item[2], hasLinks)}</span>
         </span>
       ) : (
         <span
           key={nodes.length}
           className="my-0.5 block border-l-[3px] border-current/30 pl-2 opacity-80"
         >
-          {renderInline(quote![1])}
+          {renderInline(quote![1], hasLinks)}
         </span>
       ),
     );
@@ -88,10 +106,16 @@ interface Props {
   text?: string | null;
   /** For one-line places such as the chat list: no lists or quotes. */
   singleLine?: boolean;
+  /** Makes web links clickable. Leave out inside buttons. */
+  hasLinks?: boolean;
 }
 
 /** Shows text the way WhatsApp does. Its parent needs whitespace-pre-wrap. */
-export default function WhatsAppText({ text, singleLine }: Props) {
+export default function WhatsAppText({
+  text,
+  singleLine,
+  hasLinks = false,
+}: Props) {
   // Every second part was between ```
   return (text || "").split(/```([\s\S]+?)```/).map((part, i) => {
     if (i % 2) {
@@ -103,7 +127,7 @@ export default function WhatsAppText({ text, singleLine }: Props) {
     }
     return (
       <Fragment key={i}>
-        {singleLine ? renderInline(part) : renderLines(part)}
+        {singleLine ? renderInline(part, hasLinks) : renderLines(part, hasLinks)}
       </Fragment>
     );
   });

@@ -21,6 +21,9 @@ import { useState, useRef } from "react";
 import { useMessageTranslation } from "@/hooks/useMessageTranslation";
 import WhatsAppText from "@/components/whatsappText";
 import { getReplyPreview } from "@/lib/replyPreview";
+import { getFirstLink, parseLocation } from "@/lib/messageLinks";
+import LinkPreviewCard from "./linkPreviewCard";
+import LocationCard from "./locationCard";
 
 interface Props {
   message: Message;
@@ -28,6 +31,8 @@ interface Props {
   allMessages: Message[];
   /** Makes sure a message is on the page before scrolling to it. */
   onReveal: (id: string) => void;
+  /** Called when a link preview makes the message taller. */
+  onGrow: () => void;
   onOpenMenu: (message: Message, rect: DOMRect) => void;
   onReply: (message: Message) => void;
   setInputValue: (v: string) => void;
@@ -174,6 +179,7 @@ export default function MessageBubble({
   conversation,
   allMessages,
   onReveal,
+  onGrow,
   onOpenMenu,
 }: Props) {
   // Prioritize finding the full message from history.
@@ -205,10 +211,12 @@ export default function MessageBubble({
     (msg.caption || "").trim() ||
     (msg.template?.body?.text || "").trim();
 
+  const location = parseLocation(cleanText);
+
   const translation = useMessageTranslation(
     msg.id,
     cleanText,
-    msg.sender === "customer" && !hiddenNotice && !!cleanText,
+    msg.sender === "customer" && !hiddenNotice && !location && !!cleanText,
   );
   const translatedFromLabel = translation.translatedFrom && (
     <span className="mb-0.5 block text-xs text-muted-foreground">
@@ -256,6 +264,9 @@ export default function MessageBubble({
     msg.template?.header?.type !== "DOCUMENT"
   );
   const isMedia = isImage || isVideo || isAudio || isDocument;
+  // As in WhatsApp, a message with its own picture or file has no preview
+  const previewLink =
+    isMedia || location || msg.template?.header ? null : getFirstLink(cleanText);
 
   const formattedTime = new Date(msg.timestamp)
     .toLocaleTimeString([], {
@@ -442,7 +453,7 @@ export default function MessageBubble({
                       className={`text-[13px] break-words whitespace-pre-wrap leading-[18px] pr-14 ${msg.template?.footer ? "pb-1" : "pb-4"}`}
                     >
                       {translatedFromLabel}
-                      <WhatsAppText text={translation.text} />
+                      <WhatsAppText text={translation.text} hasLinks />
                     </p>
                     {/* Timestamp - Bottom right inside bubble (hide if template has footer) */}
                     {!msg.template?.footer && (
@@ -481,7 +492,7 @@ export default function MessageBubble({
                       className={`text-[13px] break-words whitespace-pre-wrap leading-[18px] pr-14 ${msg.template?.footer ? "pb-1" : "pb-4"}`}
                     >
                       {translatedFromLabel}
-                      <WhatsAppText text={translation.text} />
+                      <WhatsAppText text={translation.text} hasLinks />
                     </p>
                     {/* Timestamp - Bottom right inside bubble (hide if template has footer) */}
                     {!msg.template?.footer && (
@@ -603,11 +614,26 @@ export default function MessageBubble({
               </div>
             )}
 
+            {/* LOCATION */}
+            {location && (
+              <div>
+                <LocationCard location={location} />
+                <div className="flex justify-end px-2 pb-0.5">
+                  {renderTimestamp()}
+                </div>
+              </div>
+            )}
+
+            {/* LINK PREVIEW */}
+            {previewLink && (
+              <LinkPreviewCard url={previewLink} onAppear={onGrow} />
+            )}
+
             {/* TEXT - Only for non-media messages */}
-            {cleanText && !isImage && !isVideo && (
+            {cleanText && !location && !isImage && !isVideo && (
               <div className="px-2 py-1 text-sm break-words whitespace-pre-wrap">
                 {translatedFromLabel}
-                <WhatsAppText text={translation.text} />
+                <WhatsAppText text={translation.text} hasLinks />
                 {/* Hide timestamp if template has footer */}
                 {!msg.template?.footer && (
                   <span className="float-right ml-2 mt-1 -mb-1">

@@ -96,6 +96,8 @@ export default function ChatMessages({
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const distanceToEnd = useRef<number | null>(null);
+  const isAtEnd = useRef(true);
+  const lastScrollTop = useRef(0);
 
   /** Show the messages from this one on, without moving what is on screen. */
   const loadFrom = (index: number) => {
@@ -110,6 +112,19 @@ export default function ChatMessages({
     box.scrollTop = box.scrollHeight - distanceToEnd.current;
     distanceToEnd.current = null;
   }, [start]);
+
+  // Scrolling down to a new message still counts as being at the end
+  const trackScroll = (e: React.UIEvent<HTMLDivElement>) => {
+    const { scrollTop, scrollHeight, clientHeight } = e.currentTarget;
+    if (scrollHeight - scrollTop - clientHeight < 40) isAtEnd.current = true;
+    else if (scrollTop < lastScrollTop.current) isAtEnd.current = false;
+    lastScrollTop.current = scrollTop;
+  };
+
+  /** Link previews load late, so keep the newest message in view. */
+  const stayAtEnd = () => {
+    if (isAtEnd.current) messagesEndRef.current?.scrollIntoView({ block: "end" });
+  };
 
   /** A quoted message may be older than the ones shown. */
   const revealMessage = (id: string) => {
@@ -138,7 +153,11 @@ export default function ChatMessages({
   };
 
   return (
-    <div ref={scrollRef} className="relative z-10 h-full overflow-y-auto">
+    <div
+      ref={scrollRef}
+      onScroll={trackScroll}
+      className="relative z-10 h-full overflow-y-auto"
+    >
       <div className="p-3 sm:p-4 space-y-2">
         {start > 0 && (
           <div className="flex justify-center py-1">
@@ -176,6 +195,7 @@ export default function ChatMessages({
                   onOpenMenu={onOpenMenu}
                   allMessages={messages}
                   onReveal={revealMessage}
+                  onGrow={stayAtEnd}
                   onReply={onReply}
                   setInputValue={setInputValue}
                   inputRef={inputRef}
