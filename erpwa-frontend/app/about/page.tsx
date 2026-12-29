@@ -38,7 +38,7 @@ export default function AboutPage() {
   const { user } = useAuth();
 
   return (
-    <div className="min-h-screen bg-slate-950 font-sans selection:bg-purple-500/30">
+    <div className="min-h-screen bg-slate-950 font-sans selection:bg-purple-500/30 overflow-x-hidden">
       {/* Decorative background */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden">
         <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-purple-500/10 rounded-full blur-[120px]" />
@@ -86,7 +86,7 @@ export default function AboutPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
-            className="text-5xl md:text-7xl font-black text-white mb-8 tracking-tight"
+            className="text-4xl sm:text-5xl md:text-7xl font-black text-white mb-8 tracking-tight"
           >
             Revolutionizing Business <br />
             <span className="bg-clip-text text-transparent bg-linear-to-r from-green-400 to-blue-500">Communication.</span>

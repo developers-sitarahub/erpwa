@@ -208,8 +208,8 @@ export default function ActivatedVendorsPage() {
           </p>
         </div>
       ) : (
-        <div className="rounded-xl border border-border bg-card overflow-hidden">
-          <table className="w-full text-sm">
+        <div className="rounded-xl border border-border bg-card overflow-x-auto">
+          <table className="w-full min-w-[800px] text-sm">
             <thead>
               <tr className="border-b border-border text-left bg-muted/30">
                 <th className="px-5 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">

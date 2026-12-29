@@ -49,8 +49,8 @@ export function HeaderSuperAdmin() {
 
   return (
     <header className="border-b border-sidebar-border bg-card sticky top-0 z-40">
-      <div className="flex items-center justify-between px-6 py-4 h-16">
-        <h2 className="text-xl font-semibold text-foreground">{title}</h2>
+      <div className="flex items-center justify-between gap-2 pr-4 pl-16 md:px-6 py-4 h-16">
+        <h2 className="min-w-0 truncate text-xl font-semibold text-foreground">{title}</h2>
 
         <div className="flex items-center gap-4 ml-auto">
           {/* Notification bell (decorative, same as main admin) */}

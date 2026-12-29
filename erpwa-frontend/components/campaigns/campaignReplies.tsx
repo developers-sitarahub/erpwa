@@ -211,7 +211,7 @@ function Replies({ basePath }: { basePath: "" | "/admin" }) {
                 </div>
               </div>
               {people.length ? (
-                <div className="overflow-x-auto">
+                <div className="relative overflow-x-auto">
                   <table className="w-full min-w-[900px] text-sm text-left">
                     <thead className="bg-muted text-muted-foreground">
                       <tr>

@@ -481,19 +481,19 @@ export default function GalleryPage() {
         {/* Upload Section */}
         <Card className="bg-card border-border overflow-hidden">
           <CardHeader className="pb-4">
-            <div className="grid grid-cols-[40%_60%] gap-0 relative">
+            <div className="grid lg:grid-cols-[40%_60%] gap-0 relative">
               <h3 className="text-lg font-semibold text-foreground pr-6">
                 Upload Images
               </h3>
-              <h3 className="text-lg font-semibold text-foreground pl-6 border-l-[3px] border-border">
+              <h3 className="text-lg font-semibold text-foreground pl-6 border-l-[3px] border-border hidden lg:block">
                 Upload Status
               </h3>
             </div>
           </CardHeader>
           <CardContent className="pt-0">
-            <div className="grid grid-cols-[40%_60%] gap-0">
+            <div className="grid gap-6 lg:grid-cols-[40%_60%] lg:gap-0">
               {/* Left Column (40%): Controls */}
-              <div className="pr-6 space-y-4 flex flex-col">
+              <div className="min-w-0 lg:pr-6 space-y-4 flex flex-col">
 
                 {/* Top Row: Category | Sub-Category */}
                 <div className="flex gap-4">
@@ -592,8 +592,9 @@ export default function GalleryPage() {
               </div>
 
               {/* Right Column (60%): Queue Status */}
-              <div className="pl-6 border-l-[3px] border-border flex flex-col">
-                <div className="flex items-center justify-end pb-4 mb-4">
+              <div className="min-w-0 pt-6 border-t border-border flex flex-col lg:pt-0 lg:pl-6 lg:border-t-0 lg:border-l-[3px]">
+                <div className="flex items-center justify-between lg:justify-end pb-4 lg:mb-4">
+                  <h3 className="text-lg font-semibold text-foreground lg:hidden">Upload Status</h3>
                   {uploadBatches.some(b => b.status === 'completed' || b.status === 'partial_error') && (
                     <button onClick={clearCompleted} className="text-xs flex items-center gap-1 text-muted-foreground hover:text-destructive transition-colors">
                       <Trash2 className="w-3 h-3" /> Clear History
@@ -601,7 +602,7 @@ export default function GalleryPage() {
                   )}
                 </div>
 
-                <div className="space-y-3 h-[320px] overflow-y-auto pr-2 custom-scrollbar">
+                <div className="space-y-3 h-[200px] lg:h-[320px] overflow-y-auto pr-2 custom-scrollbar">
                   {uploadBatches.length === 0 ? (
                     <div className="flex flex-col items-center justify-center h-full text-muted-foreground space-y-3 opacity-60">
                       <ImagesIcon className="w-12 h-12 stroke-1" />

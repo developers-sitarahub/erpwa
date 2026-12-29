@@ -111,6 +111,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         "/create-password",
         "/privacy-policy",
         "/terms-n-condition",
+        "/about",
+        "/contact",
+        "/faq",
+        "/api-docs",
         "/",
       ];
 

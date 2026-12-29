@@ -30,9 +30,9 @@ export function HeaderAdmin() {
 
   return (
     <header className="border-b border-sidebar-border bg-card sticky top-0 z-40 h-16 flex items-center">
-      <div className="flex items-center justify-between px-6 w-full">
+      <div className="flex items-center justify-between gap-2 pr-4 pl-16 md:px-6 w-full">
         {/* Title */}
-        <h2 className="text-xl font-semibold text-foreground">
+        <h2 className="min-w-0 truncate text-xl font-semibold text-foreground">
           Admin Dashboard
         </h2>
 

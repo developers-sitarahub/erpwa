@@ -514,7 +514,7 @@ export default function FlowsPage() {
         <div className="min-h-screen bg-background p-6">
             <div className="max-w-7xl mx-auto">
                 {/* Header */}
-                <div className="flex items-center justify-between mb-6">
+                <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
                     <div>
                         <h1 className="text-3xl font-bold text-foreground flex items-center gap-2">
                             <Layers className="w-8 h-8 text-primary" />
@@ -524,7 +524,7 @@ export default function FlowsPage() {
                             Create interactive forms and structured experiences
                         </p>
                     </div>
-                    <div className="flex gap-2">
+                    <div className="flex flex-wrap gap-2">
                         <button
                             onClick={() => router.push("/admin/flows/responses")}
                             className="flex items-center gap-2 px-4 py-2 bg-card border border-border hover:bg-muted text-foreground rounded-lg font-medium transition-colors"

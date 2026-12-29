@@ -75,7 +75,7 @@ export default function APIDocsPage() {
       </nav>
 
       <main className="container mx-auto px-6 pt-40 pb-24 max-w-7xl">
-        <div className="grid lg:grid-cols-12 gap-16">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-16">
           
           {/* Left: Sidebar Navigation */}
           <aside className="hidden lg:block lg:col-span-3 space-y-10 sticky top-40 h-fit">
@@ -138,7 +138,7 @@ export default function APIDocsPage() {
                 <div className="space-y-8">
                   <h3 className="text-2xl font-bold text-white">1. Send Template Message</h3>
                   <p className="text-slate-400">Template messages are used for outbound notifications. They must be pre-approved by Meta.</p>
-                  <div className="grid md:grid-cols-2 gap-8 items-start">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
                     <EndpointCard 
                       method="POST" 
                       path="/v1/messages/template" 
