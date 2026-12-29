@@ -44,7 +44,7 @@ export default function LocationCard({ location }: { location: SharedLocation })
           className="relative block overflow-hidden rounded-md bg-muted"
           style={{ height: HEIGHT }}
         >
-          <span className="absolute top-1/2 left-1/2 dark:brightness-90 dark:hue-rotate-180 dark:invert">
+          <span className="absolute top-1/2 left-1/2">
             {getTiles(location).map((tile) => (
               // eslint-disable-next-line @next/next/no-img-element -- map squares are already small
               <img
@@ -74,7 +74,7 @@ export default function LocationCard({ location }: { location: SharedLocation })
         href="https://www.openstreetmap.org/copyright"
         target="_blank"
         rel="noopener noreferrer"
-        className="absolute right-0 rounded-tl-sm rounded-br-md bg-white/80 px-1 text-[10px] leading-4 text-gray-700 hover:underline dark:bg-black/60 dark:text-gray-200"
+        className="absolute right-0 rounded-tl-sm rounded-br-md bg-white/80 px-1 text-[10px] leading-4 text-gray-700 hover:underline"
         style={{ top: HEIGHT - 16 }}
       >
         © OpenStreetMap
